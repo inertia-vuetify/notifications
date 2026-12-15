@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { setTranslations, trans } from '@inertiaui/notifications-vue'
 import lang, { en } from '../src/lang'
 
+// Upstream's own strings, read before any test replaces them
+const upstream = Object.fromEntries(Object.keys(en).map(key => [key, trans(key, { title: ':title', count: ':count', label: ':label', hotkey: ':hotkey' })]))
+
 const placeholders = (text: string) => text.match(/:[a-z]+/g)?.sort() ?? []
 
 afterEach(() => setTranslations(en))
@@ -24,8 +27,7 @@ describe('lang', () => {
   })
 
   it('matches the defaults of the upstream package in English', () => {
-    const defaults = Object.fromEntries(Object.keys(en).map(key => [key, trans(key, { title: ':title', count: ':count', label: ':label', hotkey: ':hotkey' })]))
-    expect(defaults).toEqual(en)
+    expect(upstream).toEqual(en)
   })
 
   it('is applied with setTranslations', () => {
