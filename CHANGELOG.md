@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/inertia-vuetify/notifications/compare/v3.0.0...v4.0.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* the v3 API is removed: the inertiaVuetifyNotifications plugin, NotificationProvider, useNotifications, useNotificationAction and all v3 types. Plain flash keys such as Inertia::flash('success') are no longer shown; send toasts with upstream's Toast class. Apps must install inertiaui/notifications (Composer) and @inertiaui/notifications-vue, and call initNotifications() once. Peers are now @inertiajs/vue3 ^3.11 and vuetify ^4. See the upgrade guide in README.md.
+
+### Features
+
+* render Inertia Notifications with Vuetify ([3a5b91b](https://github.com/inertia-vuetify/notifications/commit/3a5b91bc6405629de4cfa546ea9605938aef49c2))
+
 ## [3.0.0](https://github.com/inertia-vuetify/notifications/compare/v2.0.1...v3.0.0) (2026-10-28)
 
 

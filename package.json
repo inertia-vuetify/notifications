@@ -1,6 +1,6 @@
 {
     "name": "@inertia-vuetify/notifications",
-    "version": "3.0.0",
+    "version": "4.0.0",
     "description": "Display Inertia flash messages using Vuetify snackbars",
     "type": "module",
     "types": "./dist/index.d.ts",
