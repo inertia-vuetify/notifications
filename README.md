@@ -156,7 +156,7 @@ Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expa
 
 Slots: `toast` replaces the content of each toast (`{ toast, dismiss, runAction }`), and `icon` replaces its icon (`{ toast }`).
 
-Other attributes go to each `VSnackbar`, so `<Toaster variant="tonal" rounded="lg" />` works, as do Vuetify's global defaults for `VSnackbar`. The Toaster sets `model-value`, `timeout`, `location`, `color`, `vertical`, `collapsed`, `queue-index`, `queue-gap` and `content-props` itself, so these have no effect. `z-index` sets the z-index of the newest toast (100000 by default); each older toast is one below it. A menu or dialog opened from inside a toast appears above the toasts; Vuetify 4.0 does not do that, so give it a `z-index` above the toasts' there. The store decides when toasts close: set durations in `initNotifications()` or per toast.
+Other attributes go to each `VSnackbar`, so `<Toaster variant="tonal" rounded="lg" />` works, as do Vuetify's global defaults for `VSnackbar`. The Toaster sets `model-value`, `timeout`, `location`, `color`, `vertical`, `collapsed`, `queue-index`, `queue-gap` and `content-props` itself, so these have no effect. `z-index` sets the z-index of the newest toast (100000 by default); each older toast is one below it. A menu or dialog that you open from inside a custom toast needs a `z-index` above that, or it appears behind the toasts. The store decides when toasts close: set durations in `initNotifications()` or per toast.
 
 ## NotificationCenter
 

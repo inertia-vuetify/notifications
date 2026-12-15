@@ -188,8 +188,8 @@ const custom = computed(() => props.component ?? null)
 const attrs = useAttrs()
 
 /*
- * The snackbar's own z-index is the base for every toast: Vuetify places a menu or dialog opened from inside a toast
- * from that value, so it has to be at least what the style below paints the toast at.
+ * Only the style carries the high value. The snackbar's own z-index prop stays low: up to Vuetify 4.2 a snackbar is an
+ * entry of the overlay stack, and a dialog opened later would be placed above a high prop and cover the toasts.
  */
 const zIndex = computed(() => Number(attrs['z-index'] ?? attrs.zIndex) || Z_INDEX)
 </script>
@@ -198,7 +198,7 @@ const zIndex = computed(() => Number(attrs['z-index'] ?? attrs.zIndex) || Z_INDE
   <VSnackbar
     ref="snackbar"
     v-bind="$attrs"
-    :z-index="zIndex"
+    :z-index="10000"
     :model-value="toast.state === 'visible'"
     :timeout="-1"
     :location="location"

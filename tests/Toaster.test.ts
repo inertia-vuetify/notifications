@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { version } from 'vuetify'
-import { VDialog, VMenu } from 'vuetify/components'
+import { VDialog } from 'vuetify/components'
 import { toast } from '@inertiaui/notifications-vue'
 import type { VueWrapper } from '@vue/test-utils'
 import Toaster from '../src/components/Toaster.vue'
@@ -256,21 +255,6 @@ describe('Toaster stacking', () => {
     const zIndexOfToast = (id: string) => Number(getComputedStyle(document.querySelector(`[data-toast-id="${id}"]`)!.closest<HTMLElement>('.v-overlay')!).zIndex)
     expect(zIndexOfToast('b')).toBe(200000)
     expect(zIndexOfToast('a')).toBe(199999)
-  })
-
-  // Vuetify 4.0 does not place an overlay from the overlay it is opened in
-  it.skipIf(version.startsWith('4.0.'))('opens a menu from inside a toast above every toast', async () => {
-    wrapper = mountWithVuetify({
-      components: { Toaster, VMenu },
-      template: '<Toaster><template #toast="{ toast }"><VMenu :model-value="toast.id === \'b\'" activator="parent"><div data-menu>Menu</div></VMenu>{{ toast.title }}</template></Toaster>',
-    })
-    toast('A', { id: 'a' })
-    toast('B', { id: 'b' })
-    await settle()
-
-    const zIndexOf = (element: Element) => Number(getComputedStyle(element.closest<HTMLElement>('.v-overlay')!).zIndex)
-    const menu = document.querySelector('[data-menu]')!
-    for (const element of toasts()) expect(zIndexOf(menu)).toBeGreaterThan(zIndexOf(element))
   })
 
   it('keeps Escape in a toast that cannot be dismissed from what is behind it', async () => {

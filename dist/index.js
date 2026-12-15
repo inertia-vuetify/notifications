@@ -200,7 +200,7 @@ var it = { class: "v-snackbar__title" }, at = {
 			ref_key: "snackbar",
 			ref: h
 		}, n.$attrs, {
-			"z-index": J.value,
+			"z-index": 1e4,
 			"model-value": t.toast.state === "visible",
 			timeout: -1,
 			location: t.location,
@@ -313,7 +313,6 @@ var it = { class: "v-snackbar__title" }, at = {
 				key: "3"
 			} : void 0
 		]), 1040, [
-			"z-index",
 			"model-value",
 			"location",
 			"color",
