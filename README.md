@@ -100,7 +100,7 @@ import lang from '@inertia-vuetify/notifications/lang'
 setTranslations(lang[locale]) // 'cs' | 'de' | 'en' | 'fr' | 'it' | 'lt'
 ```
 
-To load one language only, import it by itself: `import de from '@inertia-vuetify/notifications/lang/de'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
+To load one language only, import it by itself: `import de from '@inertia-vuetify/notifications/lang/de'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. `setTranslations()` is not reactive: a `Toaster` that is already mounted keeps its region label and the dismiss labels of its toasts in the old language after a switch at runtime, and only new toasts use the new one. Set the translations before the `Toaster` mounts, or remount it after switching, for example with `<Toaster :key="locale" />`. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
 
 ### Server-side rendering
 
