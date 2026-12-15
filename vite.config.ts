@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
 
+const locales = ['cs', 'de', 'en', 'fr', 'it', 'lt']
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -16,9 +18,13 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: 'src/index.ts',
+      entry: {
+        index: 'src/index.ts',
+        lang: 'src/lang/index.ts',
+        ...Object.fromEntries(locales.map(locale => [`lang/${locale}`, `src/lang/${locale}.ts`])),
+      },
       formats: ['es'],
-      fileName: () => 'index.js',
+      fileName: (_format, name) => `${name}.js`,
     },
     rolldownOptions: {
       external: [/^vue$/, /^vuetify(\/.*)?$/, /^@inertiajs\/vue3$/, /^@inertiaui\/notifications-vue$/],

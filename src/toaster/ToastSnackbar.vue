@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { trans, type IconResolverFn, type Toast, type ToastTimer, type ToastTypeLabels, type TranslationValue } from '@inertiaui/notifications-vue'
-import { computed, onBeforeUnmount, ref, shallowRef, useSlots, watch, type Component } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, useSlots, watch, type Component } from 'vue'
 import { VAvatar, VBtn, VIcon, VProgressCircular, VProgressLinear, VSnackbar } from 'vuetify/components'
 import { iconFor, type IconValue, type NotificationIcons } from '../icons'
 import { actionHref, format, srOnly, typeLabel } from '../support/text'
 
 defineOptions({ inheritAttrs: false })
 
+// Vuetify gives an overlay its z-index once, when it opens, from the overlays that are open then. The toasts' own
+// order must not depend on that, so each toast's style sets it from its place among the toasts of its position: the
+// newest is on top. The base is far above what the overlay stack hands out, so a dialog opened later cannot cover a
+// toast either. A `z-index` attribute on the Toaster replaces the base.
+const Z_INDEX = 100_000
+
 const props = defineProps<{
   toast: Toast
   location: 'top left' | 'top center' | 'top right' | 'bottom left' | 'bottom center' | 'bottom right'
   /** Position in the stack; 0 is the newest toast */
   index: number
+  /** Position among all the toasts of this position, closing ones included; 0 is the newest. Unlike `index` it does not change when a toast closes, so a fading toast keeps its paint order */
+  order: number
   /** Distance from the edge in pixels while the stack is expanded */
   offset: number
   gap: number
@@ -106,9 +114,12 @@ let escaped = false
  * before the snackbar's own handler: Vuetify 4.0 has none, and later versions close without telling the reason.
  */
 function onKeydownCapture(event: KeyboardEvent): void {
-  if (event.key !== 'Escape' || !props.toast.dismissible) return
+  if (event.key !== 'Escape') return
 
+  // Also for a toast that cannot be dismissed: Escape in it must not close what is behind it
   event.stopPropagation()
+  if (!props.toast.dismissible) return
+
   event.preventDefault()
   escaped = true
   emit('dismiss', 'escape')
@@ -173,13 +184,21 @@ const contentProps = computed(() => ({
 }))
 
 const custom = computed(() => props.component ?? null)
+
+const attrs = useAttrs()
+
+/*
+ * Only the style carries the high value. The snackbar's own z-index prop stays low: up to Vuetify 4.2 a snackbar is an
+ * entry of the overlay stack, and a dialog opened later would be placed above a high prop and cover the toasts.
+ */
+const zIndex = computed(() => Number(attrs['z-index'] ?? attrs.zIndex) || Z_INDEX)
 </script>
 
 <template>
   <VSnackbar
     ref="snackbar"
-    :z-index="10000"
     v-bind="$attrs"
+    :z-index="10000"
     :model-value="toast.state === 'visible'"
     :timeout="-1"
     :location="location"
@@ -188,7 +207,7 @@ const custom = computed(() => props.component ?? null)
     :collapsed="collapsed"
     :queue-index="index"
     :queue-gap="gap"
-    :style="{ '--v-snackbar-offset': `${offset}px` }"
+    :style="{ '--v-snackbar-offset': `${offset}px`, zIndex: zIndex - order }"
     :content-props="contentProps"
     @update:model-value="onModelValue"
   >

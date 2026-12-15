@@ -175,6 +175,7 @@ const isExpanded = (position: ToastPosition) => props.expand || focused.value ||
 interface Placement {
   toast: Toast
   index: number
+  order: number
   offset: number
   collapsed?: { width: number; height: number }
   hidden: boolean
@@ -186,12 +187,13 @@ const placements = computed(() => groups.value.map((group) => {
   const front = live[0] ? sizes.get(live[0].id) : undefined
   let offset = 0
 
-  const items = group.toasts.map((toast): Placement => {
+  const items = group.toasts.map((toast, order): Placement => {
     // A closing toast keeps its place while it fades, without holding a place in the stack
     const index = Math.max(0, live.indexOf(toast))
     const placement: Placement = {
       toast,
       index,
+      order,
       offset,
       collapsed: !expanded && index > 0 && front?.height ? front : undefined,
       hidden: !expanded && index >= props.visibleToasts,
@@ -299,6 +301,7 @@ onBeforeUnmount(() => {
       :toast="item.toast"
       :location="locationOf(group.position)"
       :index="item.index"
+      :order="item.order"
       :offset="item.offset"
       :gap="props.gap"
       :collapsed="item.collapsed"

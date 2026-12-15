@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
+import { VDialog } from 'vuetify/components'
 import { toast } from '@inertiaui/notifications-vue'
 import type { VueWrapper } from '@vue/test-utils'
 import Toaster from '../src/components/Toaster.vue'
@@ -194,5 +196,78 @@ describe('Toaster', () => {
     expect(Number(snackbar.style.zIndex)).toBeGreaterThanOrEqual(10000)
     expect(snackbar.querySelector('.bg-deep-purple')).not.toBeNull()
     expect(snackbar.querySelector('.mdi-rocket')).not.toBeNull()
+  })
+})
+
+describe('Toaster stacking', () => {
+  it('keeps the stacking position of a toast that is closing', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast('A', { id: 'a' })
+    toast('B', { id: 'b' })
+    toast('C', { id: 'c' })
+    await settle()
+
+    toast.dismiss('b')
+    await nextTick()
+    await nextTick()
+
+    const zIndexOfToast = (id: string) => Number(getComputedStyle(document.querySelector(`[data-toast-id="${id}"]`)!.closest<HTMLElement>('.v-overlay')!).zIndex)
+    // The closing toast is still in the document and fades between the toasts it was between
+    expect(document.querySelector('[data-toast-id="b"]')).not.toBeNull()
+    expect(zIndexOfToast('c')).toBeGreaterThan(zIndexOfToast('b'))
+    expect(zIndexOfToast('b')).toBeGreaterThan(zIndexOfToast('a'))
+  })
+
+  it('keeps the newest toast on top of the older ones and every toast above a dialog', async () => {
+    const dialogOpen = ref(false)
+    wrapper = mountWithVuetify({
+      components: { Toaster, VDialog },
+      setup: () => ({ dialogOpen }),
+      template: '<Toaster /><VDialog v-model="dialogOpen" :z-index="2400"><div data-dialog>Dialog</div></VDialog>',
+    })
+    toast.success('A')
+    toast.info('B')
+    toast.error('C')
+    await settle()
+    dialogOpen.value = true
+    await settle()
+    // The dialog is the last entry of Vuetify's overlay stack when D opens
+    toast.warning('D')
+    await settle()
+
+    const zIndexOf = (element: Element) => Number(getComputedStyle(element.closest<HTMLElement>('.v-overlay')!).zIndex)
+    const dialog = document.querySelector('[data-dialog]')!
+    const byTitle = Object.fromEntries(toasts().map(element => [element.querySelector('.v-snackbar__title')?.textContent?.trim().split(': ')[1], zIndexOf(element)]))
+
+    expect(Object.keys(byTitle).sort()).toEqual(['A', 'B', 'C', 'D'])
+    expect(byTitle.D).toBeGreaterThan(byTitle.C!)
+    expect(byTitle.C).toBeGreaterThan(byTitle.B!)
+    expect(byTitle.B).toBeGreaterThan(byTitle.A!)
+    expect(Math.min(...Object.values(byTitle) as number[])).toBeGreaterThan(zIndexOf(dialog))
+  })
+
+  it('takes the z-index of the newest toast from the z-index attribute', async () => {
+    wrapper = mountWithVuetify(Toaster, { attrs: { 'z-index': 200000 } })
+    toast('A', { id: 'a' })
+    toast('B', { id: 'b' })
+    await settle()
+
+    const zIndexOfToast = (id: string) => Number(getComputedStyle(document.querySelector(`[data-toast-id="${id}"]`)!.closest<HTMLElement>('.v-overlay')!).zIndex)
+    expect(zIndexOfToast('b')).toBe(200000)
+    expect(zIndexOfToast('a')).toBe(199999)
+  })
+
+  it('keeps Escape in a toast that cannot be dismissed from what is behind it', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast('Stays', { id: 'stays', dismissible: false })
+    await settle()
+
+    const onWindow = vi.fn()
+    window.addEventListener('keydown', onWindow)
+    document.querySelector('[data-toast-id="stays"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    window.removeEventListener('keydown', onWindow)
+
+    expect(onWindow).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-toast-id="stays"]')).not.toBeNull()
   })
 })
