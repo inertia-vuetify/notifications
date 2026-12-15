@@ -6,5 +6,8 @@
         "cursor",
         "vscode"
     ],
-    "guidelines": []
+    "guidelines": [],
+    "packages": [
+        "inertiaui/notifications"
+    ]
 }

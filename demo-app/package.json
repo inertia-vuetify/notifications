@@ -24,28 +24,25 @@
         "eslint-plugin-vue": "^10.12.0",
         "prettier": "^3.9.10",
         "prettier-plugin-organize-imports": "^4.3.0",
-        "prettier-plugin-tailwindcss": "^0.8.1",
         "typescript-eslint": "^8.72.1",
         "vue-tsc": "^3.3.13"
     },
     "dependencies": {
         "@inertia-vuetify/notifications": "file:..",
-        "@inertiajs/vite": "^3.9.1",
-        "@inertiajs/vue3": "^3.9.1",
+        "@inertiajs/vite": "^3.11.0",
+        "@inertiajs/vue3": "^3.11.0",
+        "@inertiaui/notifications-vue": "^1.1.2",
         "@mdi/font": "^7.4.47",
-        "@tailwindcss/vite": "^4.3.3",
         "@vitejs/plugin-vue": "^6.0.10",
         "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
-        "tailwindcss": "^4.3.3",
         "typescript": "^6.0.3",
-        "vite": "^8.3.5",
+        "vite": "^8.4.3",
         "vite-plugin-vuetify": "^2.1.3",
-        "vue": "^3.5.44",
-        "vuetify": "^4.3.1"
+        "vue": "^3.5.47",
+        "vuetify": "^4.4.0"
     },
     "optionalDependencies": {
-        "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1"
     }
 }

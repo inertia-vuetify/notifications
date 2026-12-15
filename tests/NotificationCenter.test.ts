@@ -1,0 +1,292 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { inboxStore, type InboxItem, type InboxState } from '@inertiaui/notifications-vue'
+import type { VueWrapper } from '@vue/test-utils'
+import NotificationCenter from '../src/components/NotificationCenter.vue'
+import NotificationItem from '../src/components/NotificationItem.vue'
+import { parseItem } from '../src/inbox/helpers'
+import { mountWithVuetify, settle } from './support/mount'
+
+const item = (id: string, extra: Record<string, unknown> = {}): InboxItem =>
+  parseItem({ id, title: `Notification ${id}`, body: 'Body', createdAt: '2026-12-15T10:00:00Z', url: `/items/${id}`, ...extra })!
+
+// The store keeps its state private, so tests show the components a state of their own
+function showState(overrides: Partial<InboxState>): void {
+  const state: InboxState = {
+    ...inboxStore.getServerSnapshot(),
+    url: '/_inertia-notifications',
+    status: 'ready',
+    allowedActions: ['snooze', 'archive', 'mute', 'delete'],
+    selectable: true,
+    ...overrides,
+  }
+
+  vi.spyOn(inboxStore, 'getSnapshot').mockReturnValue(state)
+}
+
+const panel = () => document.querySelector<HTMLElement>('[data-inbox-panel]')
+const bell = () => document.querySelector<HTMLElement>('[data-inbox-bell]')!
+
+let wrapper: VueWrapper | undefined
+
+beforeEach(() => {
+  vi.spyOn(inboxStore, 'opened').mockResolvedValue()
+  vi.spyOn(inboxStore, 'closed').mockReturnValue()
+  vi.spyOn(inboxStore, 'batch').mockResolvedValue()
+})
+
+afterEach(() => {
+  wrapper?.unmount()
+  wrapper = undefined
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+})
+
+describe('NotificationCenter', () => {
+  it('names the bell with the count the badge shows', async () => {
+    showState({ counts: { unread: 12, unseen: 3 } })
+    wrapper = mountWithVuetify(NotificationCenter)
+    await settle()
+
+    expect(bell().getAttribute('aria-label')).toBe('Notifications, 3 new')
+    expect(bell().getAttribute('aria-haspopup')).toBe('dialog')
+    expect(bell().querySelector('.v-badge__badge')?.textContent).toBe('3')
+
+    await wrapper.setProps({ count: 'unread', maxCount: 9 })
+    expect(bell().querySelector('.v-badge__badge')?.textContent).toBe('9+')
+  })
+
+  it('opens a dialog panel, tells the store, and tells it again when it closes or unmounts', async () => {
+    showState({ items: [item('1'), item('2', { readAt: '2026-12-15T10:05:00Z' })], counts: { unread: 1, unseen: 1 } })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { href: '/notifications' } })
+    await settle()
+
+    bell().click()
+    await settle(50)
+
+    expect(panel()?.getAttribute('role')).toBe('dialog')
+    expect(document.getElementById(panel()!.getAttribute('aria-labelledby')!)?.textContent).toBe('Notifications')
+    expect(inboxStore.opened).toHaveBeenCalledWith(['all', 'unread', 'snoozed', 'archived'], { markAllAsSeen: false, categories: [] })
+    expect([...panel()!.querySelectorAll('[data-inbox-item]')].map(element => (element as HTMLElement).dataset.read)).toEqual(['false', 'true'])
+    expect(panel()!.querySelector('[data-inbox-view-all]')?.getAttribute('href')).toBe('/notifications')
+
+    wrapper.unmount()
+    wrapper = undefined
+
+    expect(inboxStore.closed).toHaveBeenCalledWith({ markAllAsSeen: false })
+  })
+
+  it('tells the store when the panel closes, and offers to retry loading more', async () => {
+    const loadMore = vi.spyOn(inboxStore, 'loadMore').mockResolvedValue()
+    showState({ items: [item('1')], hasMore: true, moreFailed: true })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    expect(inboxStore.opened).toHaveBeenCalledOnce()
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+
+    panel()!.querySelector<HTMLElement>('[data-inbox-more-failed] [data-inbox-retry]')!.click()
+    expect(loadMore).toHaveBeenCalledWith({ retry: true })
+
+    await wrapper.setProps({ open: false })
+    await settle(50)
+
+    expect(inboxStore.closed).toHaveBeenCalledExactlyOnceWith({ markAllAsSeen: false })
+  })
+
+  it('shows the empty, loading and error states of the list', async () => {
+    showState({ status: 'loading' })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    expect(panel()!.querySelector('[role="status"]')?.textContent).toContain('Loading notifications')
+
+    wrapper.unmount()
+    showState({ status: 'error' })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    expect(panel()!.querySelector('[data-inbox-error] [role="alert"]')?.textContent).toBe('The notifications could not be loaded.')
+
+    wrapper.unmount()
+    showState({ filter: 'unread' })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    expect(panel()!.querySelector('[data-inbox-empty]')?.textContent).toContain('You have no unread notifications.')
+  })
+
+  it('hides what the application does not offer', async () => {
+    showState({ items: [item('1', { group: 'issue:1' })], allowedActions: [], selectable: false, canPause: false })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    const root = panel()!
+    expect([...root.querySelectorAll('[data-inbox-tab]')].map(tab => (tab as HTMLElement).dataset.inboxTab)).toEqual(['all', 'unread'])
+    expect(root.querySelector('[data-inbox-toggle-read]')).not.toBeNull()
+    for (const control of ['snooze', 'toggle-archive', 'mute', 'delete', 'select', 'menu-button']) {
+      expect(root.querySelector(`[data-inbox-${control}]`), control).toBeNull()
+    }
+  })
+
+  it('selects notifications and runs a batch action on them', async () => {
+    const items = [item('1'), item('2'), item('3')]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    const checkboxes = [...panel()!.querySelectorAll<HTMLInputElement>('[data-inbox-select] input')]
+    checkboxes[0]!.click()
+    checkboxes[2]!.click()
+    await settle()
+
+    expect(panel()!.querySelector('[data-inbox-selection]')?.textContent).toContain('2 selected')
+
+    panel()!.querySelector<HTMLElement>('[data-inbox-batch="archive"]')!.click()
+    await settle()
+
+    expect(inboxStore.batch).toHaveBeenCalledWith('archive', [items[0], items[2]], undefined)
+    expect(panel()!.querySelector('[data-inbox-selection]')).toBeNull()
+  })
+
+  it('moves between notifications with J and K and triages the focused one', async () => {
+    const markAsRead = vi.spyOn(inboxStore, 'markAsRead').mockResolvedValue()
+    const archive = vi.spyOn(inboxStore, 'archive').mockResolvedValue()
+    const items = [item('1'), item('2')]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    const rows = [...panel()!.querySelectorAll<HTMLElement>('[data-inbox-item]')]
+    const press = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+
+    rows[0]!.focus()
+    press('j')
+    expect(document.activeElement).toBe(rows[1])
+    press('k')
+    expect(document.activeElement).toBe(rows[0])
+
+    press('u')
+    press('e')
+    expect(markAsRead).toHaveBeenCalledWith(items[0])
+    expect(archive).toHaveBeenCalledWith(items[0])
+  })
+
+  it('lets a listener keep a notification from opening', async () => {
+    // What the store receives: a click that a listener already cancelled is left alone by it
+    const cancelled: boolean[] = []
+    vi.spyOn(inboxStore, 'open').mockImplementation((_item, event) => void cancelled.push(event?.defaultPrevented ?? false))
+    const onItemClick = vi.fn((_item: InboxItem, event: MouseEvent) => event.preventDefault())
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true, onItemClick } })
+    await settle(50)
+
+    panel()!.querySelector<HTMLElement>('[data-inbox-link]')!.click()
+
+    expect(onItemClick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: '1' }), expect.any(MouseEvent))
+    expect(cancelled).toEqual([true])
+  })
+
+  it('keeps opening when the bell has a click listener of the application', async () => {
+    const onClick = vi.fn()
+    showState({})
+    wrapper = mountWithVuetify(NotificationCenter, { attrs: { onClick } })
+    await settle()
+
+    bell().click()
+    await settle(50)
+
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(panel()).not.toBeNull()
+  })
+
+  it('goes on loading when every loaded notification left and the server has more', async () => {
+    showState({ items: [], hasMore: true })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    expect(panel()!.querySelector('[data-inbox-empty]')).toBeNull()
+    expect(panel()!.querySelector('[role="list"]')).not.toBeNull()
+  })
+
+  it('renders a thread anew when a newer notification leads it, and keeps its others inside its list item', async () => {
+    showState({ items: [item('1', { group: 'issue:1' }), item('2', { group: 'issue:1' })] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    const leader = panel()!.querySelector<HTMLElement>('[data-inbox-item]')!
+    expect(leader.dataset.inboxId).toBe('1')
+    expect(leader.querySelector('[data-inbox-group-toggle]')).not.toBeNull()
+
+    wrapper.unmount()
+    showState({ items: [item('3', { group: 'issue:1' }), item('1', { group: 'issue:1' }), item('2', { group: 'issue:1' })] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    expect(panel()!.querySelector<HTMLElement>('[data-inbox-item]')!.dataset.inboxId).toBe('3')
+  })
+})
+
+describe('NotificationItem', () => {
+  const mountItem = (extra: Record<string, unknown>, props: Record<string, unknown> = {}) =>
+    mountWithVuetify(NotificationItem, { props: { item: item('1', extra), now: Date.parse('2026-12-15T10:05:00Z'), locale: 'en', ...props } })
+
+  it('shows the actor, the time and the unread state', () => {
+    wrapper = mountItem({ actor: { name: 'Sophie Martin' } })
+
+    expect(wrapper.text()).toContain('SM')
+    expect(wrapper.text()).toContain('Unread: Notification 1')
+    expect(wrapper.find('time').text()).toBe('5 minutes ago')
+    expect(wrapper.find('[data-inbox-link]').attributes('href')).toBe('/items/1')
+  })
+
+  it('links nowhere that could run a script, also for an item the application built itself', () => {
+    wrapper = mountWithVuetify(NotificationItem, {
+      props: {
+        item: { ...item('1'), url: 'javascript:alert(1)', image: 'javascript:alert(2)', actions: [{ label: 'Mail us', href: 'mailto:help@example.com' }] },
+        now: Date.now(),
+      },
+    })
+
+    expect(wrapper.find('[data-inbox-link]').exists()).toBe(false)
+    expect(wrapper.html()).not.toContain('javascript:')
+    expect(wrapper.text()).toContain('Notification 1')
+    expect(wrapper.find('[data-inbox-action="0"]').attributes('href')).toBe('mailto:help@example.com')
+  })
+
+  it('shows the result of an action in place of the actions', () => {
+    const actions = [{ label: 'Approve', href: '/approve', method: 'post' }]
+
+    wrapper = mountItem({ actions })
+    expect(wrapper.find('[data-inbox-action]').text()).toBe('Approve')
+    wrapper.unmount()
+
+    wrapper = mountItem({ actions, result: 'Approved' })
+    expect(wrapper.find('[data-inbox-action]').exists()).toBe(false)
+    expect(wrapper.find('[data-inbox-result]').text()).toBe('Approved')
+  })
+
+  it('runs actions through the store and shows which one is running', async () => {
+    const runAction = vi.spyOn(inboxStore, 'runAction').mockReturnValue()
+    wrapper = mountItem({ actions: [{ label: 'Approve', href: '/approve', method: 'post' }, { label: 'Docs', href: '/docs' }] })
+
+    await wrapper.find('[data-inbox-action="0"]').trigger('click')
+    expect(runAction).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }), 0, expect.any(MouseEvent))
+    // An action that navigates with GET is a link, so it opens in a new tab like one
+    expect(wrapper.find('[data-inbox-action="1"]').attributes('href')).toBe('/docs')
+    expect(wrapper.find('[data-inbox-action="0"]').attributes('href')).toBeUndefined()
+
+    await wrapper.setProps({ pendingAction: 0 })
+    expect(wrapper.find('[data-inbox-action="0"]').classes()).toContain('v-btn--loading')
+  })
+
+  it('unsnoozes a snoozed notification and offers no snooze for an archived one', async () => {
+    const unsnooze = vi.spyOn(inboxStore, 'unsnooze').mockResolvedValue()
+    wrapper = mountItem({ snoozedUntil: '2026-12-15T12:00:00Z' })
+
+    expect(wrapper.find('[data-inbox-snoozed-until]').text()).toContain('Snoozed until')
+    await wrapper.find('[data-inbox-snooze]').trigger('click')
+    expect(unsnooze).toHaveBeenCalledOnce()
+    wrapper.unmount()
+
+    wrapper = mountItem({ archivedAt: '2026-12-15T10:01:00Z' })
+    expect(wrapper.find('[data-inbox-snooze]').exists()).toBe(false)
+    expect(wrapper.find('[data-inbox-toggle-archive]').attributes('aria-label')).toBe('Move to inbox: Notification 1')
+  })
+})

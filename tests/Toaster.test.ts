@@ -1,0 +1,198 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { toast } from '@inertiaui/notifications-vue'
+import type { VueWrapper } from '@vue/test-utils'
+import Toaster from '../src/components/Toaster.vue'
+import { mountWithVuetify, settle } from './support/mount'
+
+const toasts = () => [...document.querySelectorAll<HTMLElement>('.v-overlay--active [data-toast-id]')]
+const titles = () => toasts().map(element => element.querySelector('.v-snackbar__title')?.textContent?.trim())
+const region = (toaster = '') => document.querySelector(`[data-toaster="${toaster}"]`)!
+
+let wrapper: VueWrapper | undefined
+
+afterEach(async () => {
+  toast.dismiss()
+  wrapper?.unmount()
+  wrapper = undefined
+  await settle(250)
+})
+
+describe('Toaster', () => {
+  it('shows toasts as snackbars with their type, description and actions', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast.success('Profile saved', { description: 'Your changes are live.', actions: [{ label: 'Undo', onClick: () => {} }] })
+    await settle()
+
+    const [element] = toasts()
+    expect(element?.dataset.toastType).toBe('success')
+    expect(element?.textContent).toContain('Success: Profile saved')
+    expect(element?.querySelector('[data-toast-description]')?.textContent).toBe('Your changes are live.')
+    expect(element?.querySelector('[data-toast-action]')?.textContent?.trim()).toBe('Undo')
+    expect(element?.closest('.v-snackbar')).not.toBeNull()
+  })
+
+  it('announces toasts in live regions, errors assertively', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast('Draft saved')
+    toast.error('Payment failed', { description: 'Your card was declined.' })
+    await settle(10)
+
+    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('Draft saved.')
+    expect(region().querySelector('[aria-live="assertive"]')?.textContent).toBe('Error: Payment failed. Your card was declined.')
+    // The snackbar itself announces nothing, or screen readers would hear each toast twice
+    expect(document.querySelector('.v-snackbar__content[aria-live]')).toBeNull()
+  })
+
+  it('replaces a toast that has the same id', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast.loading('Importing…', { id: 'import' })
+    await settle()
+    toast.success('Imported', { id: 'import' })
+    await settle()
+
+    expect(titles()).toEqual(['Success: Imported'])
+  })
+
+  it('shows only its own toasts when it has a name', async () => {
+    wrapper = mountWithVuetify({ components: { Toaster }, template: '<Toaster /><Toaster name="uploads" position="bottom-left" />' })
+    toast('For everyone')
+    toast('Uploading', { toaster: 'uploads' })
+    await settle()
+
+    expect(titles().sort()).toEqual(['For everyone', 'Uploading'])
+    expect(document.querySelector('.v-snackbar--left [data-toast-id]')?.textContent).toContain('Uploading')
+  })
+
+  it('dismisses with the button and with Escape, without the key reaching a dialog behind it', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    const onClose = vi.fn()
+    toast('First')
+    toast('Second', { onClose })
+    await settle()
+
+    const reachedWindow = vi.fn()
+    window.addEventListener('keydown', reachedWindow)
+
+    const second = toasts().find(element => element.textContent?.includes('Second'))!
+    second.focus()
+    second.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle(250)
+
+    expect(titles()).toEqual(['First'])
+    expect(onClose).toHaveBeenCalledExactlyOnceWith('escape')
+    // Focus moved on to the toast that is left
+    expect(document.activeElement).toBe(toasts()[0])
+    expect(reachedWindow).not.toHaveBeenCalled()
+    window.removeEventListener('keydown', reachedWindow)
+
+    toasts()[0]!.querySelector<HTMLElement>('[data-toast-dismiss]')!.click()
+    await settle(250)
+
+    expect(toasts()).toEqual([])
+  })
+
+  it('keeps Tab inside a focused toast, away from the focus trap of a dialog', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast('Saved')
+    await settle()
+
+    const reachedDocument = vi.fn()
+    document.addEventListener('keydown', reachedDocument)
+    toasts()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    document.removeEventListener('keydown', reachedDocument)
+
+    expect(reachedDocument).not.toHaveBeenCalled()
+  })
+
+  it('focuses the newest toast with the shortcut, wherever it shows', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast('Older', { position: 'top-left' })
+    toast('Newest')
+    await settle()
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F8' }))
+
+    expect(document.activeElement).toBe(toasts().find(element => element.textContent?.includes('Newest')))
+    expect(region().getAttribute('aria-label')).toContain('F8')
+  })
+
+  it('returns focus to where it was when the focused toast closes through its action', async () => {
+    const button = document.createElement('button')
+    document.body.append(button)
+    button.focus()
+
+    wrapper = mountWithVuetify(Toaster)
+    toast('Message archived', { actions: [{ label: 'Undo', onClick: () => {} }] })
+    await settle()
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F8' }))
+    expect(document.activeElement).toBe(toasts()[0])
+
+    toasts()[0]!.querySelector<HTMLElement>('[data-toast-action]')!.click()
+    await settle(50)
+
+    expect(document.activeElement).toBe(button)
+    button.remove()
+  })
+
+  it('resumes its timers when focus leaves through the toast of another toaster', async () => {
+    wrapper = mountWithVuetify({ components: { Toaster }, template: '<Toaster /><Toaster name="uploads" position="bottom-left" />' })
+    const onClose = vi.fn()
+    toast('For everyone', { duration: 300, onClose })
+    toast('Uploading', { toaster: 'uploads', duration: null })
+    await settle()
+
+    const [own, other] = ['For everyone', 'Uploading'].map(title => toasts().find(element => element.textContent?.includes(title))!)
+    own!.focus()
+    await settle(400)
+    expect(onClose).not.toHaveBeenCalled()
+
+    // Through the other toaster's toast and back to the page: neither toaster may keep its pause
+    other!.focus()
+    other!.blur()
+    // A resumed toast stays for at least a second
+    await settle(1300)
+
+    expect(onClose).toHaveBeenCalledWith('timeout')
+  })
+
+  it('offers the icon slot to toasts without an icon, and shows a loading toast its own icon', async () => {
+    wrapper = mountWithVuetify({ components: { Toaster }, template: '<Toaster><template #icon="{ toast }"><i data-own-icon>{{ toast.type }}</i></template></Toaster>' })
+    toast('Plain')
+    await settle()
+    expect(toasts()[0]!.querySelector('[data-own-icon]')?.textContent).toBe('default')
+    wrapper.unmount()
+    toast.dismiss()
+    await settle(250)
+
+    wrapper = mountWithVuetify(Toaster)
+    toast.loading('Importing…', { icon: 'mdi-database-import' })
+    await settle()
+    expect(toasts()[0]!.querySelector('.mdi-database-import')).not.toBeNull()
+    expect(toasts()[0]!.querySelector('.v-progress-circular')).toBeNull()
+  })
+
+  it('runs an action and closes the toast', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    const onClick = vi.fn()
+    toast('Message archived', { actions: [{ label: 'Undo', onClick }] })
+    await settle()
+
+    toasts()[0]!.querySelector<HTMLElement>('[data-toast-action]')!.click()
+    await settle(250)
+
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(toasts()).toEqual([])
+  })
+
+  it('renders above dialogs that open later, and with the colors and icons it was given', async () => {
+    wrapper = mountWithVuetify(Toaster, { props: { colors: { deployment: 'deep-purple' }, icons: { deployment: 'mdi-rocket' } } })
+    toast('Deployed', { type: 'deployment' })
+    await settle()
+
+    const snackbar = toasts()[0]!.closest<HTMLElement>('.v-snackbar')!
+    expect(Number(snackbar.style.zIndex)).toBeGreaterThanOrEqual(10000)
+    expect(snackbar.querySelector('.bg-deep-purple')).not.toBeNull()
+    expect(snackbar.querySelector('.mdi-rocket')).not.toBeNull()
+  })
+})

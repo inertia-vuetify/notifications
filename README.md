@@ -1,354 +1,277 @@
 # Inertia Vuetify Notifications
 
-Display Inertia flash messages as Vuetify snackbar notifications with support for actions.
+Vuetify components for [Inertia Notifications](https://inertiaui.com/inertia-notifications/docs) by Pascal Baljet: toasts, a notification center, a notifications page, notification preferences and Web Push for Laravel and Inertia, rendered with Vuetify in your app's theme. No Tailwind CSS needed.
 
-![Inertia Vuetify Notifications](./docs/screenshots/example1.png)
-![Inertia Vuetify Notifications](./docs/screenshots/example2.png)
+![Toasts](./docs/screenshots/toasts.png)
+![Notification center](./docs/screenshots/notification-center.png)
 
+The Laravel package and the logic in the browser are Pascal's. This package replaces his Tailwind components with Vuetify ones that take the same props and slots, so [his documentation](https://inertiaui.com/inertia-notifications/docs) is the reference for everything on the server and for most of the browser side. This README covers the setup and [what differs](#differences-from-the-upstream-components).
+
+| Component | What it shows |
+| --- | --- |
+| [`Toaster`](#toaster) | Toasts flashed from Laravel or shown from the browser, as stacked `VSnackbar`s |
+| [`NotificationCenter`](#notificationcenter) | A bell with a badge that opens the user's notifications in a panel |
+| [`NotificationList`](#notificationlist) | Every notification on a page of its own, with infinite scroll |
+| [`NotificationItem`](#notificationitem) | One notification, for custom lists |
+| [`NotificationPreferences`](#notificationpreferences) | Category and channel switches, digest frequency, notification hours, push on this device |
+
+Upgrading from version 3? Read [Upgrading from 3.x](#upgrading-from-3x) first: flash keys such as `Inertia::flash('success', …)` no longer show anything.
+
+## Requirements
+
+- Laravel 12.14.1+ or 13 with PHP 8.3+, and `inertiajs/inertia-laravel` ^3.8
+- `vue` ^3.5, `vuetify` ^4.0, `@inertiajs/vue3` ^3.11
+- `@inertiaui/notifications-vue` ^1.1.2, with `inertiaui/notifications` at the same version on the server
+
+The package is ESM only, like Vuetify 4 and Inertia 3.
 
 ## Installation
 
+Install the Laravel package and follow [its installation guide](https://inertiaui.com/inertia-notifications/docs) for the server: the install command, the migrations, the `HasInbox` trait and `Route::inertiaNotifications()`.
+
 ```bash
-npm install @inertia-vuetify/notifications
+composer require inertiaui/notifications
+php artisan inertia-notifications:install
 ```
 
-### Peer Dependencies
+Then install the frontend packages. Skip the steps of the upstream guide that add its Tailwind theme or its Vue components.
 
-This package requires the following peer dependencies:
+```bash
+npm install @inertia-vuetify/notifications @inertiaui/notifications-vue
+```
 
-- `vue` ^3.5.0
-- `vuetify` ^4.0.0
-- `@inertiajs/vue3` ^3.0.0
-
-The package is published as ESM only, like Vuetify 4 and Inertia 3.
+`@inertiaui/notifications-vue` is a peer dependency, because its stores must exist once in your app. Keep its version in step with the Composer package.
 
 ## Setup
 
-### 1. Register the Plugin
-
-Register the plugin in `withApp`. This example uses the [`@inertiajs/vite` plugin](https://inertiajs.com/docs/v3/installation/client-side-setup), which resolves your pages; without it, pass a `resolve` callback to `createInertiaApp` as well.
-
-```ts
-// vite.config.ts
-import inertia from '@inertiajs/vite'
-import laravel from 'laravel-vite-plugin'
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  plugins: [
-    laravel({ input: ['resources/js/app.ts'], refresh: true }),
-    inertia(),
-    vue(),
-  ],
-})
-```
+Call `initNotifications()` once in your app entry, before `createInertiaApp()`. It reads the toasts Laravel flashes, and with options it adds error toasts and polling or Laravel Echo for the notification center. Web Push follows the server's configuration. Its [options](https://inertiaui.com/inertia-notifications/docs) are upstream's.
 
 ```ts
 // resources/js/app.ts
+import { initNotifications } from '@inertia-vuetify/notifications'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { createVuetify } from 'vuetify'
-import { inertiaVuetifyNotifications } from '@inertia-vuetify/notifications'
+
+initNotifications({
+  errorToasts: true,
+  inbox: { poll: 15000, titleCount: true },
+})
 
 createInertiaApp({
-  withApp(app, { ssr }) {
-    app.use(createVuetify({ ssr }))
-    app.use(inertiaVuetifyNotifications({
-      // Optional configuration
-      flashKeys: ['success', 'error', 'warning', 'info', 'notification'],
-      defaults: {
-        timeout: 5000,
-        closable: true,
-        location: 'top',
-        totalVisible: 1,
-        displayStrategy: 'hold',
-        gap: 8,
-      },
-      colorMap: {
-        success: 'success',
-        error: 'error',
-        warning: 'warning',
-        info: 'info',
-      },
-    }))
+  withApp(app) {
+    app.use(createVuetify())
   },
 })
 ```
 
-### 2. Add the NotificationProvider Component
-
-Place the `NotificationProvider` component once in your root layout:
+Render the `Toaster` once, inside `VApp`, in a layout that stays mounted across visits. The bell goes wherever you want it, such as the app bar.
 
 ```vue
-<!-- resources/js/layouts/AppLayout.vue -->
 <script setup lang="ts">
-import { NotificationProvider } from '@inertia-vuetify/notifications'
+import { NotificationCenter, Toaster } from '@inertia-vuetify/notifications'
 </script>
 
 <template>
   <v-app>
-    <NotificationProvider />
-    <v-main>
-      <slot />
-    </v-main>
+    <v-app-bar>
+      <v-spacer />
+      <NotificationCenter href="/notifications" />
+    </v-app-bar>
+
+    <v-main><slot /></v-main>
+
+    <Toaster />
   </v-app>
 </template>
 ```
 
-Attributes on `NotificationProvider` are passed to Vuetify's `VSnackbarQueue`, so you can style every snackbar or override a default per layout:
+Everything is imported from `@inertia-vuetify/notifications`: the components, and the headless API and types of `@inertiaui/notifications-vue` (`toast`, `initNotifications`, `useToasts`, `useNotifications`, `usePreferences`, `usePush`, `setTranslations`, `setIconResolver`, …).
 
-```vue
-<NotificationProvider variant="tonal" location="bottom end" />
-```
+The example is short because the demo uses the `@inertiajs/vite` plugin, which resolves pages by itself. Without it, pass `resolve` to `createInertiaApp()` as usual. How you load Vuetify's components and styles is up to your app.
 
-### Server-Side Rendering
+### Server-side rendering
 
-The plugin is safe to install in the SSR app; it only listens for flash data in the browser.
+On the server, `initNotifications()` starts nothing: no toasts, no polling, no listeners. The `Toaster` renders nothing until the page hydrates, the `NotificationCenter` renders its bell without a count, and the `NotificationList` renders the page's notifications.
 
-Vuetify components import CSS, which Node cannot load, so Vite must bundle Vuetify and this package into the SSR build:
+What you configure with `initNotifications()`, `setTranslations()` and `setIconResolver()` lasts for the whole SSR process, not for one request. For text or icons that differ by request, such as by the user's language, use the `labels`, `icons` and `iconResolver` props.
+
+Bundle this package into the SSR build like Vuetify itself, or Node imports Vuetify's CSS files and fails:
 
 ```ts
 // vite.config.ts
-export default defineConfig({
-  ssr: {
-    noExternal: ['vuetify', '@inertia-vuetify/notifications'],
-  },
-})
+ssr: { noExternal: ['vuetify', '@inertia-vuetify/notifications'] },
 ```
 
-## Usage
+## Toaster
 
-### Backend (Laravel)
-
-#### Simple Notifications
-
-Flash a simple string message using a key that maps to a color:
+Flash toasts from Laravel, or show them from the browser:
 
 ```php
-// In your controller
-Inertia::flash('success', 'Item saved successfully');
-Inertia::flash('error', 'Something went wrong');
-Inertia::flash('warning', 'Please review your input');
-Inertia::flash('info', 'New features available');
+use InertiaUI\Notifications\Toast;
+use InertiaUI\Notifications\ToastAction;
+
+Toast::success('Profile saved')->description('Your changes are live.')->flash();
+
+return back()->toast(
+    Toast::make('Message archived')->action(ToastAction::make('Undo')->post(route('messages.restore')))
+);
 ```
-
-Each flash value is queued once per delivery:
-
-- Every server response that carries flash data queues its values, even when they repeat an earlier message or arrive from concurrent requests.
-- Client-side `router.flash()` merges into the current flash data, so only keys whose value changed are queued; retained values are not replayed.
-- Prefetching, deferred prop reloads, and cancelled visits do not replay the current flash data.
-- Once a key leaves the flash data, for example through `router.flash(() => ({}))` or a response without it, its value can be shown again.
-
-Values that are neither a string nor an object with a string `message` are skipped with a console warning.
-
-For more information, see the [Inertia Flash Data documentation](https://inertiajs.com/docs/v3/data-props/flash-data).
-
-#### Structured Notifications
-
-For more control, pass an object with additional options:
-
-```php
-Inertia::flash('notification', [
-    'message' => 'Item deleted',
-    'type' => 'warning',        // Maps to snackbar color; unmapped values are used as a Vuetify color
-    'timeout' => 8000,          // Custom timeout in ms
-    'closable' => true,         // Show close button
-]);
-```
-
-#### Notifications with Actions
-
-Actions allow users to respond to notifications:
-
-```php
-Inertia::flash('notification', [
-    'message' => 'Item moved to trash',
-    'type' => 'info',
-    'actions' => [
-        // Named action - calls a registered handler
-        [
-            'label' => 'Undo',
-            'name' => 'undo-delete',
-            'payload' => ['id' => 123],
-        ],
-        // URL action - makes an Inertia visit (method defaults to 'get')
-        [
-            'label' => 'View Trash',
-            'url' => '/trash',
-        ],
-    ],
-]);
-```
-
-When an action button is clicked, the registered handler or URL action runs and the snackbar is dismissed, also when the handler throws.
-
-### Frontend
-
-#### Registering Action Handlers
-
-Register handlers at plugin initialization for app-wide actions:
 
 ```ts
-app.use(inertiaVuetifyNotifications({
-  actions: {
-    'undo-delete': (payload) => {
-      router.post('/items/restore', payload)
-    },
-  },
-}))
+import { toast } from '@inertia-vuetify/notifications'
+
+toast.success('Copied')
+toast.promise(save(), { loading: 'Saving…', success: 'Saved', error: 'Could not save' })
 ```
 
-Or register a handler for the lifetime of a component. It is removed automatically when the component unmounts:
+Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expands on hover or focus. Timers pause meanwhile, and F8 moves focus to the newest toast. Toasts stay above Vuetify's dialogs and menus and remain usable while one is open. A native `<dialog>` opened with `showModal()` covers them.
+
+| Prop | Default | |
+| --- | --- | --- |
+| `position` | `'bottom-right'` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` or `bottom-right`. A toast's own `position` wins. |
+| `name` | | Shows only toasts sent to this toaster with the `toaster` option |
+| `visibleToasts` | `3` | How many toasts the collapsed stack shows |
+| `expand` | `false` | Always show every toast at full height |
+| `progress` | `false` | A bar that counts down the time left. Hidden for users who prefer reduced motion. |
+| `gap` | `8` | Pixels between toasts |
+| `colors` | | Vuetify colors by toast type, such as `{ deployment: 'deep-purple' }`. `success`, `info`, `warning` and `error` use the theme colors of the same name. |
+| `icons` | | Vuetify icons by name: toast types, `dismiss`, and the names toasts use in their `icon` option |
+| `iconResolver` | | Resolves the icons that `icons` does not have |
+| `components` | | Components that render the toasts of a type, keyed by type. They receive `toast`, `dismiss` and `runAction`. |
+| `hotkey` | `['F8']` | `KeyboardEvent.code` values and modifier names. `[]` disables it. |
+| `label`, `dismissLabel`, `typeLabels` | | Text for screen readers, in place of the translations |
+
+Slots: `toast` replaces the content of each toast (`{ toast, dismiss, runAction }`), and `icon` replaces its icon (`{ toast }`).
+
+Other attributes go to each `VSnackbar`, so `<Toaster variant="tonal" rounded="lg" />` works, as do Vuetify's global defaults for `VSnackbar`. The Toaster sets `model-value`, `timeout`, `location`, `color`, `vertical`, `collapsed`, `queue-index`, `queue-gap` and `content-props` itself, so these have no effect. The store decides when toasts close: set durations in `initNotifications()` or per toast.
+
+## NotificationCenter
+
+A bell button (`VBtn` with a `VBadge`) that opens a panel with the user's notifications: tabs, categories, grouping by thread, snoozing, archiving, muting, deleting, selecting several, pausing, and the actions of each notification. What it offers follows the server's `inbox` config. Notifications count as seen once they were visible for a second.
 
 ```vue
-<script setup lang="ts">
-import { useNotificationAction } from '@inertia-vuetify/notifications'
-import { router } from '@inertiajs/vue3'
-
-useNotificationAction('undo-delete', (payload) => {
-  router.post('/items/restore', payload)
-})
-</script>
+<NotificationCenter href="/notifications" count="unread" :max-count="9" />
 ```
 
-Outside components, `registerAction()` returns a function that removes the handler again.
+| Prop | Default | |
+| --- | --- | --- |
+| `href` | | The URL of a page with every notification, which the panel then links to |
+| `badge` | `'count'` | `count`, `dot` or `none` |
+| `count` | `'unseen'` | Count the notifications the user has not seen yet, or every `unread` one |
+| `maxCount` | `99` | Larger counts show as `99+` |
+| `badgeColor` | `'error'` | Vuetify color of the badge |
+| `location` | `'bottom end'` | Where the panel opens, as a Vuetify location |
+| `width` | `420` | Width of the panel in pixels |
+| `group` | `true` | Show the notifications of a thread as one, with a button for the others |
+| `snooze` | | `(now: Date) => SnoozeOption[]`, in place of the built-in snooze times |
+| `labels`, `locale`, `icons`, `iconResolver` | | As in upstream |
 
-#### Manual Notifications
+`v-model:open` opens and closes the panel. Events: `item-click` and `action`, both with a click event whose `preventDefault()` keeps the panel from acting. Slots: `trigger`, `badge`, `header`, `tab`, `item`, `empty`, `loading`, `error`, `footer`. Other attributes go to the bell `VBtn`.
 
-Trigger client side notifications programmatically from any component:
+Keyboard: J and K or the arrow keys move between notifications. U marks the focused one read or unread, E archives it, H snoozes it, X selects it, Enter opens it.
+
+## NotificationList
+
+The same list on a page of its own, loaded page by page with Inertia's `<InfiniteScroll>`. Its tabs and categories link to the page with `filter` and `category` query parameters.
+
+```php
+Route::get('/notifications', fn () => Inertia::render('Notifications', Inbox::page()));
+```
 
 ```vue
-<script setup lang="ts">
-import { useNotifications } from '@inertia-vuetify/notifications'
-
-const { notify } = useNotifications()
-
-function showSuccess() {
-  notify('Operation completed!', 'success')
-}
-
-function showStructured() {
-  notify({
-    message: 'Report generated',
-    type: 'info',
-    timeout: 3000,
-    actions: [
-      { label: 'Open', url: '/reports/latest' },
-    ],
-  })
-}
-</script>
+<v-sheet border rounded="lg">
+  <NotificationList data="notifications" />
+</v-sheet>
 ```
 
-#### Typing Flash Data
+The selection bar and the "new notifications" button stick to the viewport while the page scrolls. A wrapper that clips its content, such as `VCard`, keeps them from sticking, so use `VSheet` or give the card `style="overflow: visible"`.
 
-Inertia 3 types flash data through `InertiaConfig`. Reuse this package's types to describe the keys you flash:
+Props: `data` (the page prop, required), `filter`, `category`, `buffer`, `manual`, `preserveUrl`, `group`, `snooze`, `maxCount`, `labels`, `locale`, `icons`, `iconResolver`. Events and the `item`, `empty` and `tab` slots are those of the `NotificationCenter`. The `header` slot receives the same props without `title`, `titleId` and `close`, which belong to the panel.
 
-```ts
-// resources/js/types/globals.d.ts
-import type { StructuredNotification } from '@inertia-vuetify/notifications'
+## NotificationItem
 
-declare module '@inertiajs/core' {
-  export interface InertiaConfig {
-    flashDataType: {
-      success?: string
-      error?: string
-      warning?: string
-      info?: string
-      notification?: StructuredNotification
-    }
-  }
-}
+One notification, as both lists render it. Use it in the `item` slot to wrap the built-in item, or in a list of your own built on `useNotifications()`. The slot's props are the item's props:
+
+```vue
+<NotificationCenter>
+  <template #item="props">
+    <NotificationItem v-bind="props" :icons="{ invoice: 'mdi-receipt-text' }" />
+  </template>
+</NotificationCenter>
 ```
 
-## Configuration
+The keyboard shortcuts and the seen-tracking belong to the two lists, so a list of your own does not have them. The item checks the links of its notification itself: a URL that could run a script renders as plain text.
 
-### Plugin Options
+## NotificationPreferences
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `flashKeys` | `string[]` | `['success', 'error', 'warning', 'info', 'notification']` | Flash keys to listen for |
-| `defaults.timeout` | `number` | `5000` | Default notification timeout in ms |
-| `defaults.closable` | `boolean` | `true` | Show close button by default |
-| `defaults.location` | `SnackbarLocation` | `'top'` | Snackbar position |
-| `defaults.totalVisible` | `number \| string` | `1` | Number of visible snackbars |
-| `defaults.displayStrategy` | `'hold' \| 'overflow'` | `'hold'` | How new snackbars behave when the visible queue is full |
-| `defaults.gap` | `number \| string` | `8` | Gap between visible queued snackbars |
-| `colorMap` | `Record<string, string>` | `{ success, error, warning, info }` | Map flash keys and notification types to Vuetify colors |
-| `actions` | `Record<string, ActionHandler>` | `{}` | Initial action handlers |
+A table of categories and channels with `VSwitch`es, the digest frequency of each category, the notification hours, and push for this device with the user's other devices. It loads and saves through upstream's preferences endpoints, and shows what the server's `preferences`, `notification_hours` and `push` config offers.
 
-The provider renders Vuetify 4 `VSnackbarQueue`. `defaults.location` accepts Vuetify 4 snackbar anchor values, including `top`, `bottom end`, `top center`, `left top`, and `center`. The close button uses Vuetify's `$close` icon alias, so it follows your configured icon set.
-
-### Action Types
-
-#### Named Actions
-
-Calls a registered handler with an optional payload:
-
-```ts
-interface NamedAction {
-  label: string
-  name: string
-  payload?: Record<string, unknown>
-}
+```vue
+<v-card>
+  <NotificationPreferences />
+</v-card>
 ```
 
-#### URL Actions
+Props: `labels`, `locale`, `color` (the Vuetify color of the switches, `primary` by default). Slots: `category`, `group`, `channel`, `empty`.
 
-Makes an Inertia visit when clicked:
+For Web Push, follow [upstream's guide](https://inertiaui.com/inertia-notifications/docs): VAPID keys, the service worker, a queue worker and HTTPS. The device control then shows once a channel of the preferences sends pushes and the browser supports them.
 
-```ts
-interface UrlAction {
-  label: string
-  url: string
-  method?: 'get' | 'post' | 'put' | 'patch' | 'delete' // defaults to 'get'
-  data?: Record<string, JsonValue>
-}
-```
+## Styling
 
-## API
+The components use Vuetify components and your theme, and ship no CSS.
 
-### `inertiaVuetifyNotifications(options?)`
+- **Colors** come from the theme: `primary` for selections and unread markers, `error` for the badge, and the `success`, `info`, `warning` and `error` colors for toasts. The `colors`, `color` and `badgeColor` props change them.
+- **Vuetify defaults** apply to the components inside: `VSnackbar` for toasts, and `VBtn`, `VCard`, `VTabs`, `VChip`, `VSwitch`, `VSelect`, `VTextField` and so on elsewhere. Scope them with `VDefaultsProvider` to style one of our components only.
+- **Icons** are Vuetify icon values: a name from your icon set (`'mdi-rocket'`), an alias (`'$success'`), SVG paths, or a component. Toast types and the dismiss button use Vuetify's aliases, so they follow your icon set. The rest are Material Design Icons as SVG paths, which render with any icon set and without an icon font. `defaultIcons` exports the built-in map. Its names are [upstream's icon names](https://inertiaui.com/inertia-notifications/docs), except `spinner`: loading indicators are Vuetify's `VProgressCircular`. A loading toast shows an icon in its place when it has one, or when `icons.loading` is set.
+- **Text** uses upstream's translations: `setTranslations()` changes them for the whole app, and the `labels` props for one component.
 
-Creates the Vue plugin. Returns a `Plugin` instance.
+## Differences from the upstream components
 
-### `useNotifications()`
+- No `classes` props and no `theme.css`. Style through Vuetify, as above.
+- `icons` and `iconResolver` take and return Vuetify icon values where upstream takes Vue components (a component is a valid icon value). A name that nothing resolves is passed to your Vuetify icon set.
+- The `Toaster` adds the `colors` and `gap` props, and passes other attributes to `VSnackbar`. It has no `aboveModals` prop: toasts always stay above Vuetify's dialogs, and not above native modal dialogs. Toasts dismiss on a vertical touch swipe, the way `VSnackbar` does.
+- The `NotificationCenter` has `location` (a Vuetify location) in place of `placement`, and adds `width` and `badgeColor`. The panel is a `VMenu`. On narrow screens it stays a menu and does not become a bottom sheet.
+- The controls of a notification always show, next to its time, where upstream shows them on hover. Snooze times and the selection's snooze times open in a menu.
+- The `NotificationPreferences` component adds the `color` prop.
+- The `PauseOption` of the `header` slot adds `time`, the formatted end of the pause, to upstream's `label` and `preset`.
+- When every loaded notification left the panel, such as after archiving them all, and the server has more, the panel loads the next ones. Upstream shows its empty state.
 
-Composable to access the notification context. Must be used within a component tree where the plugin is installed.
+Most data attributes (`data-inbox-item`, `data-inbox-id`, `data-toast-id`, `data-inbox-bell`, …) match upstream's, so most selectors in tests carry over. These differ: a toast has `data-toast-type` (upstream: `data-type`) and no `data-state` or `data-dismissible`, the countdown bar is `data-toast-countdown` (upstream: `data-toast-progress`), and `data-inbox-select` is on the wrapper of the checkbox, with the `input` inside.
 
-Returns:
+## Upgrading from 3.x
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `queue` | `Ref<QueuedNotification[]>` | Reactive queue of notifications waiting to be shown |
-| `notify` | `(notification, type?) => void` | Add a notification; `type` picks the color of plain string messages |
-| `registerAction` | `(name, handler) => () => void` | Register an action handler; returns a function that removes it |
-| `unregisterAction` | `(name) => void` | Remove an action handler |
-| `executeAction` | `(action) => Promise<void>` | Execute an action, for custom renderers |
-| `options` | `ResolvedNotificationOptions` | Plugin options merged with defaults |
+Version 4 is a rewrite on top of Inertia Notifications. The v3 API is gone.
 
-### `useNotificationAction(name, handler)`
+1. **Install the server package.** v3 needed none. v4 needs `inertiaui/notifications` (see [Installation](#installation)). You need the migrations only for the notification center and the preferences, not for toasts.
+2. **Replace flash keys with toasts.** Nothing reads `success`, `error`, `warning`, `info` or `notification` flash keys any more.
 
-Registers an action handler until the current component or effect scope is disposed.
+   ```php
+   // Before
+   Inertia::flash('success', 'Item saved');
+   Inertia::flash('notification', ['message' => 'Archived', 'type' => 'info', 'timeout' => 8000]);
 
-### `NotificationProvider`
+   // After
+   Toast::success('Item saved')->flash();
+   Toast::info('Archived')->duration(8000)->flash();
+   ```
 
-Vue component that renders the `VSnackbarQueue`. Place once in your app layout.
+3. **Replace the plugin with `initNotifications()`.** Remove `app.use(inertiaVuetifyNotifications(…))` and call `initNotifications()` before `createInertiaApp()`. `defaults.location` became the `Toaster`'s `position` prop: v3 showed notifications at `top` by default, which is `position="top-center"`, while the `Toaster` defaults to `bottom-right`. `defaults.timeout` became `initNotifications({ duration })`.
+4. **Replace `<NotificationProvider />` with `<Toaster />`.**
+5. **Replace actions.** Named actions with `useNotificationAction()` become toast actions: a URL (`->action('Undo', $url)`, or `ToastAction::make('Undo')->post($url)`), or an event your code listens for. In the browser, pass `onClick`.
 
-### Custom Renderers
+   ```php
+   Toast::make('Message archived')->action(ToastAction::make('Undo')->event('message:restore', ['id' => 5]))->flash();
+   ```
 
-Queue items are Vuetify snackbar props (`text`, `color`, `timeout`). Their closable flag and actions are stored under the exported `NOTIFICATION_META` symbol key, which keeps them out of the rendered snackbar attributes.
+6. **Replace `useNotifications().notify()` with `toast()`.** `useNotifications` now is upstream's composable for the notification center.
+7. **Remove the type augmentation** for the v3 flash keys, and any imports of `NOTIFICATION_META`, `NotificationProvider` or the v3 types.
 
-## Upgrading from 2.x
+`router.flash('success', …)` in the browser becomes `toast.success(…)`.
 
-- Upgrade to `@inertiajs/vue3` 3 and `inertiajs/inertia-laravel` 3.
-- The CommonJS build was removed; the package is ESM only.
-- `InternalSnackbarItem` was renamed to `QueuedNotification`. Its `closable` and `actions` moved to the `NOTIFICATION_META` symbol key. The unused `NotificationItem`, `SnackbarQueueItem`, and `ActionRegistry` types were removed.
-- `UrlAction.data` accepts JSON values (`Record<string, JsonValue>`), matching what Inertia can send.
-- `options` on the notification context is typed as `ResolvedNotificationOptions`, with all defaults present.
-- Malformed flash values are skipped with a warning instead of showing an empty snackbar.
-- Replace `registerAction` in `onMounted` plus `unregisterAction` in `onUnmounted` with `useNotificationAction()`.
+## Development
+
+See [DEVELOPMENT.md](./DEVELOPMENT.md). The demo app in `demo-app/` shows every component against a real Laravel backend.
 
 ## License
 
-MIT
+MIT. Parts of the list and preferences behaviour follow the source of [`inertiaui/notifications`](https://github.com/inertiaui/notifications) (MIT, © Pascal Baljet).

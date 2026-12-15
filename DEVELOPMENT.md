@@ -29,12 +29,25 @@ notifications/                  # Root package
 The demo app is a Laravel app. Install both PHP and Node dependencies before running demo builds:
 
 ```bash
+npm ci            # the package's own tools
+npm run build     # the demo imports the built package
 cd demo-app
 composer install
 npm ci
 ```
 
 The Wayfinder Vite plugin runs `php artisan wayfinder:generate --with-form` during Vite build and dev startup. Without Composer dependencies, `vendor/autoload.php` is missing and the demo build fails before Vue or Vuetify compilation starts.
+
+The demo keeps notifications in a database. Create it and seed the demo user, whom a middleware signs in on every request:
+
+```bash
+cp .env.example .env   # if there is none yet
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+```
+
+Web Push is optional. It needs HTTPS, VAPID keys (`php artisan inertia-notifications:vapid`) and a queue worker (`php artisan queue:work`).
 
 #### Option 1: Run Both Simultaneously (Recommended)
 
@@ -118,13 +131,23 @@ vendor/bin/phpunit
 ```
 
 The PHP tests use in-memory SQLite, array sessions/cache/mail, and a test-only
-application key from `phpunit.xml`. They exercise the demo flash redirects without
-provider calls. The package's `NotificationProvider` tests mount real Vuetify
-snackbars to check rendering, dismissal, and attributes. The plugin tests boot a
-real Inertia app per test and answer its requests with a fake backend through
-Inertia's `http` client, to check flash deduplication across responses, prefetches,
-deferred props, and `router.flash()`; the remaining tests cover parsing and action
-dispatch.
+application key from `phpunit.xml`. They exercise the demo's routes: flashed and
+JSON toasts, stored notifications, announcements and the simulated arrival.
+
+The package's tests run against the real `@inertiaui/notifications-vue`.
+`tests/helpers.test.ts` covers the pure helpers, including every push device
+state. The component tests mount real Vuetify components in jsdom
+(`tests/support/mount.ts`), and show the inbox and preferences components a state
+through a spy on the store's `getSnapshot`, since the stores keep their state
+private. `tests/app.test.ts` boots a real Inertia app per test on the fake
+backend of `tests/support/inertia.ts`, for what crosses the packages: flashed
+toasts, the shared inbox prop, real-time arrivals and saving. Layout,
+intersection (seen-tracking, the "new" button, infinite scroll) and focus order
+need the demo in a browser.
+
+CI's `minimum` job runs the suite against the lowest peer versions, and a weekly `upstream` job installs the newest releases of
+`@inertiaui/notifications-vue`, Inertia and Vuetify in our peer ranges, because
+the other jobs install from the lockfile and would not notice a breaking release.
 
 The demo's single `resources/js/app.ts` entry also serves SSR through the
 `@inertiajs/vite` plugin. In development, `npm run dev` renders SSR through the

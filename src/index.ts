@@ -1,31 +1,114 @@
-// Plugin
-export { inertiaVuetifyNotifications } from './plugin'
-
-// Composables
-export { useNotifications, useNotificationAction } from './composables/useNotifications'
-
-// Component
-export { default as NotificationProvider } from './components/NotificationProvider.vue'
-
-// Types
+// Components
+export { default as Toaster, type ToastComponentProps } from './components/Toaster.vue'
 export {
-  type HttpMethod,
-  type SnackbarLocation,
-  type SnackbarDisplayStrategy,
-  type NotificationType,
-  type JsonValue,
-  type NamedAction,
-  type UrlAction,
-  type NotificationAction,
-  type StructuredNotification,
-  type NotificationMeta,
-  type QueuedNotification,
-  type ActionHandler,
-  type NotificationDefaults,
-  type NotificationPluginOptions,
-  type ResolvedNotificationOptions,
-  type NotificationContext,
-  NOTIFICATION_META,
-  isNamedAction,
-  isUrlAction,
-} from './types'
+  default as NotificationCenter,
+  type NotificationCenterBadgeProps,
+  type NotificationCenterErrorProps,
+  type NotificationCenterFooterProps,
+  type NotificationCenterTriggerProps,
+} from './components/NotificationCenter.vue'
+export { default as NotificationList } from './components/NotificationList.vue'
+export { default as NotificationItem, type NotificationItemProps } from './components/NotificationItem.vue'
+export { default as NotificationPreferences } from './components/NotificationPreferences.vue'
+export type { NotificationCenterHeaderProps, NotificationCenterTabProps, NotificationListHeaderProps } from './inbox/InboxHeader.vue'
+export type { PauseOption } from './inbox/helpers'
+
+// Icons
+export { defaultIcons, type IconValue, type NotificationIcons } from './icons'
+
+// The headless API of Inertia Notifications, so applications import from one package
+export {
+  DEFAULT_ERROR_MESSAGES,
+  DEFAULT_INBOX_LABELS,
+  DEFAULT_PREFERENCES_LABELS,
+  groupItems,
+  inboxStore,
+  initNotifications,
+  isSnoozed,
+  pauseEnd,
+  pauseTime,
+  preferencesStore,
+  relativeTime,
+  requestNotificationPermission,
+  resolveIcon,
+  setIconResolver,
+  setTranslations,
+  snoozeOptions,
+  toast,
+  trans,
+  useNotifications,
+  usePreferences,
+  usePush,
+  useToasts,
+} from '@inertiaui/notifications-vue'
+
+// Its types, apart from those of its own Tailwind components
+export type {
+  ArrivalToasts,
+  BuiltInToastType,
+  DurationOptions,
+  EchoChannelLike,
+  EchoLike,
+  ErrorToastContent,
+  ErrorToastMessages,
+  FlashedToast,
+  IconContext,
+  IconResolverFn,
+  InboxAction,
+  InboxActor,
+  InboxBatchAction,
+  InboxChange,
+  InboxCounts,
+  InboxFilter,
+  InboxGroup,
+  InboxItem,
+  InboxLabels,
+  InboxState,
+  InboxStore,
+  InboxTab,
+  InertiaUIFlashData,
+  NotificationsOptions,
+  PausePreset,
+  PreferenceCategory,
+  PreferenceChannel,
+  PreferenceFrequency,
+  PreferenceGroup,
+  PreferenceNotificationHours,
+  PreferenceSection,
+  PreferencesLabels,
+  PreferencesState,
+  PreferencesStore,
+  PreferenceWeekday,
+  PromiseToast,
+  PromiseToastOptions,
+  PushDeviceState,
+  PushReason,
+  PushState,
+  SnoozeOption,
+  StoreOptions,
+  Toast,
+  ToastAction,
+  ToastActionMethod,
+  ToastActionVisitOptions,
+  ToastCloseReason,
+  ToastContent,
+  ToastFunction,
+  ToastIcon,
+  ToastInput,
+  ToastOptions,
+  ToastPosition,
+  ToastState,
+  ToastStore,
+  ToastTimer,
+  ToastType,
+  ToastTypeLabels,
+  ToastUpdate,
+  TrackToastOptions,
+  TranslationKey,
+  TranslationParams,
+  TranslationValue,
+  UseNotifications,
+  UsePreferences,
+  UsePush,
+  UseToasts,
+} from '@inertiaui/notifications-vue'
