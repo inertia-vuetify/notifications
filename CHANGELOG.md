@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.1.0](https://github.com/inertia-vuetify/notifications/compare/v4.0.0...v4.1.0) (2026-12-15)
+
+
+### Features
+
+* ship translations for the toast strings ([f2c7c82](https://github.com/inertia-vuetify/notifications/commit/f2c7c82a611974bca54c97c63efd4e335db95d77))
+
+
+### Bug Fixes
+
+* **toaster:** keep a closing toast's stacking position while it fades ([1b34c6c](https://github.com/inertia-vuetify/notifications/commit/1b34c6ce706d69feef9f7c58df8b6c8a7d89ccec))
+* **toaster:** keep the newest toast on top while a dialog is open ([0f5ebc1](https://github.com/inertia-vuetify/notifications/commit/0f5ebc182c9dccf0fe67f2fdacf889eb2c6c4f7c)), refs [#15](https://github.com/inertia-vuetify/notifications/issues/15)
+* **toaster:** keep the snackbar's own z-index low ([22b0a82](https://github.com/inertia-vuetify/notifications/commit/22b0a82a812aecdf6ad159813627c7910975edc7))
+* **toaster:** place overlays opened in a toast above it and honor z-index ([d1876d3](https://github.com/inertia-vuetify/notifications/commit/d1876d39228d7d220cc5ff911452da580987b776))
+
 ## [4.0.0](https://github.com/inertia-vuetify/notifications/compare/v3.0.0...v4.0.0) (2026-12-15)
 
 
