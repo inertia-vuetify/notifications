@@ -89,6 +89,19 @@ Everything is imported from `@inertia-vuetify/notifications`: the components, an
 
 The example is short because the demo uses the `@inertiajs/vite` plugin, which resolves pages by itself. Without it, pass `resolve` to `createInertiaApp()` as usual. How you load Vuetify's components and styles is up to your app.
 
+### Translations
+
+The package ships the texts of the toasts and the `Toaster` (the toast region's name, the dismiss button, the type words screen readers hear, the keyboard shortcut and the error toasts) in Czech, German, English, French, Italian and Lithuanian. Pass your locale's dictionary to `setTranslations()` once, before `createInertiaApp()`, and again when the language changes:
+
+```ts
+import { setTranslations } from '@inertia-vuetify/notifications'
+import lang from '@inertia-vuetify/notifications/lang'
+
+setTranslations(lang[locale]) // 'cs' | 'de' | 'en' | 'fr' | 'it' | 'lt'
+```
+
+To load one language only, import it by itself: `import de from '@inertia-vuetify/notifications/lang/de'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
+
 ### Server-side rendering
 
 On the server, `initNotifications()` starts nothing: no toasts, no polling, no listeners. The `Toaster` renders nothing until the page hydrates, the `NotificationCenter` renders its bell without a count, and the `NotificationList` renders the page's notifications.
@@ -223,7 +236,7 @@ The components use Vuetify components and your theme, and ship no CSS.
 - **Colors** come from the theme: `primary` for selections and unread markers, `error` for the badge, and the `success`, `info`, `warning` and `error` colors for toasts. The `colors`, `color` and `badgeColor` props change them.
 - **Vuetify defaults** apply to the components inside: `VSnackbar` for toasts, and `VBtn`, `VCard`, `VTabs`, `VChip`, `VSwitch`, `VSelect`, `VTextField` and so on elsewhere. Scope them with `VDefaultsProvider` to style one of our components only.
 - **Icons** are Vuetify icon values: a name from your icon set (`'mdi-rocket'`), an alias (`'$success'`), SVG paths, or a component. Toast types and the dismiss button use Vuetify's aliases, so they follow your icon set. The rest are Material Design Icons as SVG paths, which render with any icon set and without an icon font. `defaultIcons` exports the built-in map. Its names are [upstream's icon names](https://inertiaui.com/inertia-notifications/docs), except `spinner`: loading indicators are Vuetify's `VProgressCircular`. A loading toast shows an icon in its place when it has one, or when `icons.loading` is set.
-- **Text** uses upstream's translations: `setTranslations()` changes them for the whole app, and the `labels` props for one component.
+- **Text** uses upstream's translations (the toast texts come in [six languages](#translations)): `setTranslations()` changes them for the whole app, and the `labels` props for one component.
 
 ## Differences from the upstream components
 
