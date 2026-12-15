@@ -1,20 +1,20 @@
-import { Fragment as e, Teleport as t, computed as n, createBlock as r, createCommentVNode as i, createElementBlock as a, createElementVNode as o, createSlots as s, createTextVNode as c, createVNode as l, defineComponent as u, guardReactiveProps as d, mergeModels as f, mergeProps as p, nextTick as m, normalizeProps as h, normalizeStyle as g, onBeforeUnmount as _, onMounted as v, openBlock as y, reactive as b, ref as x, renderList as S, renderSlot as C, resolveDynamicComponent as w, shallowRef as T, toDisplayString as E, unref as D, useId as O, useModel as k, useSlots as A, watch as j, withCtx as M } from "vue";
-import { DEFAULT_ERROR_MESSAGES as N, DEFAULT_INBOX_LABELS as P, DEFAULT_PREFERENCES_LABELS as F, groupItems as I, groupItems as L, inboxStore as R, inboxStore as z, initNotifications as B, isSnoozed as V, isSnoozed as H, pauseEnd as U, pauseEnd as W, pauseTime as G, pauseTime as K, preferencesStore as ee, relativeTime as q, relativeTime as te, requestNotificationPermission as ne, resolveIcon as J, resolveIcon as re, setIconResolver as Y, setTranslations as ie, snoozeOptions as ae, snoozeOptions as oe, toast as se, trans as ce, trans as le, useNotifications as ue, useNotifications as de, usePreferences as fe, usePreferences as pe, usePush as me, usePush as he, useToasts as ge, useToasts as _e } from "@inertiaui/notifications-vue";
-import { VAlert as ve, VAvatar as ye, VBadge as be, VBtn as X, VCard as xe, VCheckboxBtn as Se, VChip as Ce, VDivider as we, VIcon as Z, VImg as Te, VList as Ee, VListItem as De, VListSubheader as Oe, VMenu as ke, VProgressCircular as Ae, VProgressLinear as je, VSelect as Me, VSheet as Ne, VSnackbar as Pe, VSwitch as Fe, VTab as Ie, VTable as Le, VTabs as Re, VTextField as ze, VTooltip as Be } from "vuetify/components";
-import { InfiniteScroll as Ve, router as He, usePage as Ue } from "@inertiajs/vue3";
+import { Fragment as e, Teleport as t, computed as n, createBlock as r, createCommentVNode as i, createElementBlock as a, createElementVNode as o, createSlots as s, createTextVNode as c, createVNode as l, defineComponent as u, guardReactiveProps as d, mergeModels as f, mergeProps as p, nextTick as m, normalizeProps as h, normalizeStyle as g, onBeforeUnmount as _, onMounted as v, openBlock as y, reactive as b, ref as x, renderList as S, renderSlot as C, resolveDynamicComponent as w, shallowRef as T, toDisplayString as E, unref as D, useAttrs as O, useId as k, useModel as A, useSlots as j, watch as M, withCtx as N } from "vue";
+import { DEFAULT_ERROR_MESSAGES as P, DEFAULT_INBOX_LABELS as F, DEFAULT_PREFERENCES_LABELS as I, groupItems as L, groupItems as R, inboxStore as z, inboxStore as B, initNotifications as ee, isSnoozed as V, isSnoozed as H, pauseEnd as U, pauseEnd as W, pauseTime as G, pauseTime as te, preferencesStore as K, relativeTime as q, relativeTime as ne, requestNotificationPermission as J, resolveIcon as re, resolveIcon as Y, setIconResolver as ie, setTranslations as ae, snoozeOptions as oe, snoozeOptions as se, toast as ce, trans as le, trans as ue, useNotifications as de, useNotifications as fe, usePreferences as pe, usePreferences as me, usePush as he, usePush as ge, useToasts as _e, useToasts as ve } from "@inertiaui/notifications-vue";
+import { VAlert as ye, VAvatar as be, VBadge as xe, VBtn as X, VCard as Se, VCheckboxBtn as Ce, VChip as we, VDivider as Te, VIcon as Z, VImg as Ee, VList as De, VListItem as Oe, VListSubheader as ke, VMenu as Ae, VProgressCircular as je, VProgressLinear as Me, VSelect as Ne, VSheet as Pe, VSnackbar as Fe, VSwitch as Ie, VTab as Le, VTable as Re, VTabs as ze, VTextField as Be, VTooltip as Ve } from "vuetify/components";
+import { InfiniteScroll as He, router as Ue, usePage as We } from "@inertiajs/vue3";
 // src/support/text.ts
-var We = (e, t) => Object.hasOwn(e, t) ? e[t] : void 0;
-function Ge(e, t = {}) {
+var Ge = (e, t) => Object.hasOwn(e, t) ? e[t] : void 0;
+function Ke(e, t = {}) {
 	return typeof e == "function" ? e(t) : e.replace(/:([a-zA-Z_]+)/g, (e, n) => n in t ? String(t[n]) : e);
 }
-function Ke(e, t = {}) {
-	let n = We(t, e);
+function qe(e, t = {}) {
+	let n = Ge(t, e);
 	if (n !== void 0) return n;
-	let r = `toast_type_${e}`, i = le(r);
+	let r = `toast_type_${e}`, i = ue(r);
 	return i === r ? "" : i;
 }
-function qe(e, t = {}) {
-	let n = Ke(e.type, t), r = n ? `${n}: ${e.title}` : e.title, i = [/[.!?…]$/.test(r) ? r : `${r}.`];
+function Je(e, t = {}) {
+	let n = qe(e.type, t), r = n ? `${n}: ${e.title}` : e.title, i = [/[.!?…]$/.test(r) ? r : `${r}.`];
 	e.description && i.push(e.description);
 	for (let t of e.actions) t.altText && i.push(t.altText);
 	return i.join(" ");
@@ -29,24 +29,24 @@ function Q(e) {
 		"tel"
 	].includes(t) ? e : void 0;
 }
-function Je(e) {
+function Ye(e) {
 	return e.href && (e.method ?? "get") === "get" ? Q(e.href) : void 0;
 }
-var Ye = {
+var Xe = {
 	altKey: "toaster_hotkey_alt",
 	ctrlKey: "toaster_hotkey_ctrl",
 	metaKey: "toaster_hotkey_meta",
 	shiftKey: "toaster_hotkey_shift"
-}, Xe = (e) => Object.hasOwn(Ye, e);
-function Ze(e, t) {
+}, Ze = (e) => Object.hasOwn(Xe, e);
+function Qe(e, t) {
 	if (t.length === 0) return !1;
-	let n = t.filter((e) => !Xe(e));
-	return Object.keys(Ye).every((n) => e[n] === t.includes(n)) && n.length > 0 && n.every((t) => e.code === t);
+	let n = t.filter((e) => !Ze(e));
+	return Object.keys(Xe).every((n) => e[n] === t.includes(n)) && n.length > 0 && n.every((t) => e.code === t);
 }
-function Qe(e) {
-	return e.map((e) => Xe(e) ? le(Ye[e]) : e.replace(/^(Key|Digit)/, "")).join(le("toaster_hotkey_separator"));
+function $e(e) {
+	return e.map((e) => Ze(e) ? ue(Xe[e]) : e.replace(/^(Key|Digit)/, "")).join(ue("toaster_hotkey_separator"));
 }
-var $e = {
+var et = {
 	position: "absolute",
 	width: "1px",
 	height: "1px",
@@ -56,7 +56,7 @@ var $e = {
 	clipPath: "inset(50%)",
 	whiteSpace: "nowrap",
 	border: 0
-}, et = {
+}, tt = {
 	success: "$success",
 	info: "$info",
 	warning: "$warning",
@@ -80,12 +80,12 @@ var $e = {
 	result: ["M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z"],
 	empty: ["M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z"],
 	"bell-off": ["M22.11,21.46L2.39,1.73L1.11,3L5.83,7.72C5.29,8.73 5,9.86 5,11V17L3,19V20H18.11L20.84,22.73L22.11,21.46M7,18V11C7,10.39 7.11,9.79 7.34,9.23L16.11,18H7M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M8.29,5.09C8.82,4.75 9.4,4.5 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V15.8L17,13.8V11A5,5 0 0,0 12,6C11.22,6 10.45,6.2 9.76,6.56L8.29,5.09Z"]
-}, tt = (e, t) => Object.hasOwn(e, t) ? e[t] : void 0;
-function nt(e, t, n = {}, r) {
-	return tt(n, e) ?? (r ? r(e, t) : re(e, t)) ?? tt(et, e);
+}, nt = (e, t) => Object.hasOwn(e, t) ? e[t] : void 0;
+function rt(e, t, n = {}, r) {
+	return nt(n, e) ?? (r ? r(e, t) : Y(e, t)) ?? nt(tt, e);
 }
 // src/toaster/ToastSnackbar.vue?vue&type=script&setup=true&lang.ts
-var rt = { class: "v-snackbar__title" }, it = {
+var it = { class: "v-snackbar__title" }, at = {
 	key: 1,
 	"data-toast-count": "",
 	"aria-hidden": "true",
@@ -94,10 +94,10 @@ var rt = { class: "v-snackbar__title" }, it = {
 		"margin-inline-start": "6px",
 		"font-weight": "400"
 	}
-}, at = {
+}, ot = {
 	key: 0,
 	"data-toast-description": ""
-}, ot = 1e5, st = /* @__PURE__ */ u({
+}, st = 1e5, ct = /* @__PURE__ */ u({
 	inheritAttrs: !1,
 	__name: "ToastSnackbar",
 	props: {
@@ -128,10 +128,10 @@ var rt = { class: "v-snackbar__title" }, it = {
 		"focusout"
 	],
 	setup(t, { expose: l, emit: u }) {
-		let d = t, f = u, m = A(), h = x(), v = n(() => h.value?.contentEl);
+		let d = t, f = u, m = j(), h = x(), v = n(() => h.value?.contentEl);
 		l({ focus: () => v.value?.focus() });
 		let b;
-		j(v, (e) => {
+		M(v, (e) => {
 			if (b?.disconnect(), !e) return;
 			let t = e.querySelector(".v-snackbar__content");
 			t?.removeAttribute("role"), t?.removeAttribute("aria-live");
@@ -141,7 +141,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 			});
 			n(), typeof ResizeObserver < "u" && (b = new ResizeObserver(n), b.observe(e));
 		}, { flush: "post" }), _(() => b?.disconnect());
-		let O = n(() => Ke(d.toast.type, d.typeLabels)), k = n(() => {
+		let k = n(() => qe(d.toast.type, d.typeLabels)), A = n(() => {
 			let { icon: e, type: t } = d.toast;
 			if (e === !1) return;
 			if (typeof e == "object" || typeof e == "function") return e;
@@ -150,36 +150,36 @@ var rt = { class: "v-snackbar__title" }, it = {
 				part: e,
 				toast: d.toast
 			});
-			return typeof e == "string" ? nt(e, n("icon"), d.icons, d.iconResolver) ?? e : nt(t, n("type"), d.icons, d.iconResolver);
-		}), N = n(() => nt("dismiss", {
+			return typeof e == "string" ? rt(e, n("icon"), d.icons, d.iconResolver) ?? e : rt(t, n("type"), d.icons, d.iconResolver);
+		}), P = n(() => rt("dismiss", {
 			component: "Toaster",
 			part: "dismiss",
 			toast: d.toast
-		}, d.icons, d.iconResolver)), P = n(() => d.dismissLabel === void 0 ? le("toast_dismiss", { title: d.toast.title }) : Ge(d.dismissLabel, { title: d.toast.title })), F = n(() => d.toast.icon !== !1 && (!!m.icon || d.toast.image !== void 0 || d.toast.type === "loading" || k.value !== void 0)), I = !1;
-		function L(e) {
-			e.key === "Escape" && d.toast.dismissible && (e.stopPropagation(), e.preventDefault(), I = !0, f("dismiss", "escape"));
-		}
+		}, d.icons, d.iconResolver)), F = n(() => d.dismissLabel === void 0 ? ue("toast_dismiss", { title: d.toast.title }) : Ke(d.dismissLabel, { title: d.toast.title })), I = n(() => d.toast.icon !== !1 && (!!m.icon || d.toast.image !== void 0 || d.toast.type === "loading" || A.value !== void 0)), L = !1;
 		function R(e) {
-			e.key === "Tab" && e.stopPropagation();
+			e.key === "Escape" && (e.stopPropagation(), d.toast.dismissible && (e.preventDefault(), L = !0, f("dismiss", "escape")));
 		}
 		function z(e) {
-			!e && d.toast.dismissible && !I && f("dismiss", "swipe");
+			e.key === "Tab" && e.stopPropagation();
 		}
-		j(() => d.toast.state, (e) => {
-			e === "visible" && (I = !1);
+		function B(e) {
+			!e && d.toast.dismissible && !L && f("dismiss", "swipe");
+		}
+		M(() => d.toast.state, (e) => {
+			e === "visible" && (L = !1);
 		});
-		let B = T(100), V;
+		let ee = T(100), V;
 		function H() {
 			let e = d.timer(d.toast.id);
-			B.value = e && e.duration > 0 ? Math.max(0, Math.min(100, e.remaining / e.duration * 100)) : 100, V = requestAnimationFrame(H);
+			ee.value = e && e.duration > 0 ? Math.max(0, Math.min(100, e.remaining / e.duration * 100)) : 100, V = requestAnimationFrame(H);
 		}
 		let U = typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches, W = n(() => d.countdown && !U && d.toast.duration !== null && d.toast.state === "visible");
-		j(W, (e) => {
+		M(W, (e) => {
 			V !== void 0 && cancelAnimationFrame(V), V = void 0, e && typeof requestAnimationFrame < "u" && H();
 		}, { immediate: !0 }), _(() => {
 			V !== void 0 && cancelAnimationFrame(V);
 		});
-		let G = () => f("dismiss", "user"), K = (e, t) => f("action", e, t), ee = n(() => ({
+		let G = () => f("dismiss", "user"), te = (e, t) => f("action", e, t), K = n(() => ({
 			tabindex: 0,
 			role: "group",
 			"aria-busy": d.toast.type === "loading" || void 0,
@@ -189,18 +189,18 @@ var rt = { class: "v-snackbar__title" }, it = {
 				opacity: 0,
 				pointerEvents: "none"
 			} : void 0,
-			onKeydown: R,
-			onKeydownCapture: L,
+			onKeydown: z,
+			onKeydownCapture: R,
 			onPointerenter: () => f("enter"),
 			onPointerleave: () => f("leave"),
 			onFocusin: () => f("focusin"),
 			onFocusout: (e) => f("focusout", e)
-		})), q = n(() => d.component ?? null);
-		return (n, l) => (y(), r(D(Pe), p({
+		})), q = n(() => d.component ?? null), ne = O(), J = n(() => Number(ne["z-index"] ?? ne.zIndex) || st);
+		return (n, l) => (y(), r(D(Fe), p({
 			ref_key: "snackbar",
-			ref: h,
-			"z-index": 1e4
+			ref: h
 		}, n.$attrs, {
+			"z-index": J.value,
 			"model-value": t.toast.state === "visible",
 			timeout: -1,
 			location: t.location,
@@ -211,23 +211,23 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"queue-gap": t.gap,
 			style: {
 				"--v-snackbar-offset": `${t.offset}px`,
-				zIndex: ot - t.order
+				zIndex: J.value - t.order
 			},
-			"content-props": ee.value,
-			"onUpdate:modelValue": z
+			"content-props": K.value,
+			"onUpdate:modelValue": B
 		}), s({
-			default: M(() => [q.value ? (y(), r(w(q.value), {
+			default: N(() => [q.value ? (y(), r(w(q.value), {
 				key: 0,
 				toast: t.toast,
 				dismiss: G,
-				"run-action": K
+				"run-action": te
 			}, null, 8, ["toast"])) : n.$slots.toast ? C(n.$slots, "toast", {
 				toast: t.toast,
 				dismiss: G,
-				runAction: K
-			}, void 0, void 0, 1) : i("", !0), W.value ? (y(), r(D(je), {
+				runAction: te
+			}, void 0, void 0, 1) : i("", !0), W.value ? (y(), r(D(Me), {
 				key: 2,
-				"model-value": B.value,
+				"model-value": ee.value,
 				"aria-hidden": "true",
 				height: "3",
 				absolute: "",
@@ -236,38 +236,38 @@ var rt = { class: "v-snackbar__title" }, it = {
 			}, null, 8, ["model-value"])) : i("", !0)]),
 			_: 2
 		}, [
-			!q.value && !n.$slots.toast && F.value ? {
+			!q.value && !n.$slots.toast && I.value ? {
 				name: "prepend",
-				fn: M(() => [C(n.$slots, "icon", { toast: t.toast }, () => [t.toast.image ? (y(), r(D(ye), {
+				fn: N(() => [C(n.$slots, "icon", { toast: t.toast }, () => [t.toast.image ? (y(), r(D(be), {
 					key: 0,
 					image: t.toast.image,
 					size: "32"
-				}, null, 8, ["image"])) : t.toast.type === "loading" && k.value === void 0 ? (y(), r(D(Ae), {
+				}, null, 8, ["image"])) : t.toast.type === "loading" && A.value === void 0 ? (y(), r(D(je), {
 					key: 1,
 					indeterminate: "",
 					size: "24",
 					width: "3"
 				})) : (y(), r(D(Z), {
 					key: 2,
-					icon: k.value
+					icon: A.value
 				}, null, 8, ["icon"]))])]),
 				key: "0"
 			} : void 0,
 			!q.value && !n.$slots.toast ? {
 				name: "title",
-				fn: M(() => [o("div", rt, [
-					O.value ? (y(), a("span", {
+				fn: N(() => [o("div", it, [
+					k.value ? (y(), a("span", {
 						key: 0,
-						style: g(D($e))
-					}, E(O.value) + ": ", 5)) : i("", !0),
+						style: g(D(et))
+					}, E(k.value) + ": ", 5)) : i("", !0),
 					c(E(t.toast.title), 1),
-					t.toast.count > 1 ? (y(), a("span", it, E(D(le)("toast_count", { count: t.toast.count })), 1)) : i("", !0)
+					t.toast.count > 1 ? (y(), a("span", at, E(D(ue)("toast_count", { count: t.toast.count })), 1)) : i("", !0)
 				])]),
 				key: "1"
 			} : void 0,
 			!q.value && !n.$slots.toast ? {
 				name: "text",
-				fn: M(() => [t.toast.description ? (y(), a("div", at, E(t.toast.description), 1)) : i("", !0), t.toast.progress === void 0 ? i("", !0) : (y(), r(D(je), {
+				fn: N(() => [t.toast.description ? (y(), a("div", ot, E(t.toast.description), 1)) : i("", !0), t.toast.progress === void 0 ? i("", !0) : (y(), r(D(Me), {
 					key: 1,
 					"model-value": t.toast.progress * 100,
 					"aria-label": t.toast.title,
@@ -280,18 +280,18 @@ var rt = { class: "v-snackbar__title" }, it = {
 			} : void 0,
 			!q.value && !n.$slots.toast && (t.toast.actions.length > 0 || t.toast.dismissible) ? {
 				name: "actions",
-				fn: M(() => [(y(!0), a(e, null, S(t.toast.actions, (e, n) => (y(), r(D(X), {
+				fn: N(() => [(y(!0), a(e, null, S(t.toast.actions, (e, n) => (y(), r(D(X), {
 					key: n,
-					href: D(Je)(e),
+					href: D(Ye)(e),
 					target: e.newTab ? "_blank" : void 0,
 					rel: e.newTab ? "noopener noreferrer" : void 0,
 					loading: t.toast.pendingAction === n,
 					readonly: t.toast.pendingAction !== void 0,
 					"aria-disabled": t.toast.pendingAction !== void 0 || void 0,
 					"data-toast-action": "",
-					onClick: (e) => K(n, e)
+					onClick: (e) => te(n, e)
 				}, {
-					default: M(() => [c(E(e.label), 1)]),
+					default: N(() => [c(E(e.label), 1)]),
 					_: 2
 				}, 1032, [
 					"href",
@@ -303,8 +303,8 @@ var rt = { class: "v-snackbar__title" }, it = {
 					"onClick"
 				]))), 128)), t.toast.dismissible ? (y(), r(D(X), {
 					key: 0,
-					icon: N.value,
-					"aria-label": P.value,
+					icon: P.value,
+					"aria-label": F.value,
 					size: "small",
 					density: "comfortable",
 					"data-toast-dismiss": "",
@@ -313,6 +313,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 				key: "3"
 			} : void 0
 		]), 1040, [
+			"z-index",
 			"model-value",
 			"location",
 			"color",
@@ -324,14 +325,14 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"content-props"
 		]));
 	}
-}), ct = ["aria-label", "data-toaster"], lt = {
+}), lt = ["aria-label", "data-toaster"], ut = {
 	role: "status",
 	"aria-live": "polite",
 	"aria-atomic": "true"
-}, ut = {
+}, dt = {
 	"aria-live": "assertive",
 	"aria-atomic": "true"
-}, dt = /* @__PURE__ */ u({
+}, ft = /* @__PURE__ */ u({
 	inheritAttrs: !1,
 	__name: "Toaster",
 	props: {
@@ -375,7 +376,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"bottom-left",
 			"bottom-center",
 			"bottom-right"
-		], { toasts: f, dismiss: h, pause: w, resume: O, timer: k, runAction: A } = _e(() => l.name), N = T(!1), P = n(() => {
+		], { toasts: f, dismiss: h, pause: w, resume: O, timer: k, runAction: A } = ve(() => l.name), j = T(!1), P = n(() => {
 			let e = /* @__PURE__ */ new Map();
 			for (let t of [...f.value].reverse()) {
 				if (t.state === "queued") continue;
@@ -386,35 +387,35 @@ var rt = { class: "v-snackbar__title" }, it = {
 				position: t,
 				toasts: e.get(t)
 			}));
-		}), F = (e) => We(l.colors, e.type) ?? We(u, e.type), I = (e) => e.replace("-", " "), L = b(/* @__PURE__ */ new Map());
-		j(f, (e) => {
+		}), F = (e) => Ge(l.colors, e.type) ?? Ge(u, e.type), I = (e) => e.replace("-", " "), L = b(/* @__PURE__ */ new Map());
+		M(f, (e) => {
 			let t = new Set(e.map((e) => e.id));
 			for (let e of L.keys()) t.has(e) || L.delete(e);
 		});
 		let R = b(/* @__PURE__ */ new Set()), z = T(!1), B = /* @__PURE__ */ new Map();
-		function V(e) {
+		function ee(e) {
 			clearTimeout(B.get(e)), R.add(e), w("hover");
 		}
-		function H(e) {
+		function V(e) {
 			clearTimeout(B.get(e)), B.set(e, setTimeout(() => {
 				R.delete(e), R.size === 0 && O("hover");
 			}, 300));
 		}
-		let U, W = (e) => {
+		let H, U = (e) => {
 			let t = e?.closest("[data-toast-id]")?.dataset.toastId;
 			return t !== void 0 && f.value.some((e) => e.id === t) ? t : void 0;
 		};
+		function W(e) {
+			H = e.id, z.value = !0, w("focus");
+		}
 		function G(e) {
-			U = e.id, z.value = !0, w("focus");
+			e.relatedTarget instanceof Element && U(e.relatedTarget) !== void 0 || (H = void 0, z.value = !1, O("focus"));
 		}
-		function K(e) {
-			e.relatedTarget instanceof Element && W(e.relatedTarget) !== void 0 || (U = void 0, z.value = !1, O("focus"));
-		}
-		j(() => P.value.length, (e) => {
-			e > 0 || (B.forEach(clearTimeout), R.clear(), U = void 0, z.value = !1, O("hover"), O("focus"));
+		M(() => P.value.length, (e) => {
+			e > 0 || (B.forEach(clearTimeout), R.clear(), H = void 0, z.value = !1, O("hover"), O("focus"));
 		});
-		let ee = (e) => l.expand || z.value || R.has(e), q = n(() => P.value.map((e) => {
-			let t = ee(e.position), n = e.toasts.filter((e) => e.state === "visible"), r = n[0] ? L.get(n[0].id) : void 0, i = 0, a = e.toasts.map((e, a) => {
+		let te = (e) => l.expand || z.value || R.has(e), K = n(() => P.value.map((e) => {
+			let t = te(e.position), n = e.toasts.filter((e) => e.state === "visible"), r = n[0] ? L.get(n[0].id) : void 0, i = 0, a = e.toasts.map((e, a) => {
 				let o = Math.max(0, n.indexOf(e)), s = {
 					toast: e,
 					index: o,
@@ -429,46 +430,46 @@ var rt = { class: "v-snackbar__title" }, it = {
 				position: e.position,
 				items: a.reverse()
 			};
-		})), te = x(/* @__PURE__ */ new Map());
+		})), q = x(/* @__PURE__ */ new Map());
 		function ne(e, t) {
-			t ? te.value.set(e, t) : te.value.delete(e);
+			t ? q.value.set(e, t) : q.value.delete(e);
 		}
 		let J = null, re = () => [...f.value].reverse().find((e) => e.state === "visible");
-		j(f, (e) => {
-			if (U === void 0 || e.some((e) => e.id === U && e.state === "visible")) return;
-			let t = U;
-			if (U = void 0, document.activeElement !== document.body && W(document.activeElement) !== t) return;
+		M(f, (e) => {
+			if (H === void 0 || e.some((e) => e.id === H && e.state === "visible")) return;
+			let t = H;
+			if (H = void 0, document.activeElement !== document.body && U(document.activeElement) !== t) return;
 			let n = re();
-			n ? te.value.get(n.id)?.focus() : J?.focus();
+			n ? q.value.get(n.id)?.focus() : J?.focus();
 		}, { flush: "post" });
 		function Y(e) {
-			if (!Ze(e, l.hotkey)) return;
+			if (!Qe(e, l.hotkey)) return;
 			let t = re();
-			t && (e.preventDefault(), document.activeElement instanceof HTMLElement && !document.activeElement.closest("[data-toast-id]") && (J = document.activeElement), te.value.get(t.id)?.focus());
+			t && (e.preventDefault(), document.activeElement instanceof HTMLElement && !document.activeElement.closest("[data-toast-id]") && (J = document.activeElement), q.value.get(t.id)?.focus());
 		}
 		let ie = T(""), ae = T(""), oe = /* @__PURE__ */ new Map();
-		j(f, async (e) => {
+		M(f, async (e) => {
 			let t = {
 				polite: [],
 				assertive: []
 			};
-			for (let n of e) n.state === "visible" && oe.get(n.id) !== n.revision && (oe.set(n.id, n.revision), t[n.politeness ?? (n.type === "error" ? "assertive" : "polite")].push(qe(n, l.typeLabels)));
+			for (let n of e) n.state === "visible" && oe.get(n.id) !== n.revision && (oe.set(n.id, n.revision), t[n.politeness ?? (n.type === "error" ? "assertive" : "polite")].push(Je(n, l.typeLabels)));
 			let n = new Set(e.map((e) => e.id));
 			for (let e of oe.keys()) n.has(e) || oe.delete(e);
 			for (let [e, n] of [[ie, t.polite], [ae, t.assertive]]) n.length !== 0 && (e.value = "", await m(), e.value = n.join(" "));
 		}, { immediate: !0 });
 		let se = n(() => {
-			let e = l.label ?? le("toaster_label");
-			return l.hotkey.length > 0 ? le("toaster_label_with_hotkey", {
+			let e = l.label ?? ue("toaster_label");
+			return l.hotkey.length > 0 ? ue("toaster_label_with_hotkey", {
 				label: e,
-				hotkey: Qe(l.hotkey)
+				hotkey: $e(l.hotkey)
 			}) : e;
 		});
 		return v(() => {
-			N.value = !0, window.addEventListener("keydown", Y);
+			j.value = !0, window.addEventListener("keydown", Y);
 		}), _(() => {
 			window.removeEventListener("keydown", Y), B.forEach(clearTimeout);
-		}), (n, c) => (y(), a(e, null, [(y(!0), a(e, null, S(q.value, (t) => (y(), a(e, { key: t.position }, [(y(!0), a(e, null, S(t.items, (e) => (y(), r(st, p({
+		}), (n, c) => (y(), a(e, null, [(y(!0), a(e, null, S(K.value, (t) => (y(), a(e, { key: t.position }, [(y(!0), a(e, null, S(t.items, (e) => (y(), r(ct, p({
 			key: e.toast.id,
 			ref_for: !0,
 			ref: (t) => ne(e.toast.id, t)
@@ -487,22 +488,22 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"icon-resolver": l.iconResolver,
 			"type-labels": l.typeLabels,
 			"dismiss-label": l.dismissLabel,
-			component: D(We)(l.components, e.toast.type),
+			component: D(Ge)(l.components, e.toast.type),
 			timer: D(k),
 			onResize: (t) => L.set(e.toast.id, t),
 			onDismiss: (t) => D(h)(e.toast.id, t),
 			onAction: (t, n) => D(A)(e.toast.id, t, n),
-			onEnter: (e) => V(t.position),
-			onLeave: (e) => H(t.position),
-			onFocusin: (t) => G(e.toast),
-			onFocusout: K
+			onEnter: (e) => ee(t.position),
+			onLeave: (e) => V(t.position),
+			onFocusin: (t) => W(e.toast),
+			onFocusout: G
 		}), s({ _: 2 }, [n.$slots.toast ? {
 			name: "toast",
-			fn: M((e) => [C(n.$slots, "toast", p({ ref_for: !0 }, e))]),
+			fn: N((e) => [C(n.$slots, "toast", p({ ref_for: !0 }, e))]),
 			key: "0"
 		} : void 0, n.$slots.icon ? {
 			name: "icon",
-			fn: M((e) => [C(n.$slots, "icon", p({ ref_for: !0 }, e))]),
+			fn: N((e) => [C(n.$slots, "icon", p({ ref_for: !0 }, e))]),
 			key: "1"
 		} : void 0]), 1040, [
 			"toast",
@@ -527,36 +528,36 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"onEnter",
 			"onLeave",
 			"onFocusin"
-		]))), 128))], 64))), 128)), N.value ? (y(), r(t, {
+		]))), 128))], 64))), 128)), j.value ? (y(), r(t, {
 			key: 0,
 			to: "body"
 		}, [o("div", {
 			role: "region",
 			"aria-label": se.value,
 			"data-toaster": l.name ?? "",
-			style: g(D($e))
-		}, [o("div", lt, E(ie.value), 1), o("div", ut, E(ae.value), 1)], 12, ct)])) : i("", !0)], 64));
+			style: g(D(et))
+		}, [o("div", ut, E(ie.value), 1), o("div", dt, E(ae.value), 1)], 12, lt)])) : i("", !0)], 64));
 	}
 });
 // src/inbox/behavior.ts
-function ft(e = () => !0) {
+function pt(e = () => !0) {
 	let t = T(Date.now()), n, r = () => {
 		clearInterval(n), n = void 0;
 	};
-	return typeof window < "u" && (j(e, (e) => {
+	return typeof window < "u" && (M(e, (e) => {
 		r(), e && (t.value = Date.now(), n = setInterval(() => t.value = Date.now(), 6e4));
 	}, { immediate: !0 }), _(r)), t;
 }
-function pt(e, t) {
+function mt(e, t) {
 	let n;
-	j(e, (e) => {
+	M(e, (e) => {
 		n?.(), n = e ? t(e) : void 0;
 	}, {
 		flush: "post",
 		immediate: !0
 	}), _(() => n?.());
 }
-var mt = {
+var ht = {
 	j: "next",
 	arrowdown: "next",
 	k: "previous",
@@ -566,15 +567,15 @@ var mt = {
 	h: "snooze",
 	x: "select",
 	enter: "open"
-}, ht = {
+}, gt = {
 	read: "[data-inbox-toggle-read]",
 	archive: "[data-inbox-toggle-archive]",
 	snooze: "[data-inbox-snooze]",
 	select: "[data-inbox-select] input, input[data-inbox-select]",
 	open: "[data-inbox-link]"
 };
-function gt(e, t) {
-	let n = mt[e.key.toLowerCase()], r = e.target instanceof HTMLElement ? e.target : null;
+function _t(e, t) {
+	let n = ht[e.key.toLowerCase()], r = e.target instanceof HTMLElement ? e.target : null;
 	if (!n || !r || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || r.closest("input:not([type=\"checkbox\"]), textarea, select, [contenteditable]:not([contenteditable=\"false\"]), [role=\"tab\"], [role=\"menu\"]")) return;
 	let i = [...t.querySelectorAll("[data-inbox-item]")], a = r.closest("[data-inbox-item]"), o = a ? i.indexOf(a) : -1;
 	if ((n === "open" || e.key.startsWith("Arrow")) && r !== a && r !== t) return;
@@ -583,10 +584,10 @@ function gt(e, t) {
 		t && (e.preventDefault(), e.stopPropagation(), t.focus());
 		return;
 	}
-	let s = a?.querySelector(ht[n]);
+	let s = a?.querySelector(gt[n]);
 	a && s && (e.preventDefault(), s.click());
 }
-function _t(e) {
+function vt(e) {
 	let t, n = (t) => e.querySelector(`[data-inbox-item][data-inbox-id="${CSS.escape(t)}"]`), r = () => Array.from(e.querySelectorAll("[data-inbox-item]"), (e) => e.dataset.inboxId ?? ""), i = () => {
 		let n = document.activeElement, i = n instanceof HTMLElement && e.contains(n) ? n.closest("[data-inbox-item]")?.dataset.inboxId : void 0;
 		t = i === void 0 ? void 0 : {
@@ -617,7 +618,7 @@ function _t(e) {
 		e.removeEventListener("focusin", i), e.removeEventListener("focusout", a), o?.disconnect();
 	};
 }
-function vt(e, t) {
+function yt(e, t) {
 	let n = (e.target instanceof Element ? e.target : null)?.closest("[data-inbox-link], [data-inbox-action]"), r = n?.closest("[data-inbox-item]")?.dataset.inboxId, i = r === void 0 ? void 0 : t.find((e) => e.id === r);
 	if (!n || !i) return;
 	if (!n.hasAttribute("data-inbox-action")) return { item: i };
@@ -627,13 +628,13 @@ function vt(e, t) {
 		action: o
 	} : void 0;
 }
-function yt(e, t, { scroller: n, listed: r }) {
+function bt(e, t, { scroller: n, listed: r }) {
 	let i = [], a = (e) => {
 		i = e, t(e);
-	}, o = n ?? window, s = () => n ? n.scrollTop > 0 : e.getBoundingClientRect().top < 0, c = z.onArrival((t) => {
+	}, o = n ?? window, s = () => n ? n.scrollTop > 0 : e.getBoundingClientRect().top < 0, c = B.onArrival((t) => {
 		let n = e.querySelector(`[data-inbox-id="${CSS.escape(t.id)}"]`) !== null;
 		s() && r(t.id) && !n && !i.includes(t.id) && a([...i, t.id]);
-	}), l = z.subscribe(() => {
+	}), l = B.subscribe(() => {
 		let e = i.filter(r);
 		e.length < i.length && a(e);
 	}), u = () => {
@@ -651,23 +652,23 @@ function yt(e, t, { scroller: n, listed: r }) {
 		}
 	};
 }
-var bt = 1e3, xt = 250;
-function St(e, t, n = e) {
+var xt = 1e3, St = 250;
+function Ct(e, t, n = e) {
 	if (typeof IntersectionObserver != "function" || typeof MutationObserver != "function") return () => {};
 	let r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set(), a = [], o, s = () => {
 		o = void 0;
 		let e = a, n = t().filter((t) => e.includes(t.id));
-		a = [], n.length > 0 && z.batch("seen", n);
+		a = [], n.length > 0 && B.batch("seen", n);
 	}, c = (e) => {
 		clearTimeout(r.get(e)), r.delete(e);
 	}, l = (e) => {
 		r.delete(e);
 		let t = e.dataset.inboxId;
-		t !== void 0 && e.dataset.seen === "false" && e.isConnected && (u.unobserve(e), i.delete(e), a.push(t), o ??= setTimeout(s, xt));
+		t !== void 0 && e.dataset.seen === "false" && e.isConnected && (u.unobserve(e), i.delete(e), a.push(t), o ??= setTimeout(s, St));
 	}, u = new IntersectionObserver((e) => {
 		for (let t of e) {
 			let e = t.target, n = t.rootBounds !== null && t.intersectionRect.height >= t.rootBounds.height / 2;
-			t.isIntersecting && (t.intersectionRatio >= .5 || n) ? r.set(e, r.get(e) ?? setTimeout(() => l(e), bt)) : c(e);
+			t.isIntersecting && (t.intersectionRatio >= .5 || n) ? r.set(e, r.get(e) ?? setTimeout(() => l(e), xt)) : c(e);
 		}
 	}, {
 		root: n,
@@ -689,7 +690,7 @@ function St(e, t, n = e) {
 		f.disconnect(), u.disconnect(), r.forEach((e) => clearTimeout(e)), o !== void 0 && (clearTimeout(o), s());
 	};
 }
-function Ct(e, t, n) {
+function wt(e, t, n) {
 	if (typeof IntersectionObserver != "function") return () => {};
 	let r = new IntersectionObserver((e) => {
 		e.some((e) => e.isIntersecting) && n();
@@ -700,26 +701,26 @@ function Ct(e, t, n) {
 	return r.observe(e), () => r.disconnect();
 }
 // src/inbox/helpers.ts
-var wt = (e) => `inbox_${e.replace(/[A-Z]/g, (e) => `_${e.toLowerCase()}`)}`;
-function Tt(e, t, n = {}) {
-	let r = We(e, t);
-	return r === void 0 ? le(wt(t), n) : Ge(r, n);
+var Tt = (e) => `inbox_${e.replace(/[A-Z]/g, (e) => `_${e.toLowerCase()}`)}`;
+function Et(e, t, n = {}) {
+	let r = Ge(e, t);
+	return r === void 0 ? ue(Tt(t), n) : Ke(r, n);
 }
-function Et(e, t, n) {
+function Dt(e, t, n) {
 	let r = new Intl.NumberFormat(n);
 	return e > t ? `${r.format(t)}+` : r.format(e);
 }
-function Dt(e, t, n, r, i = !1) {
+function Ot(e, t, n, r, i = !1) {
 	let a = t > 0 ? e("bellNew", {
-		count: Et(t, n, r),
+		count: Dt(t, n, r),
 		number: t
 	}) : e("bell");
 	return i ? e("bellPaused", { label: a }) : a;
 }
-function Ot(e) {
+function kt(e) {
 	return e.trim().split(/\s+/).slice(0, 2).map((e) => Array.from(e)[0]?.toLocaleUpperCase() ?? "").join("");
 }
-function kt(e, t) {
+function At(e, t) {
 	let [n, r] = t.actors;
 	if (!(t.actorCount < 2 || !n?.name)) return t.actorCount > 2 ? e("actorsAndOthers", {
 		name: n.name,
@@ -729,7 +730,7 @@ function kt(e, t) {
 		other: r.name
 	}) : void 0;
 }
-function At(e, t, n) {
+function jt(e, t, n) {
 	let r = new Date(e), i = new Date(t).toDateString() === r.toDateString();
 	return r.toLocaleString(n, i ? {
 		hour: "numeric",
@@ -740,24 +741,24 @@ function At(e, t, n) {
 		minute: "2-digit"
 	});
 }
-var jt = {
+var Mt = {
 	all: "empty",
 	unread: "emptyUnread",
 	snoozed: "emptySnoozed",
 	archived: "emptyArchived"
-}, Mt = (e) => Object.hasOwn(jt, e);
-function Nt(e) {
-	return [...Object.keys(jt), ...Object.keys(e.tabs)].filter((t) => (t !== "snoozed" || e.allowedActions.includes("snooze")) && (t !== "archived" || e.allowedActions.includes("archive")));
+}, Nt = (e) => Object.hasOwn(Mt, e);
+function Pt(e) {
+	return [...Object.keys(Mt), ...Object.keys(e.tabs)].filter((t) => (t !== "snoozed" || e.allowedActions.includes("snooze")) && (t !== "archived" || e.allowedActions.includes("archive")));
 }
-function Pt(e, t, n) {
-	return Mt(e) ? t(e) : We(n, e)?.label ?? e;
+function Ft(e, t, n) {
+	return Nt(e) ? t(e) : Ge(n, e)?.label ?? e;
 }
-var Ft = (e, t) => t(Mt(e) ? jt[e] : "empty");
-function It(e, t) {
+var It = (e, t) => t(Nt(e) ? Mt[e] : "empty");
+function Lt(e, t) {
 	return e === "idle" || e === "loading" && t === 0 ? "loading" : e === "error" ? "error" : t === 0 ? "empty" : "items";
 }
-var Lt = (e, t) => t === null ? e.counts.unread : We(e.categoryCounts, t) ?? 0;
-function Rt(e, t, n, r) {
+var Rt = (e, t) => t === null ? e.counts.unread : Ge(e.categoryCounts, t) ?? 0;
+function zt(e, t, n, r) {
 	let i = (e) => {
 		let t = e % 60 == 0 ? "hour" : "minute";
 		return new Intl.NumberFormat(r, {
@@ -772,10 +773,10 @@ function Rt(e, t, n, r) {
 			duration: i(e),
 			minutes: e
 		}),
-		time: K(W(e, new Date(n)), n, r)
+		time: te(W(e, new Date(n)), n, r)
 	}));
 }
-function zt(e, t) {
+function Bt(e, t) {
 	let n = [{
 		action: "read",
 		icon: "read",
@@ -807,34 +808,34 @@ function zt(e, t) {
 		label: "deleteSelected"
 	}), n;
 }
-function Bt(e, t, n, r) {
+function Vt(e, t, n, r) {
 	let i = new URL(e, "http://localhost"), a = i.searchParams;
 	return a.delete("filter"), a.delete("category"), r !== void 0 && a.delete(r), t !== "all" && a.set("filter", t), n !== null && a.set("category", n), `${i.pathname}${i.search}`;
 }
-function Vt(e, t, n, r) {
+function Ht(e, t, n, r) {
 	let i = new URL(e, "http://localhost").searchParams, a = i.get("filter");
 	return {
-		filter: n ?? (a !== null && Nt(t).includes(a) ? a : "all"),
+		filter: n ?? (a !== null && Pt(t).includes(a) ? a : "all"),
 		category: r === void 0 ? i.get("category") || null : r
 	};
 }
-var Ht = (e) => typeof e == "object" && !!e && !Array.isArray(e), $ = (e) => typeof e == "string" ? e : null, Ut = [
+var Ut = (e) => typeof e == "object" && !!e && !Array.isArray(e), $ = (e) => typeof e == "string" ? e : null, Wt = [
 	"get",
 	"post",
 	"put",
 	"patch",
 	"delete"
 ];
-function Wt(e) {
+function Gt(e) {
 	return Array.isArray(e) ? e.flatMap((e) => {
-		if (!Ht(e) || typeof e.label != "string") return [];
+		if (!Ut(e) || typeof e.label != "string") return [];
 		let t = Q(e.href);
 		return t === void 0 && typeof e.event != "string" ? [] : [{
 			label: e.label,
 			href: t,
-			method: Ut.includes(e.method) ? e.method : void 0,
-			data: Ht(e.data) ? e.data : void 0,
-			visit: Ht(e.visit) ? e.visit : void 0,
+			method: Wt.includes(e.method) ? e.method : void 0,
+			data: Ut(e.data) ? e.data : void 0,
+			visit: Ut(e.visit) ? e.visit : void 0,
 			external: e.external === !0 || void 0,
 			newTab: e.newTab === !0 || void 0,
 			event: typeof e.event == "string" ? e.event : void 0,
@@ -845,13 +846,13 @@ function Wt(e) {
 		}];
 	}) : [];
 }
-var Gt = (e) => Ht(e) ? {
+var Kt = (e) => Ut(e) ? {
 	name: $(e.name) ?? void 0,
 	avatar: Q(e.avatar)
 } : null;
-function Kt(e) {
-	if (!Ht(e) || typeof e.id != "string" || typeof e.title != "string" || typeof e.createdAt != "string") return;
-	let t = Gt(e.actor), n = (Array.isArray(e.actors) ? e.actors.map(Gt) : [t]).filter((e) => e !== null);
+function qt(e) {
+	if (!Ut(e) || typeof e.id != "string" || typeof e.title != "string" || typeof e.createdAt != "string") return;
+	let t = Kt(e.actor), n = (Array.isArray(e.actors) ? e.actors.map(Kt) : [t]).filter((e) => e !== null);
 	return {
 		id: e.id,
 		type: $(e.type) ?? "",
@@ -860,7 +861,7 @@ function Kt(e) {
 		icon: $(e.icon),
 		image: Q(e.image) ?? null,
 		url: Q(e.url) ?? null,
-		actions: Wt(e.actions),
+		actions: Gt(e.actions),
 		actor: t,
 		actors: n,
 		actorCount: typeof e.actorCount == "number" ? e.actorCount : n.length,
@@ -868,7 +869,7 @@ function Kt(e) {
 		category: $(e.category),
 		group: $(e.group),
 		toast: typeof e.toast == "string" ? e.toast : null,
-		data: Ht(e.data) ? e.data : {},
+		data: Ut(e.data) ? e.data : {},
 		readAt: $(e.readAt),
 		seenAt: $(e.seenAt),
 		archivedAt: $(e.archivedAt),
@@ -882,22 +883,22 @@ function Kt(e) {
 		expiresAt: $(e.expiresAt)
 	};
 }
-var qt = (e) => Date.parse(e);
-function Jt(e, t) {
-	return qt(e.createdAt) === qt(t.createdAt) ? e.total === t.total ? (e.revision ?? 0) > (t.revision ?? 0) : e.total > t.total : qt(e.createdAt) > qt(t.createdAt);
+var Jt = (e) => Date.parse(e);
+function Yt(e, t) {
+	return Jt(e.createdAt) === Jt(t.createdAt) ? e.total === t.total ? (e.revision ?? 0) > (t.revision ?? 0) : e.total > t.total : Jt(e.createdAt) > Jt(t.createdAt);
 }
-function Yt(e, t, n) {
-	let r = new Map(e.map((e) => [e.id, e])), i = z.getSnapshot().arrived.filter((e) => {
+function Xt(e, t, n) {
+	let r = new Map(e.map((e) => [e.id, e])), i = B.getSnapshot().arrived.filter((e) => {
 		let t = r.get(e.id);
-		return t === void 0 || Jt(e, t);
+		return t === void 0 || Yt(e, t);
 	}), a = new Set(i.map((e) => e.id));
-	return [...i, ...e.filter((e) => !a.has(e.id))].map((e) => z.apply(e)).filter((e) => z.belongs(e, t, n));
+	return [...i, ...e.filter((e) => !a.has(e.id))].map((e) => B.apply(e)).filter((e) => B.belongs(e, t, n));
 }
-function Xt(e) {
+function Zt(e) {
 	return e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 }
 // src/inbox/InboxHeader.vue?vue&type=script&setup=true&lang.ts
-var Zt = {
+var Qt = {
 	key: 0,
 	style: {
 		display: "flex",
@@ -906,20 +907,20 @@ var Zt = {
 		padding: "8px 8px 4px 16px",
 		"min-height": "48px"
 	}
-}, Qt = ["id"], $t = {
+}, $t = ["id"], en = {
 	key: 1,
 	style: { flex: "1" }
-}, en = { style: {
+}, tn = { style: {
 	"font-size": "0.8125rem",
 	"margin-inline-start": "16px",
 	opacity: "var(--v-medium-emphasis-opacity)"
-} }, tn = { "aria-live": "polite" }, nn = ["aria-label"], rn = {
+} }, nn = { "aria-live": "polite" }, rn = ["aria-label"], an = {
 	key: 0,
 	style: {
 		"margin-inline-start": "6px",
 		opacity: "0.8"
 	}
-}, an = /* @__PURE__ */ u({
+}, on = /* @__PURE__ */ u({
 	__name: "InboxHeader",
 	props: {
 		component: {},
@@ -943,28 +944,28 @@ var Zt = {
 		}
 	},
 	setup(t) {
-		let s = t, u = (e, t) => Tt(s.labels, e, t), f = (e, t) => nt(e, {
+		let s = t, u = (e, t) => Et(s.labels, e, t), f = (e, t) => rt(e, {
 			component: s.component,
 			part: t
-		}, s.icons, s.iconResolver), m = n(() => Nt(s.state)), g = n(() => m.value.map((e) => ({
+		}, s.icons, s.iconResolver), m = n(() => Pt(s.state)), g = n(() => m.value.map((e) => ({
 			filter: e,
-			label: Pt(e, u, s.state.tabs),
+			label: Ft(e, u, s.state.tabs),
 			selected: s.filter === e,
 			count: e === "unread" ? s.state.counts.unread : null
-		}))), _ = n(() => Object.entries(s.state.categoryFilter)), v = n(() => Lt(s.state, s.category)), b = n(() => s.filter === "all" && s.state.allowedActions.includes("archive")), x = n(() => s.filter === "all" || s.filter === "unread"), w = n(() => b.value || s.state.canPause), O = n(() => Rt(s.state.pausePresets, u, s.now, s.locale));
+		}))), _ = n(() => Object.entries(s.state.categoryFilter)), v = n(() => Rt(s.state, s.category)), b = n(() => s.filter === "all" && s.state.allowedActions.includes("archive")), x = n(() => s.filter === "all" || s.filter === "unread"), w = n(() => b.value || s.state.canPause), O = n(() => zt(s.state.pausePresets, u, s.now, s.locale));
 		function k() {
-			v.value > 0 && z.markAllAsRead({ category: s.category });
+			v.value > 0 && B.markAllAsRead({ category: s.category });
 		}
 		function A() {
-			s.items.length > 0 && z.archiveAll({ category: s.category });
+			s.items.length > 0 && B.archiveAll({ category: s.category });
 		}
-		let j = (e) => void z.pause(W(e.preset)), N = T(!1);
+		let j = (e) => void B.pause(W(e.preset)), M = T(!1);
 		function P(e) {
-			N.value = !1, e();
+			M.value = !1, e();
 		}
-		let F = () => void z.resume();
+		let F = () => void B.resume();
 		function I(e, t, n) {
-			s.href ? n instanceof MouseEvent && Xt(n) || (n?.preventDefault(), He.visit(s.href(e, t))) : z.load(e, t);
+			s.href ? n instanceof MouseEvent && Zt(n) || (n?.preventDefault(), Ue.visit(s.href(e, t))) : B.load(e, t);
 		}
 		let L = n(() => ({
 			...s.panel && {
@@ -986,7 +987,7 @@ var Zt = {
 			resume: F
 		}));
 		return (n, s) => (y(), a(e, null, [
-			C(n.$slots, "header", h(d(L.value)), () => [t.panel || x.value || w.value ? (y(), a("div", Zt, [
+			C(n.$slots, "header", h(d(L.value)), () => [t.panel || x.value || w.value ? (y(), a("div", Qt, [
 				t.panel ? (y(), a("h2", {
 					key: 0,
 					id: t.panel.titleId,
@@ -997,7 +998,7 @@ var Zt = {
 						"font-weight": "500",
 						"line-height": "1.5"
 					}
-				}, E(t.panel.title), 9, Qt)) : (y(), a("span", $t)),
+				}, E(t.panel.title), 9, $t)) : (y(), a("span", en)),
 				x.value ? (y(), r(D(X), {
 					key: 2,
 					variant: "text",
@@ -1006,37 +1007,37 @@ var Zt = {
 					"data-inbox-read-all": "",
 					onClick: k
 				}, {
-					default: M(() => [c(E(u("markAllAsRead")), 1)]),
+					default: N(() => [c(E(u("markAllAsRead")), 1)]),
 					_: 1
 				}, 8, ["disabled"])) : i("", !0),
-				w.value ? (y(), r(D(ke), {
+				w.value ? (y(), r(D(Ae), {
 					key: 3,
-					modelValue: N.value,
-					"onUpdate:modelValue": s[1] ||= (e) => N.value = e,
+					modelValue: M.value,
+					"onUpdate:modelValue": s[1] ||= (e) => M.value = e,
 					"close-on-content-click": !1,
 					location: "bottom end"
 				}, {
-					activator: M(({ props: e }) => [l(D(X), p(e, {
+					activator: N(({ props: e }) => [l(D(X), p(e, {
 						"aria-label": u("moreActions"),
 						icon: "",
 						variant: "text",
 						size: "small",
 						"data-inbox-menu-button": ""
 					}), {
-						default: M(() => [l(D(Z), { icon: f("more", "more-actions") }, null, 8, ["icon"]), l(D(Be), {
+						default: N(() => [l(D(Z), { icon: f("more", "more-actions") }, null, 8, ["icon"]), l(D(Ve), {
 							activator: "parent",
 							location: "top",
 							text: u("moreActions")
 						}, null, 8, ["text"])]),
 						_: 1
 					}, 16, ["aria-label"])]),
-					default: M(() => [l(D(Ee), {
+					default: N(() => [l(D(De), {
 						density: "compact",
 						"aria-label": u("moreActions"),
 						"data-inbox-menu": ""
 					}, {
-						default: M(() => [
-							b.value ? (y(), r(D(De), {
+						default: N(() => [
+							b.value ? (y(), r(D(Oe), {
 								key: 0,
 								title: u("archiveAll"),
 								"prepend-icon": f("archive", "archive-all"),
@@ -1048,21 +1049,21 @@ var Zt = {
 								"prepend-icon",
 								"disabled"
 							])) : i("", !0),
-							b.value && t.state.canPause ? (y(), r(D(we), { key: 1 })) : i("", !0),
-							t.state.canPause ? (y(), a(e, { key: 2 }, [l(D(Oe), null, {
-								default: M(() => [l(D(Z), {
+							b.value && t.state.canPause ? (y(), r(D(Te), { key: 1 })) : i("", !0),
+							t.state.canPause ? (y(), a(e, { key: 2 }, [l(D(ke), null, {
+								default: N(() => [l(D(Z), {
 									icon: f("pause", "pause"),
 									size: "18",
 									start: ""
 								}, null, 8, ["icon"]), c(" " + E(u("pause")), 1)]),
 								_: 1
-							}), (y(!0), a(e, null, S(O.value, (e) => (y(), r(D(De), {
+							}), (y(!0), a(e, null, S(O.value, (e) => (y(), r(D(Oe), {
 								key: e.label,
 								title: e.label,
 								"data-inbox-pause-option": "",
 								onClick: (t) => P(() => j(e))
 							}, {
-								append: M(() => [o("span", en, E(e.time), 1)]),
+								append: N(() => [o("span", tn, E(e.time), 1)]),
 								_: 2
 							}, 1032, ["title", "onClick"]))), 128))], 64)) : i("", !0)
 						]),
@@ -1071,27 +1072,27 @@ var Zt = {
 					_: 1
 				}, 8, ["modelValue"])) : i("", !0)
 			])) : i("", !0)]),
-			o("div", tn, [t.state.pausedUntil === null ? i("", !0) : (y(), r(D(ve), {
+			o("div", nn, [t.state.pausedUntil === null ? i("", !0) : (y(), r(D(ye), {
 				key: 0,
 				icon: f("paused", "paused"),
-				text: u("pausedUntil", { time: D(K)(t.state.pausedUntil, t.now, t.locale) }),
+				text: u("pausedUntil", { time: D(te)(t.state.pausedUntil, t.now, t.locale) }),
 				variant: "tonal",
 				density: "compact",
 				rounded: "0",
 				"data-inbox-paused": ""
 			}, {
-				append: M(() => [l(D(X), {
+				append: N(() => [l(D(X), {
 					variant: "text",
 					size: "small",
 					"data-inbox-resume": "",
 					onClick: F
 				}, {
-					default: M(() => [c(E(u("resume")), 1)]),
+					default: N(() => [c(E(u("resume")), 1)]),
 					_: 1
 				})]),
 				_: 1
 			}, 8, ["icon", "text"]))]),
-			m.value.length > 1 ? (y(), r(D(Re), {
+			m.value.length > 1 ? (y(), r(D(ze), {
 				key: 0,
 				"model-value": t.filter,
 				"aria-labelledby": t.panel?.titleId,
@@ -1100,7 +1101,7 @@ var Zt = {
 				"show-arrows": "",
 				style: { flex: "none" }
 			}, {
-				default: M(() => [(y(!0), a(e, null, S(g.value, (e) => (y(), r(D(Ie), {
+				default: N(() => [(y(!0), a(e, null, S(g.value, (e) => (y(), r(D(Le), {
 					key: e.filter,
 					value: e.filter,
 					href: t.href?.(e.filter, t.category),
@@ -1111,9 +1112,9 @@ var Zt = {
 					"min-width": "0",
 					onClick: (n) => I(e.filter, t.category, n)
 				}, {
-					default: M(() => [C(n.$slots, "tab", p({ ref_for: !0 }, e), () => [c(E(e.label) + " ", 1), e.count !== null && e.count > 0 ? (y(), r(D(be), {
+					default: N(() => [C(n.$slots, "tab", p({ ref_for: !0 }, e), () => [c(E(e.label) + " ", 1), e.count !== null && e.count > 0 ? (y(), r(D(xe), {
 						key: 0,
-						content: D(Et)(e.count, t.maxCount, t.locale),
+						content: D(Dt)(e.count, t.maxCount, t.locale),
 						color: "primary",
 						inline: ""
 					}, null, 8, ["content"])) : i("", !0)])]),
@@ -1128,7 +1129,7 @@ var Zt = {
 				]))), 128))]),
 				_: 3
 			}, 8, ["model-value", "aria-labelledby"])) : i("", !0),
-			m.value.length > 1 ? (y(), r(D(we), { key: 1 })) : i("", !0),
+			m.value.length > 1 ? (y(), r(D(Te), { key: 1 })) : i("", !0),
 			_.value.length > 0 ? (y(), a("div", {
 				key: 2,
 				role: "group",
@@ -1140,7 +1141,7 @@ var Zt = {
 					padding: "8px 16px",
 					flex: "none"
 				}
-			}, [(y(!0), a(e, null, S([[null, u("allCategories")], ..._.value], ([e, n]) => (y(), r(D(Ce), {
+			}, [(y(!0), a(e, null, S([[null, u("allCategories")], ..._.value], ([e, n]) => (y(), r(D(we), {
 				key: e ?? "",
 				href: t.href?.(t.filter, e),
 				variant: t.category === e ? "flat" : "tonal",
@@ -1153,7 +1154,7 @@ var Zt = {
 				link: "",
 				onClick: (n) => I(t.filter, e, n)
 			}, {
-				default: M(() => [c(E(n) + " ", 1), e !== null && t.state.categoryCounts[e] ? (y(), a("span", rn, E(D(Et)(t.state.categoryCounts[e], t.maxCount, t.locale)), 1)) : i("", !0)]),
+				default: N(() => [c(E(n) + " ", 1), e !== null && t.state.categoryCounts[e] ? (y(), a("span", an, E(D(Dt)(t.state.categoryCounts[e], t.maxCount, t.locale)), 1)) : i("", !0)]),
 				_: 2
 			}, 1032, [
 				"href",
@@ -1164,26 +1165,26 @@ var Zt = {
 				"aria-current",
 				"data-inbox-category",
 				"onClick"
-			]))), 128))], 8, nn)) : i("", !0)
+			]))), 128))], 8, rn)) : i("", !0)
 		], 64));
 	}
-}), on = [
+}), sn = [
 	"data-read",
 	"data-archived",
 	"data-selected"
-], sn = {
+], cn = {
 	key: 2,
 	style: {
 		"font-size": "0.8125rem",
 		"font-weight": "500"
 	}
-}, cn = { style: {
+}, ln = { style: {
 	flex: "1",
 	"min-width": "0"
-} }, ln = ["href"], un = {
+} }, un = ["href"], dn = {
 	"aria-hidden": "true",
 	style: { display: "inline-flex" }
-}, dn = {
+}, fn = {
 	key: 5,
 	style: {
 		display: "flex",
@@ -1191,13 +1192,13 @@ var Zt = {
 		gap: "8px",
 		"margin-top": "8px"
 	}
-}, fn = { style: {
+}, pn = { style: {
 	display: "flex",
 	"align-items": "center",
 	gap: "2px",
 	"margin-top": "2px",
 	"min-height": "28px"
-} }, pn = ["datetime", "title"], mn = /* @__PURE__ */ u({
+} }, mn = ["datetime", "title"], hn = /* @__PURE__ */ u({
 	__name: "NotificationItem",
 	props: {
 		item: {},
@@ -1229,40 +1230,40 @@ var Zt = {
 		}
 	},
 	setup(t) {
-		let s = t, u = (e, t) => Tt(s.labels, e, t), d = (e) => ({
+		let s = t, u = (e, t) => Et(s.labels, e, t), d = (e) => ({
 			component: "NotificationItem",
 			part: e,
 			item: s.item
-		}), f = (e, t) => nt(e, d(t), s.icons, s.iconResolver), m = n(() => s.item.readAt === null), h = n(() => s.item.archivedAt !== null), _ = n(() => H(s.item, s.now)), v = (e) => s.allowedActions.includes(e), b = n(() => s.item.icon ? f(s.item.icon, "media") ?? s.item.icon : void 0), C = n(() => new Date(s.item.createdAt).toLocaleString(s.locale, {
+		}), f = (e, t) => rt(e, d(t), s.icons, s.iconResolver), m = n(() => s.item.readAt === null), h = n(() => s.item.archivedAt !== null), _ = n(() => H(s.item, s.now)), v = (e) => s.allowedActions.includes(e), b = n(() => s.item.icon ? f(s.item.icon, "media") ?? s.item.icon : void 0), C = n(() => new Date(s.item.createdAt).toLocaleString(s.locale, {
 			dateStyle: "medium",
 			timeStyle: "short"
-		})), w = n(() => kt(u, s.item)), O = n(() => s.item.actors.slice(0, 3)), k = n(() => Q(s.item.url)), A = () => m.value ? z.markAsRead(s.item) : z.markAsUnread(s.item), N = () => h.value ? z.unarchive(s.item) : z.archive(s.item), P = () => s.item.muted ? z.unmute(s.item) : z.mute(s.item), F = (e) => u("itemControl", {
+		})), w = n(() => At(u, s.item)), O = n(() => s.item.actors.slice(0, 3)), k = n(() => Q(s.item.url)), A = () => m.value ? B.markAsRead(s.item) : B.markAsUnread(s.item), j = () => h.value ? B.unarchive(s.item) : B.archive(s.item), P = () => s.item.muted ? B.unmute(s.item) : B.mute(s.item), F = (e) => u("itemControl", {
 			action: u(e),
 			title: s.item.title
 		}), I = T(!1), L = T([]), R = x();
-		function B(e) {
+		function z(e) {
 			if (e) {
 				let e = /* @__PURE__ */ new Date();
-				L.value = s.snooze ? s.snooze(e) : oe(s.labels, e);
+				L.value = s.snooze ? s.snooze(e) : se(s.labels, e);
 			}
 			I.value = e;
 		}
-		function V() {
+		function ee() {
 			(R.value?.$el)?.querySelector("[data-inbox-snooze-option]")?.focus();
 		}
-		j(() => v("snooze") && !h.value && !_.value, (e) => {
+		M(() => v("snooze") && !h.value && !_.value, (e) => {
 			e || (I.value = !1);
 		});
-		function U(e) {
-			I.value = !1, z.snooze(s.item, e);
+		function V(e) {
+			I.value = !1, B.snooze(s.item, e);
 		}
-		let W = { opacity: "var(--v-medium-emphasis-opacity)" }, G = {
+		let U = { opacity: "var(--v-medium-emphasis-opacity)" }, W = {
 			display: "flex",
 			alignItems: "center",
 			gap: "4px",
 			fontSize: "0.8125rem",
 			marginTop: "4px",
-			...W
+			...U
 		};
 		return (n, s) => (y(), a("div", {
 			"data-read": String(!m.value),
@@ -1275,7 +1276,7 @@ var Zt = {
 				width: "100%"
 			}
 		}, [
-			t.onSelectedChange ? (y(), r(D(Se), {
+			t.onSelectedChange ? (y(), r(D(Ce), {
 				key: 0,
 				"model-value": t.selected,
 				"aria-label": u("select", { title: t.item.title }),
@@ -1288,7 +1289,7 @@ var Zt = {
 				},
 				"onUpdate:modelValue": s[0] ||= (e) => t.onSelectedChange(!!e)
 			}, null, 8, ["model-value", "aria-label"])) : i("", !0),
-			l(D(be), {
+			l(D(xe), {
 				"model-value": m.value,
 				dot: "",
 				color: "primary",
@@ -1296,13 +1297,13 @@ var Zt = {
 				"aria-hidden": "true",
 				style: { flex: "none" }
 			}, {
-				default: M(() => [l(D(ye), {
+				default: N(() => [l(D(be), {
 					size: "36",
 					color: "surface-variant",
 					variant: "tonal",
 					"aria-hidden": "true"
 				}, {
-					default: M(() => [D(Q)(t.item.actor?.avatar) ? (y(), r(D(Te), {
+					default: N(() => [D(Q)(t.item.actor?.avatar) ? (y(), r(D(Ee), {
 						key: 0,
 						src: D(Q)(t.item.actor?.avatar),
 						alt: ""
@@ -1310,7 +1311,7 @@ var Zt = {
 						key: 1,
 						icon: b.value,
 						size: "20"
-					}, null, 8, ["icon"])) : t.item.actor?.name ? (y(), a("span", sn, E(D(Ot)(t.item.actor.name)), 1)) : (y(), r(D(Z), {
+					}, null, 8, ["icon"])) : t.item.actor?.name ? (y(), a("span", cn, E(D(kt)(t.item.actor.name)), 1)) : (y(), r(D(Z), {
 						key: 3,
 						icon: f(t.item.announcement ? "announcement" : "notification", "media"),
 						size: "20"
@@ -1319,7 +1320,7 @@ var Zt = {
 				})]),
 				_: 1
 			}, 8, ["model-value"]),
-			o("div", cn, [
+			o("div", ln, [
 				o("div", { style: g({
 					fontSize: "0.875rem",
 					lineHeight: 1.4,
@@ -1328,11 +1329,11 @@ var Zt = {
 				}) }, [
 					m.value ? (y(), a("span", {
 						key: 0,
-						style: g(D($e))
+						style: g(D(et))
 					}, E(u("unreadState")) + ": ", 5)) : i("", !0),
 					t.item.announcement ? (y(), a("span", {
 						key: 1,
-						style: g(D($e))
+						style: g(D(et))
 					}, E(u("announcement")) + ": ", 5)) : i("", !0),
 					k.value ? (y(), a("a", {
 						key: 2,
@@ -1342,8 +1343,8 @@ var Zt = {
 							color: "inherit",
 							"text-decoration": "none"
 						},
-						onClick: s[1] ||= (e) => D(z).open(t.item, e)
-					}, E(t.item.title), 9, ln)) : (y(), a(e, { key: 3 }, [c(E(t.item.title), 1)], 64))
+						onClick: s[1] ||= (e) => D(B).open(t.item, e)
+					}, E(t.item.title), 9, un)) : (y(), a(e, { key: 3 }, [c(E(t.item.title), 1)], 64))
 				], 4),
 				t.item.body ? (y(), a("div", {
 					key: 0,
@@ -1353,10 +1354,10 @@ var Zt = {
 						lineHeight: 1.4,
 						marginTop: "2px",
 						overflowWrap: "anywhere",
-						...W
+						...U
 					})
 				}, E(t.item.body), 5)) : i("", !0),
-				D(Q)(t.item.image) ? (y(), r(D(Te), {
+				D(Q)(t.item.image) ? (y(), r(D(Ee), {
 					key: 1,
 					src: D(Q)(t.item.image),
 					alt: "",
@@ -1367,8 +1368,8 @@ var Zt = {
 				w.value ? (y(), a("div", {
 					key: 2,
 					"data-inbox-actors": "",
-					style: G
-				}, [o("span", un, [(y(!0), a(e, null, S(O.value, (t, n) => (y(), r(D(ye), {
+					style: W
+				}, [o("span", dn, [(y(!0), a(e, null, S(O.value, (t, n) => (y(), r(D(be), {
 					key: n,
 					size: "20",
 					color: "surface-variant",
@@ -1378,24 +1379,24 @@ var Zt = {
 						fontSize: "0.625rem"
 					})
 				}, {
-					default: M(() => [D(Q)(t.avatar) ? (y(), r(D(Te), {
+					default: N(() => [D(Q)(t.avatar) ? (y(), r(D(Ee), {
 						key: 0,
 						src: D(Q)(t.avatar),
 						alt: ""
-					}, null, 8, ["src"])) : t.name ? (y(), a(e, { key: 1 }, [c(E(D(Ot)(t.name)), 1)], 64)) : i("", !0)]),
+					}, null, 8, ["src"])) : t.name ? (y(), a(e, { key: 1 }, [c(E(D(kt)(t.name)), 1)], 64)) : i("", !0)]),
 					_: 2
 				}, 1032, ["style"]))), 128))]), c(" " + E(w.value), 1)])) : i("", !0),
 				t.item.muted ? (y(), a("div", {
 					key: 3,
 					"data-inbox-muted": "",
-					style: G
+					style: W
 				}, [l(D(Z), {
 					icon: f("mute", "muted"),
 					size: "14"
 				}, null, 8, ["icon"]), c(" " + E(u("muted")), 1)])) : i("", !0),
-				t.item.result === null ? t.item.actions.length > 0 ? (y(), a("div", dn, [(y(!0), a(e, null, S(t.item.actions, (e, n) => (y(), r(D(X), {
+				t.item.result === null ? t.item.actions.length > 0 ? (y(), a("div", fn, [(y(!0), a(e, null, S(t.item.actions, (e, n) => (y(), r(D(X), {
 					key: n,
-					href: D(Je)(e),
+					href: D(Ye)(e),
 					target: e.newTab ? "_blank" : void 0,
 					rel: e.newTab ? "noopener noreferrer" : void 0,
 					loading: t.pendingAction === n,
@@ -1404,9 +1405,9 @@ var Zt = {
 					variant: n === 0 ? "tonal" : "text",
 					size: "small",
 					"data-inbox-action": n,
-					onClick: (e) => D(z).runAction(t.item, n, e)
+					onClick: (e) => D(B).runAction(t.item, n, e)
 				}, {
-					default: M(() => [c(E(e.label), 1)]),
+					default: N(() => [c(E(e.label), 1)]),
 					_: 2
 				}, 1032, [
 					"href",
@@ -1422,7 +1423,7 @@ var Zt = {
 					key: 4,
 					"data-inbox-result": "",
 					style: g({
-						...G,
+						...W,
 						opacity: 1
 					})
 				}, [l(D(Z), {
@@ -1430,30 +1431,30 @@ var Zt = {
 					size: "16",
 					color: "success"
 				}, null, 8, ["icon"]), c(" " + E(t.item.result), 1)], 4)),
-				o("div", fn, [
+				o("div", pn, [
 					_.value && t.item.snoozedUntil ? (y(), a("span", {
 						key: 0,
 						"data-inbox-snoozed-until": "",
 						"data-allow-mismatch": "",
 						style: g({
-							...G,
+							...W,
 							marginTop: 0,
 							flex: 1
 						})
 					}, [l(D(Z), {
 						icon: f("snooze", "snoozed-until"),
 						size: "14"
-					}, null, 8, ["icon"]), c(" " + E(u("snoozedUntil", { time: D(At)(t.item.snoozedUntil, t.now, t.locale) })), 1)], 4)) : (y(), a("time", {
+					}, null, 8, ["icon"]), c(" " + E(u("snoozedUntil", { time: D(jt)(t.item.snoozedUntil, t.now, t.locale) })), 1)], 4)) : (y(), a("time", {
 						key: 1,
 						datetime: t.item.createdAt,
 						title: C.value,
 						"data-allow-mismatch": "",
 						style: g({
-							...G,
+							...W,
 							marginTop: 0,
 							flex: 1
 						})
-					}, E(D(te)(t.item.createdAt, t.now, t.locale)), 13, pn)),
+					}, E(D(ne)(t.item.createdAt, t.now, t.locale)), 13, mn)),
 					l(D(X), {
 						icon: "",
 						"aria-label": F(m.value ? "markAsRead" : "markAsUnread"),
@@ -1463,10 +1464,10 @@ var Zt = {
 						"data-inbox-toggle-read": "",
 						onClick: A
 					}, {
-						default: M(() => [l(D(Z), {
+						default: N(() => [l(D(Z), {
 							icon: f(m.value ? "read" : "unread", "toggle-read"),
 							size: "18"
-						}, null, 8, ["icon"]), l(D(Be), {
+						}, null, 8, ["icon"]), l(D(Ve), {
 							activator: "parent",
 							location: "top",
 							text: `${u(m.value ? "markAsRead" : "markAsUnread")} (U)`
@@ -1481,26 +1482,26 @@ var Zt = {
 						variant: "text",
 						size: "x-small",
 						"data-inbox-snooze": "",
-						onClick: s[2] ||= (e) => D(z).unsnooze(t.item)
+						onClick: s[2] ||= (e) => D(B).unsnooze(t.item)
 					}, {
-						default: M(() => [l(D(Z), {
+						default: N(() => [l(D(Z), {
 							icon: f("unsnooze", "snooze"),
 							size: "18"
-						}, null, 8, ["icon"]), l(D(Be), {
+						}, null, 8, ["icon"]), l(D(Ve), {
 							activator: "parent",
 							location: "top",
 							text: `${u("unsnooze")} (H)`
 						}, null, 8, ["text"])]),
 						_: 1
-					}, 8, ["aria-label"])) : (y(), r(D(ke), {
+					}, 8, ["aria-label"])) : (y(), r(D(Ae), {
 						key: 1,
 						"model-value": I.value,
 						"close-on-content-click": !1,
 						location: "bottom end",
-						"onUpdate:modelValue": B,
-						onAfterEnter: V
+						"onUpdate:modelValue": z,
+						onAfterEnter: ee
 					}, {
-						activator: M(({ props: e }) => [l(D(X), p(e, {
+						activator: N(({ props: e }) => [l(D(X), p(e, {
 							"aria-label": F("snooze"),
 							"aria-keyshortcuts": "H",
 							icon: "",
@@ -1508,34 +1509,34 @@ var Zt = {
 							size: "x-small",
 							"data-inbox-snooze": ""
 						}), {
-							default: M(() => [l(D(Z), {
+							default: N(() => [l(D(Z), {
 								icon: f("snooze", "snooze"),
 								size: "18"
-							}, null, 8, ["icon"]), l(D(Be), {
+							}, null, 8, ["icon"]), l(D(Ve), {
 								activator: "parent",
 								location: "top",
 								text: `${u("snooze")} (H)`
 							}, null, 8, ["text"])]),
 							_: 1
 						}, 16, ["aria-label"])]),
-						default: M(() => [l(D(Ee), {
+						default: N(() => [l(D(De), {
 							ref_key: "optionList",
 							ref: R,
 							density: "compact",
 							"aria-label": u("snoozeUntil"),
 							"data-inbox-snooze-options": ""
 						}, {
-							default: M(() => [(y(!0), a(e, null, S(L.value, (e) => (y(), r(D(De), {
+							default: N(() => [(y(!0), a(e, null, S(L.value, (e) => (y(), r(D(Oe), {
 								key: e.label,
 								title: e.label,
 								"data-inbox-snooze-option": "",
-								onClick: (t) => U(e.until)
+								onClick: (t) => V(e.until)
 							}, {
-								append: M(() => [o("span", { style: g({
+								append: N(() => [o("span", { style: g({
 									fontSize: "0.8125rem",
 									marginInlineStart: "16px",
-									...W
-								}) }, E(D(At)(e.until, t.now, t.locale)), 5)]),
+									...U
+								}) }, E(D(jt)(e.until, t.now, t.locale)), 5)]),
 								_: 2
 							}, 1032, ["title", "onClick"]))), 128))]),
 							_: 1
@@ -1551,10 +1552,10 @@ var Zt = {
 						"data-inbox-mute": "",
 						onClick: P
 					}, {
-						default: M(() => [l(D(Z), {
+						default: N(() => [l(D(Z), {
 							icon: f(t.item.muted ? "unmute" : "mute", "mute"),
 							size: "18"
-						}, null, 8, ["icon"]), l(D(Be), {
+						}, null, 8, ["icon"]), l(D(Ve), {
 							activator: "parent",
 							location: "top",
 							text: u(t.item.muted ? "unmute" : "mute")
@@ -1569,12 +1570,12 @@ var Zt = {
 						variant: "text",
 						size: "x-small",
 						"data-inbox-toggle-archive": "",
-						onClick: N
+						onClick: j
 					}, {
-						default: M(() => [l(D(Z), {
+						default: N(() => [l(D(Z), {
 							icon: f(h.value ? "unarchive" : "archive", "archive"),
 							size: "18"
-						}, null, 8, ["icon"]), l(D(Be), {
+						}, null, 8, ["icon"]), l(D(Ve), {
 							activator: "parent",
 							location: "top",
 							text: `${u(h.value ? "unarchive" : "archive")} (E)`
@@ -1588,12 +1589,12 @@ var Zt = {
 						variant: "text",
 						size: "x-small",
 						"data-inbox-delete": "",
-						onClick: s[3] ||= (e) => D(z).delete(t.item)
+						onClick: s[3] ||= (e) => D(B).delete(t.item)
 					}, {
-						default: M(() => [l(D(Z), {
+						default: N(() => [l(D(Z), {
 							icon: f("delete", "delete"),
 							size: "18"
-						}, null, 8, ["icon"]), l(D(Be), {
+						}, null, 8, ["icon"]), l(D(Ve), {
 							activator: "parent",
 							location: "top",
 							text: u("delete")
@@ -1602,9 +1603,9 @@ var Zt = {
 					}, 8, ["aria-label"])) : i("", !0)
 				])
 			])
-		], 8, on));
+		], 8, sn));
 	}
-}), hn = { style: { "padding-inline-start": "48px" } }, gn = ["id"], _n = /* @__PURE__ */ u({
+}), gn = { style: { "padding-inline-start": "48px" } }, _n = ["id"], vn = /* @__PURE__ */ u({
 	__name: "ItemGroup",
 	props: {
 		group: {},
@@ -1648,10 +1649,10 @@ var Zt = {
 				outlineOffset: "-2px",
 				background: n.selected?.includes(e.id) ? "rgba(var(--v-theme-primary), var(--v-selected-opacity))" : void 0
 			}
-		}), u = T(!1), f = O();
-		return j(() => n.group.others.length === 0, (e) => {
+		}), u = T(!1), f = k();
+		return M(() => n.group.others.length === 0, (e) => {
 			e && (u.value = !1);
-		}), (n, m) => (y(), a("div", p({ key: t.group.item.id }, s(t.group.item)), [C(n.$slots, "item", h(d(r(t.group.item))), () => [l(mn, h(d(r(t.group.item))), null, 16)]), t.group.others.length > 0 ? (y(), a(e, { key: 0 }, [o("div", hn, [l(D(X), {
+		}), (n, m) => (y(), a("div", p({ key: t.group.item.id }, s(t.group.item)), [C(n.$slots, "item", h(d(r(t.group.item))), () => [l(hn, h(d(r(t.group.item))), null, 16)]), t.group.others.length > 0 ? (y(), a(e, { key: 0 }, [o("div", gn, [l(D(X), {
 			variant: "text",
 			size: "small",
 			"aria-expanded": u.value ? "true" : "false",
@@ -1659,26 +1660,26 @@ var Zt = {
 			"data-inbox-group-toggle": "",
 			onClick: m[0] ||= (e) => u.value = !u.value
 		}, {
-			default: M(() => [c(E(u.value ? D(Tt)(t.labels, "showLess") : D(Tt)(t.labels, "showMore", { count: t.group.others.length })), 1)]),
+			default: N(() => [c(E(u.value ? D(Et)(t.labels, "showLess") : D(Et)(t.labels, "showMore", { count: t.group.others.length })), 1)]),
 			_: 1
 		}, 8, ["aria-expanded", "aria-controls"])]), u.value ? (y(), a("div", {
 			key: 0,
 			id: D(f),
 			role: "list",
 			style: { "padding-inline-start": "24px" }
-		}, [(y(!0), a(e, null, S(t.group.others, (e) => (y(), a("div", p({ key: e.id }, { ref_for: !0 }, s(e, !0)), [C(n.$slots, "item", p({ ref_for: !0 }, r(e)), () => [l(mn, p({ ref_for: !0 }, r(e)), null, 16)])], 16))), 128))], 8, gn)) : i("", !0)], 64)) : i("", !0)], 16));
+		}, [(y(!0), a(e, null, S(t.group.others, (e) => (y(), a("div", p({ key: e.id }, { ref_for: !0 }, s(e, !0)), [C(n.$slots, "item", p({ ref_for: !0 }, r(e)), () => [l(hn, p({ ref_for: !0 }, r(e)), null, 16)])], 16))), 128))], 8, _n)) : i("", !0)], 64)) : i("", !0)], 16));
 	}
-}), vn = ["aria-label"], yn = {
+}), yn = ["aria-label"], bn = {
 	"aria-live": "polite",
 	style: {
 		flex: "1",
 		"font-size": "0.875rem"
 	}
-}, bn = { style: {
+}, xn = { style: {
 	"font-size": "0.8125rem",
 	"margin-inline-start": "16px",
 	opacity: "var(--v-medium-emphasis-opacity)"
-} }, xn = /* @__PURE__ */ u({
+} }, Sn = /* @__PURE__ */ u({
 	__name: "SelectionBar",
 	props: /*@__PURE__*/ f({
 		component: {},
@@ -1697,7 +1698,7 @@ var Zt = {
 	}),
 	emits: ["update:selected"],
 	setup(t) {
-		let s = t, c = k(t, "selected"), u = (e, t) => Tt(s.labels, e, t), d = n(() => s.items.filter((e) => c.value.includes(e.id))), f = n(() => d.value.length === s.items.length), m = n(() => zt(s.filter, s.allowedActions)), h = (e, t) => nt(e, {
+		let s = t, c = A(t, "selected"), u = (e, t) => Et(s.labels, e, t), d = n(() => s.items.filter((e) => c.value.includes(e.id))), f = n(() => d.value.length === s.items.length), m = n(() => Bt(s.filter, s.allowedActions)), h = (e, t) => rt(e, {
 			component: s.component,
 			part: t ? "selection" : "clear-selection",
 			action: t
@@ -1705,11 +1706,11 @@ var Zt = {
 		function v(e) {
 			if (e) {
 				let e = /* @__PURE__ */ new Date();
-				_.value = s.snooze ? s.snooze(e) : oe(s.labels, e);
+				_.value = s.snooze ? s.snooze(e) : se(s.labels, e);
 			}
 			g.value = e;
 		}
-		j(() => d.value.length === 0, (e) => {
+		M(() => d.value.length === 0, (e) => {
 			e && (g.value = !1);
 		});
 		function b(e) {
@@ -1717,9 +1718,9 @@ var Zt = {
 		}
 		function x(e, t) {
 			let n = d.value;
-			c.value = [], z.batch(e, n, t);
+			c.value = [], B.batch(e, n, t);
 		}
-		return (n, s) => d.value.length > 0 ? (y(), a(e, { key: 0 }, [l(D(we)), o("div", {
+		return (n, s) => d.value.length > 0 ? (y(), a(e, { key: 0 }, [l(D(Te)), o("div", {
 			role: "group",
 			"aria-label": u("selection"),
 			"data-inbox-selection": "",
@@ -1730,7 +1731,7 @@ var Zt = {
 				padding: "4px 12px"
 			}
 		}, [
-			l(D(Se), {
+			l(D(Ce), {
 				"model-value": f.value,
 				indeterminate: !f.value,
 				"aria-label": u("selectAll"),
@@ -1743,43 +1744,43 @@ var Zt = {
 				"indeterminate",
 				"aria-label"
 			]),
-			o("span", yn, E(u("selected", { count: d.value.length })), 1),
-			(y(!0), a(e, null, S(m.value, (n) => (y(), a(e, { key: n.action }, [n.action === "snooze" ? (y(), r(D(ke), {
+			o("span", bn, E(u("selected", { count: d.value.length })), 1),
+			(y(!0), a(e, null, S(m.value, (n) => (y(), a(e, { key: n.action }, [n.action === "snooze" ? (y(), r(D(Ae), {
 				key: 0,
 				"model-value": g.value,
 				"close-on-content-click": !1,
 				location: "top end",
 				"onUpdate:modelValue": v
 			}, {
-				activator: M(({ props: e }) => [l(D(X), p({ ref_for: !0 }, e, {
+				activator: N(({ props: e }) => [l(D(X), p({ ref_for: !0 }, e, {
 					"aria-label": u(n.label),
 					icon: "",
 					variant: "text",
 					size: "small",
 					"data-inbox-batch": n.action
 				}), {
-					default: M(() => [l(D(Z), {
+					default: N(() => [l(D(Z), {
 						icon: h(n.icon, n.action),
 						size: "20"
-					}, null, 8, ["icon"]), l(D(Be), {
+					}, null, 8, ["icon"]), l(D(Ve), {
 						activator: "parent",
 						location: "top",
 						text: u(n.label)
 					}, null, 8, ["text"])]),
 					_: 2
 				}, 1040, ["aria-label", "data-inbox-batch"])]),
-				default: M(() => [l(D(Ee), {
+				default: N(() => [l(D(De), {
 					density: "compact",
 					"aria-label": u("snoozeUntil"),
 					"data-inbox-batch-snooze-options": ""
 				}, {
-					default: M(() => [(y(!0), a(e, null, S(_.value, (e) => (y(), r(D(De), {
+					default: N(() => [(y(!0), a(e, null, S(_.value, (e) => (y(), r(D(Oe), {
 						key: e.label,
 						title: e.label,
 						"data-inbox-batch-snooze-option": "",
 						onClick: (t) => b(e.until)
 					}, {
-						append: M(() => [o("span", bn, E(D(At)(e.until, t.now, t.locale)), 1)]),
+						append: N(() => [o("span", xn, E(D(jt)(e.until, t.now, t.locale)), 1)]),
 						_: 2
 					}, 1032, ["title", "onClick"]))), 128))]),
 					_: 1
@@ -1794,10 +1795,10 @@ var Zt = {
 				"data-inbox-batch": n.action,
 				onClick: (e) => x(n.action)
 			}, {
-				default: M(() => [l(D(Z), {
+				default: N(() => [l(D(Z), {
 					icon: h(n.icon, n.action),
 					size: "20"
-				}, null, 8, ["icon"]), l(D(Be), {
+				}, null, 8, ["icon"]), l(D(Ve), {
 					activator: "parent",
 					location: "top",
 					text: u(n.label)
@@ -1816,34 +1817,34 @@ var Zt = {
 				"data-inbox-clear-selection": "",
 				onClick: s[1] ||= (e) => c.value = []
 			}, {
-				default: M(() => [l(D(Z), {
+				default: N(() => [l(D(Z), {
 					icon: h("dismiss"),
 					size: "20"
-				}, null, 8, ["icon"]), l(D(Be), {
+				}, null, 8, ["icon"]), l(D(Ve), {
 					activator: "parent",
 					location: "top",
 					text: u("clearSelection")
 				}, null, 8, ["text"])]),
 				_: 1
 			}, 8, ["aria-label"])
-		], 8, vn)], 64)) : i("", !0);
+		], 8, yn)], 64)) : i("", !0);
 	}
 });
 // src/inbox/useInboxState.ts
-function Sn() {
-	de();
-	let e = T(z.getServerSnapshot()), t;
+function Cn() {
+	fe();
+	let e = T(B.getServerSnapshot()), t;
 	return v(() => {
-		t = z.subscribe(() => e.value = z.getSnapshot()), e.value = z.getSnapshot();
+		t = B.subscribe(() => e.value = B.getSnapshot()), e.value = B.getSnapshot();
 	}), _(() => t?.()), e;
 }
 // src/components/NotificationCenter.vue?vue&type=script&setup=true&lang.ts
-var Cn = [
+var wn = [
 	"id",
 	"role",
 	"aria-labelledby",
 	"aria-busy"
-], wn = {
+], Tn = {
 	"aria-live": "polite",
 	style: {
 		position: "sticky",
@@ -1853,16 +1854,16 @@ var Cn = [
 		display: "flex",
 		"justify-content": "center"
 	}
-}, Tn = {
+}, En = {
 	role: "alert",
 	style: { margin: "0" }
-}, En = { style: {
+}, Dn = { style: {
 	margin: "0",
 	opacity: "var(--v-medium-emphasis-opacity)"
-} }, Dn = ["data-inbox-selecting"], On = {
+} }, On = ["data-inbox-selecting"], kn = {
 	role: "alert",
 	style: { margin: "0" }
-}, kn = /* @__PURE__ */ u({
+}, An = /* @__PURE__ */ u({
 	inheritAttrs: !1,
 	__name: "NotificationCenter",
 	props: /*@__PURE__*/ f({
@@ -1897,49 +1898,49 @@ var Cn = [
 	}),
 	emits: /*@__PURE__*/ f(["itemClick", "action"], ["update:open"]),
 	setup(t, { emit: u }) {
-		let f = t, m = k(t, "open"), b = u, w = O(), A = {
+		let f = t, m = A(t, "open"), b = u, w = k(), O = {
 			panel: `${w}-panel`,
 			title: `${w}-title`,
 			list: `${w}-list`
-		}, N = Sn(), P = ft(() => m.value), F = (e, t) => Tt(f.labels, e, t), I = (e, t, n = {}) => nt(e, {
+		}, j = Cn(), P = pt(() => m.value), F = (e, t) => Et(f.labels, e, t), I = (e, t, n = {}) => rt(e, {
 			component: "NotificationCenter",
 			part: t,
 			...n
-		}, f.icons, f.iconResolver), R = n(() => N.value.pausedUntil !== null), B = n(() => N.value.counts[f.count]), V = n(() => Et(B.value, f.maxCount, f.locale)), H = n(() => Nt(N.value)), U = T([]), W = n(() => U.value.length > 0 ? N.value.items.filter((e) => !U.value.includes(e.id)) : N.value.items), G = n(() => {
-			let e = It(N.value.status, W.value.length);
-			return e === "empty" && N.value.hasMore ? "items" : e;
-		}), K = n(() => L(W.value, f.group)), ee = x(), q = n(() => ee.value?.$el), te = x(), ne = x(), J, re, Y = { markAllAsSeen: !1 };
+		}, f.icons, f.iconResolver), L = n(() => j.value.pausedUntil !== null), z = n(() => j.value.counts[f.count]), ee = n(() => Dt(z.value, f.maxCount, f.locale)), V = n(() => Pt(j.value)), H = T([]), U = n(() => H.value.length > 0 ? j.value.items.filter((e) => !H.value.includes(e.id)) : j.value.items), W = n(() => {
+			let e = Lt(j.value.status, U.value.length);
+			return e === "empty" && j.value.hasMore ? "items" : e;
+		}), G = n(() => R(U.value, f.group)), te = x(), K = n(() => te.value?.$el), q = x(), ne = x(), J, re, Y = { markAllAsSeen: !1 };
 		function ie(e) {
-			e ? (re = window.location.href, z.opened(H.value, {
+			e ? (re = window.location.href, B.opened(V.value, {
 				...Y,
-				categories: Object.keys(N.value.categoryFilter)
-			})) : z.closed(Y);
+				categories: Object.keys(j.value.categoryFilter)
+			})) : B.closed(Y);
 		}
-		j(m, ie);
+		M(m, ie);
 		let ae;
 		v(() => {
-			m.value && ie(!0), ae = He.on("navigate", () => {
+			m.value && ie(!0), ae = Ue.on("navigate", () => {
 				window.location.href !== re && (m.value = !1);
 			});
 		}), _(() => {
-			ae?.(), m.value && z.closed(Y);
-		}), pt(te, (e) => {
-			let t = _t(q.value ?? e), n = St(e, () => z.getSnapshot().items);
-			return J = yt(e, (e) => U.value = e, {
+			ae?.(), m.value && B.closed(Y);
+		}), mt(q, (e) => {
+			let t = vt(K.value ?? e), n = Ct(e, () => B.getSnapshot().items);
+			return J = bt(e, (e) => H.value = e, {
 				scroller: e,
-				listed: (e) => z.getSnapshot().items.some((t) => t.id === e)
+				listed: (e) => B.getSnapshot().items.some((t) => t.id === e)
 			}), () => {
-				t(), n(), J?.destroy(), J = void 0, U.value = [];
+				t(), n(), J?.destroy(), J = void 0, H.value = [];
 			};
-		}), pt(ne, (e) => Ct(e, te.value ?? null, () => void z.loadMore())), j(() => H.value.join(), () => {
-			let e = H.value[0];
-			m.value && e !== void 0 && !H.value.includes(N.value.filter) && z.load(e, N.value.category);
+		}), mt(ne, (e) => wt(e, q.value ?? null, () => void B.loadMore())), M(() => V.value.join(), () => {
+			let e = V.value[0];
+			m.value && e !== void 0 && !V.value.includes(j.value.filter) && B.load(e, j.value.category);
 		});
 		function oe() {
-			q.value && !q.value.contains(document.activeElement) && q.value.focus({ preventScroll: !0 });
+			K.value && !K.value.contains(document.activeElement) && K.value.focus({ preventScroll: !0 });
 		}
-		let se = () => void (m.value = !1), ce = T([]), le = n(() => W.value.some((e) => ce.value.includes(e.id)));
-		j(() => `${N.value.filter}|${N.value.category}|${m.value}|${N.value.selectable}`, () => {
+		let se = () => void (m.value = !1), ce = T([]), le = n(() => U.value.some((e) => ce.value.includes(e.id)));
+		M(() => `${j.value.filter}|${j.value.category}|${m.value}|${j.value.selectable}`, () => {
 			ce.value = [], J?.release();
 		});
 		function ue(e, t) {
@@ -1947,14 +1948,14 @@ var Cn = [
 			ce.value = t ? [...n, e] : n;
 		}
 		function de(e) {
-			let t = vt(e, N.value.items);
+			let t = yt(e, j.value.items);
 			t?.action ? b("action", t.item, t.action, e) : t && b("itemClick", t.item, e);
 		}
 		function fe(e) {
-			q.value && gt(e, q.value);
+			K.value && _t(e, K.value);
 		}
 		function pe(e) {
-			f.href && !Xt(e) && (e.preventDefault(), He.visit(f.href));
+			f.href && !Zt(e) && (e.preventDefault(), Ue.visit(f.href));
 		}
 		let me = {
 			display: "flex",
@@ -1964,43 +1965,43 @@ var Cn = [
 			padding: "40px 16px",
 			textAlign: "center"
 		};
-		return (t, n) => (y(), r(D(ke), {
+		return (t, n) => (y(), r(D(Ae), {
 			modelValue: m.value,
 			"onUpdate:modelValue": n[4] ||= (e) => m.value = e,
 			"close-on-content-click": !1,
 			location: f.location,
 			offset: 8,
 			"content-props": {
-				id: A.panel,
+				id: O.panel,
 				role: "dialog",
-				"aria-labelledby": A.title,
+				"aria-labelledby": O.title,
 				"data-inbox-panel": ""
 			},
 			onAfterEnter: oe
 		}, {
-			activator: M(({ props: n }) => [l(D(X), p({ icon: "" }, p(n, t.$attrs), {
+			activator: N(({ props: n }) => [l(D(X), p({ icon: "" }, p(n, t.$attrs), {
 				"aria-haspopup": "dialog",
-				"aria-label": D(Dt)(F, B.value, f.maxCount, f.locale, R.value),
-				"data-paused": R.value ? "true" : void 0,
+				"aria-label": D(Ot)(F, z.value, f.maxCount, f.locale, L.value),
+				"data-paused": L.value ? "true" : void 0,
 				"data-inbox-bell": ""
 			}), {
-				default: M(() => [C(t.$slots, "trigger", {
+				default: N(() => [C(t.$slots, "trigger", {
 					open: m.value,
-					count: B.value,
-					counts: D(N).counts
-				}, () => [t.$slots.badge ? (y(), a(e, { key: 0 }, [l(D(Z), { icon: I(R.value ? "paused" : "bell", "bell") }, null, 8, ["icon"]), f.badge !== "none" && B.value > 0 ? C(t.$slots, "badge", {
-					count: B.value,
-					text: V.value
-				}, void 0, void 0, 0) : i("", !0)], 64)) : (y(), r(D(be), {
+					count: z.value,
+					counts: D(j).counts
+				}, () => [t.$slots.badge ? (y(), a(e, { key: 0 }, [l(D(Z), { icon: I(L.value ? "paused" : "bell", "bell") }, null, 8, ["icon"]), f.badge !== "none" && z.value > 0 ? C(t.$slots, "badge", {
+					count: z.value,
+					text: ee.value
+				}, void 0, void 0, 0) : i("", !0)], 64)) : (y(), r(D(xe), {
 					key: 1,
-					"model-value": f.badge !== "none" && B.value > 0,
-					content: f.badge === "count" ? V.value : void 0,
+					"model-value": f.badge !== "none" && z.value > 0,
+					content: f.badge === "count" ? ee.value : void 0,
 					dot: f.badge === "dot",
 					color: f.badgeColor,
 					"aria-hidden": "true",
 					"data-inbox-badge": ""
 				}, {
-					default: M(() => [l(D(Z), { icon: I(R.value ? "paused" : "bell", "bell") }, null, 8, ["icon"])]),
+					default: N(() => [l(D(Z), { icon: I(L.value ? "paused" : "bell", "bell") }, null, 8, ["icon"])]),
 					_: 1
 				}, 8, [
 					"model-value",
@@ -2010,9 +2011,9 @@ var Cn = [
 				]))])]),
 				_: 3
 			}, 16, ["aria-label", "data-paused"])]),
-			default: M(() => [l(D(xe), {
+			default: N(() => [l(D(Se), {
 				ref_key: "card",
-				ref: ee,
+				ref: te,
 				width: f.width,
 				"max-width": "calc(100vw - 24px)",
 				tabindex: "-1",
@@ -2026,13 +2027,13 @@ var Cn = [
 				onKeydown: fe,
 				onClickCapture: de
 			}, {
-				default: M(() => [
-					l(an, {
+				default: N(() => [
+					l(on, {
 						component: "NotificationCenter",
-						state: D(N),
-						filter: D(N).filter,
-						category: D(N).category,
-						items: D(N).items,
+						state: D(j),
+						filter: D(j).filter,
+						category: D(j).category,
+						items: D(j).items,
 						labels: f.labels,
 						icons: f.icons,
 						"icon-resolver": f.iconResolver,
@@ -2040,18 +2041,18 @@ var Cn = [
 						"max-count": f.maxCount,
 						now: D(P),
 						panel: {
-							titleId: A.title,
+							titleId: O.title,
 							title: F("title"),
 							close: se,
-							listId: A.list
+							listId: O.list
 						}
 					}, s({ _: 2 }, [t.$slots.header ? {
 						name: "header",
-						fn: M((e) => [C(t.$slots, "header", h(d(e)))]),
+						fn: N((e) => [C(t.$slots, "header", h(d(e)))]),
 						key: "0"
 					} : void 0, t.$slots.tab ? {
 						name: "tab",
-						fn: M((e) => [C(t.$slots, "tab", h(d(e)))]),
+						fn: N((e) => [C(t.$slots, "tab", h(d(e)))]),
 						key: "1"
 					} : void 0]), 1032, [
 						"state",
@@ -2067,12 +2068,12 @@ var Cn = [
 						"panel"
 					]),
 					o("div", {
-						id: A.list,
+						id: O.list,
 						ref_key: "scroller",
-						ref: te,
-						role: H.value.length > 1 ? "tabpanel" : void 0,
-						"aria-labelledby": H.value.length > 1 ? A.title : void 0,
-						"aria-busy": D(N).status === "loading" || D(N).loadingMore || void 0,
+						ref: q,
+						role: V.value.length > 1 ? "tabpanel" : void 0,
+						"aria-labelledby": V.value.length > 1 ? O.title : void 0,
+						"aria-busy": D(j).status === "loading" || D(j).loadingMore || void 0,
 						"data-inbox-scroller": "",
 						style: {
 							flex: "1 1 auto",
@@ -2081,7 +2082,7 @@ var Cn = [
 							"overscroll-behavior": "contain",
 							position: "relative"
 						}
-					}, [o("div", wn, [U.value.length > 0 ? (y(), r(D(X), {
+					}, [o("div", Tn, [H.value.length > 0 ? (y(), r(D(X), {
 						key: 0,
 						color: "primary",
 						size: "small",
@@ -2090,44 +2091,44 @@ var Cn = [
 						"data-inbox-show-new": "",
 						onClick: n[0] ||= (e) => D(J)?.reveal()
 					}, {
-						default: M(() => [c(E(F("showNew", { count: U.value.length })), 1)]),
+						default: N(() => [c(E(F("showNew", { count: H.value.length })), 1)]),
 						_: 1
-					})) : i("", !0)]), G.value === "loading" ? (y(), a("div", {
+					})) : i("", !0)]), W.value === "loading" ? (y(), a("div", {
 						key: 0,
 						role: "status",
 						style: me
-					}, [C(t.$slots, "loading", {}, () => [l(D(Ae), {
+					}, [C(t.$slots, "loading", {}, () => [l(D(je), {
 						indeterminate: "",
 						size: "28",
 						width: "3",
 						"aria-hidden": "true"
-					}), o("span", { style: g(D($e)) }, E(F("loading")), 5)])])) : G.value === "error" ? (y(), a("div", {
+					}), o("span", { style: g(D(et)) }, E(F("loading")), 5)])])) : W.value === "error" ? (y(), a("div", {
 						key: 1,
 						"data-inbox-error": "",
 						style: me
 					}, [C(t.$slots, "error", {
 						more: !1,
-						retry: () => void D(z).load()
-					}, () => [o("p", Tn, E(F("error")), 1), l(D(X), {
+						retry: () => void D(B).load()
+					}, () => [o("p", En, E(F("error")), 1), l(D(X), {
 						variant: "tonal",
 						size: "small",
 						"data-inbox-retry": "",
-						onClick: n[1] ||= (e) => D(z).load()
+						onClick: n[1] ||= (e) => D(B).load()
 					}, {
-						default: M(() => [c(E(F("retry")), 1)]),
+						default: N(() => [c(E(F("retry")), 1)]),
 						_: 1
-					})])])) : G.value === "empty" ? (y(), a("div", {
+					})])])) : W.value === "empty" ? (y(), a("div", {
 						key: 2,
 						"data-inbox-empty": "",
 						style: me
-					}, [C(t.$slots, "empty", { filter: D(N).filter }, () => [l(D(Z), {
-						icon: I("empty", "empty", { filter: D(N).filter }),
+					}, [C(t.$slots, "empty", { filter: D(j).filter }, () => [l(D(Z), {
+						icon: I("empty", "empty", { filter: D(j).filter }),
 						size: "40",
 						style: { opacity: "var(--v-disabled-opacity)" }
-					}, null, 8, ["icon"]), o("p", En, E(D(Ft)(D(N).filter, F)), 1)])])) : (y(), a(e, { key: 3 }, [o("div", {
+					}, null, 8, ["icon"]), o("p", Dn, E(D(It)(D(j).filter, F)), 1)])])) : (y(), a(e, { key: 3 }, [o("div", {
 						role: "list",
 						"data-inbox-selecting": le.value || void 0
-					}, [(y(!0), a(e, null, S(K.value, (e) => (y(), r(_n, {
+					}, [(y(!0), a(e, null, S(G.value, (e) => (y(), r(vn, {
 						key: e.key,
 						group: e,
 						now: D(P),
@@ -2135,14 +2136,14 @@ var Cn = [
 						icons: f.icons,
 						"icon-resolver": f.iconResolver,
 						locale: f.locale,
-						"pending-actions": D(N).pendingActions,
+						"pending-actions": D(j).pendingActions,
 						snooze: f.snooze,
-						"allowed-actions": D(N).allowedActions,
-						selected: D(N).selectable ? ce.value : void 0,
-						select: D(N).selectable ? ue : void 0
+						"allowed-actions": D(j).allowedActions,
+						selected: D(j).selectable ? ce.value : void 0,
+						select: D(j).selectable ? ue : void 0
 					}, s({ _: 2 }, [t.$slots.item ? {
 						name: "item",
-						fn: M((e) => [C(t.$slots, "item", p({ ref_for: !0 }, e))]),
+						fn: N((e) => [C(t.$slots, "item", p({ ref_for: !0 }, e))]),
 						key: "0"
 					} : void 0]), 1032, [
 						"group",
@@ -2156,7 +2157,7 @@ var Cn = [
 						"allowed-actions",
 						"selected",
 						"select"
-					]))), 128))], 8, Dn), D(N).hasMore && D(N).moreFailed ? (y(), a("div", {
+					]))), 128))], 8, On), D(j).hasMore && D(j).moreFailed ? (y(), a("div", {
 						key: 0,
 						"data-inbox-more-failed": "",
 						style: g({
@@ -2165,19 +2166,19 @@ var Cn = [
 						})
 					}, [C(t.$slots, "error", {
 						more: !0,
-						retry: () => void D(z).loadMore({ retry: !0 })
-					}, () => [o("p", On, E(F("error")), 1), l(D(X), {
+						retry: () => void D(B).loadMore({ retry: !0 })
+					}, () => [o("p", kn, E(F("error")), 1), l(D(X), {
 						variant: "tonal",
 						size: "small",
 						"data-inbox-retry": "",
-						onClick: n[2] ||= (e) => D(z).loadMore({ retry: !0 })
+						onClick: n[2] ||= (e) => D(B).loadMore({ retry: !0 })
 					}, {
-						default: M(() => [c(E(F("retry")), 1)]),
+						default: N(() => [c(E(F("retry")), 1)]),
 						_: 1
-					})])], 4)) : D(N).hasMore ? (y(), a("div", {
+					})])], 4)) : D(j).hasMore ? (y(), a("div", {
 						ref_key: "sentinel",
 						ref: ne,
-						key: D(N).items.length,
+						key: D(j).items.length,
 						"aria-hidden": "true",
 						style: {
 							display: "flex",
@@ -2185,19 +2186,19 @@ var Cn = [
 							"min-height": "1px",
 							padding: "8px"
 						}
-					}, [D(N).loadingMore ? (y(), r(D(Ae), {
+					}, [D(j).loadingMore ? (y(), r(D(je), {
 						key: 0,
 						indeterminate: "",
 						size: "20",
 						width: "2"
-					})) : i("", !0)])) : i("", !0)], 64))], 8, Cn),
-					l(xn, {
+					})) : i("", !0)])) : i("", !0)], 64))], 8, wn),
+					l(Sn, {
 						selected: ce.value,
 						"onUpdate:selected": n[3] ||= (e) => ce.value = e,
 						component: "NotificationCenter",
-						items: W.value,
-						filter: D(N).filter,
-						"allowed-actions": D(N).allowedActions,
+						items: U.value,
+						filter: D(j).filter,
+						"allowed-actions": D(j).allowedActions,
 						now: D(P),
 						labels: f.labels,
 						icons: f.icons,
@@ -2216,7 +2217,7 @@ var Cn = [
 						"locale",
 						"snooze"
 					]),
-					t.$slots.footer || f.href ? (y(), a(e, { key: 0 }, [l(D(we)), C(t.$slots, "footer", {
+					t.$slots.footer || f.href ? (y(), a(e, { key: 0 }, [l(D(Te)), C(t.$slots, "footer", {
 						href: f.href,
 						close: se
 					}, () => [l(D(X), {
@@ -2227,7 +2228,7 @@ var Cn = [
 						"data-inbox-view-all": "",
 						onClick: pe
 					}, {
-						default: M(() => [c(E(F("viewAll")), 1)]),
+						default: N(() => [c(E(F("viewAll")), 1)]),
 						_: 1
 					}, 8, ["href"])])], 64)) : i("", !0)
 				]),
@@ -2240,7 +2241,7 @@ var Cn = [
 			"content-props"
 		]));
 	}
-}), An = {
+}), jn = {
 	"aria-live": "polite",
 	style: {
 		position: "sticky",
@@ -2250,10 +2251,10 @@ var Cn = [
 		display: "flex",
 		"justify-content": "center"
 	}
-}, jn = { style: {
+}, Mn = { style: {
 	margin: "0",
 	opacity: "var(--v-medium-emphasis-opacity)"
-} }, Mn = {
+} }, Nn = {
 	key: 1,
 	style: {
 		position: "sticky",
@@ -2261,7 +2262,7 @@ var Cn = [
 		background: "rgb(var(--v-theme-surface))",
 		"z-index": "1"
 	}
-}, Nn = /* @__PURE__ */ u({
+}, Pn = /* @__PURE__ */ u({
 	__name: "NotificationList",
 	props: {
 		data: {},
@@ -2295,35 +2296,35 @@ var Cn = [
 	},
 	emits: ["itemClick", "action"],
 	setup(t, { emit: u }) {
-		let f = t, m = u, _ = Ue(), b = Sn(), w = ft(), O = (e, t) => Tt(f.labels, e, t), k = n(() => Vt(_.url, b.value, f.filter, f.category)), A = n(() => _.scrollProps?.[f.data]), N = n(() => {
+		let f = t, m = u, _ = We(), b = Cn(), w = pt(), O = (e, t) => Et(f.labels, e, t), k = n(() => Ht(_.url, b.value, f.filter, f.category)), A = n(() => _.scrollProps?.[f.data]), j = n(() => {
 			let e = _.props[f.data];
-			return Array.isArray(e?.data) ? e.data.map(Kt).filter((e) => e !== void 0) : [];
-		}), P = () => Yt(N.value, k.value.filter, k.value.category), F = T([]), I = n(() => {
+			return Array.isArray(e?.data) ? e.data.map(qt).filter((e) => e !== void 0) : [];
+		}), P = () => Xt(j.value, k.value.filter, k.value.category), F = T([]), I = n(() => {
 			b.value;
 			let e = P();
 			return F.value.length > 0 ? e.filter((e) => !F.value.includes(e.id)) : e;
-		}), R = n(() => L(I.value, f.group)), B = n(() => !!A.value?.nextPage), V = (e, t) => Bt(_.url, e, t, A.value?.pageName), H = T([]), U = n(() => I.value.some((e) => H.value.includes(e.id)));
-		function W(e, t) {
-			let n = H.value.filter((t) => t !== e);
-			H.value = t ? [...n, e] : n;
+		}), L = n(() => R(I.value, f.group)), z = n(() => !!A.value?.nextPage), ee = (e, t) => Vt(_.url, e, t, A.value?.pageName), V = T([]), H = n(() => I.value.some((e) => V.value.includes(e.id)));
+		function U(e, t) {
+			let n = V.value.filter((t) => t !== e);
+			V.value = t ? [...n, e] : n;
 		}
-		let G = x(), K;
-		j(() => `${k.value.filter}|${k.value.category}|${b.value.selectable}`, () => {
-			H.value = [], K?.release();
+		let W = x(), G;
+		M(() => `${k.value.filter}|${k.value.category}|${b.value.selectable}`, () => {
+			V.value = [], G?.release();
 		});
-		function ee(e) {
-			let t = vt(e, I.value);
+		function te(e) {
+			let t = yt(e, I.value);
 			t?.action ? m("action", t.item, t.action, e) : t && m("itemClick", t.item, e);
 		}
 		v(() => {
-			z.remember(N.value), j(N, (e) => z.remember(e));
-		}), pt(G, (e) => {
-			let t = _t(e), n = St(e, () => I.value, null);
-			return K = yt(e, (e) => F.value = e, { listed: (e) => P().some((t) => t.id === e) }), () => {
-				t(), n(), K?.destroy(), K = void 0;
+			B.remember(j.value), M(j, (e) => B.remember(e));
+		}), mt(W, (e) => {
+			let t = vt(e), n = Ct(e, () => I.value, null);
+			return G = bt(e, (e) => F.value = e, { listed: (e) => P().some((t) => t.id === e) }), () => {
+				t(), n(), G?.destroy(), G = void 0;
 			};
 		});
-		let q = {
+		let K = {
 			display: "flex",
 			flexDirection: "column",
 			alignItems: "center",
@@ -2333,14 +2334,14 @@ var Cn = [
 		};
 		return (t, n) => (y(), a("div", {
 			ref_key: "root",
-			ref: G,
+			ref: W,
 			"data-inbox-list": "",
 			tabindex: "-1",
 			style: { outline: "none" },
-			onKeydown: n[2] ||= (e) => D(gt)(e, G.value),
-			onClickCapture: ee
+			onKeydown: n[2] ||= (e) => D(_t)(e, W.value),
+			onClickCapture: te
 		}, [
-			l(an, {
+			l(on, {
 				component: "NotificationList",
 				state: D(b),
 				filter: k.value.filter,
@@ -2352,14 +2353,14 @@ var Cn = [
 				locale: f.locale,
 				"max-count": f.maxCount,
 				now: D(w),
-				href: V
+				href: ee
 			}, s({ _: 2 }, [t.$slots.header ? {
 				name: "header",
-				fn: M((e) => [C(t.$slots, "header", h(d(e)))]),
+				fn: N((e) => [C(t.$slots, "header", h(d(e)))]),
 				key: "0"
 			} : void 0, t.$slots.tab ? {
 				name: "tab",
-				fn: M((e) => [C(t.$slots, "tab", h(d(e)))]),
+				fn: N((e) => [C(t.$slots, "tab", h(d(e)))]),
 				key: "1"
 			} : void 0]), 1032, [
 				"state",
@@ -2373,19 +2374,19 @@ var Cn = [
 				"max-count",
 				"now"
 			]),
-			o("div", An, [F.value.length > 0 ? (y(), r(D(X), {
+			o("div", jn, [F.value.length > 0 ? (y(), r(D(X), {
 				key: 0,
 				color: "primary",
 				size: "small",
 				rounded: "pill",
 				elevation: "4",
 				"data-inbox-show-new": "",
-				onClick: n[0] ||= (e) => D(K)?.reveal()
+				onClick: n[0] ||= (e) => D(G)?.reveal()
 			}, {
-				default: M(() => [c(E(O("showNew", { count: F.value.length })), 1)]),
+				default: N(() => [c(E(O("showNew", { count: F.value.length })), 1)]),
 				_: 1
 			})) : i("", !0)]),
-			l(D(Ve), {
+			l(D(He), {
 				data: f.data,
 				buffer: f.buffer,
 				manual: f.manual,
@@ -2393,21 +2394,21 @@ var Cn = [
 				as: "div",
 				role: "list",
 				hidden: I.value.length === 0 || void 0,
-				"data-inbox-selecting": U.value || void 0
+				"data-inbox-selecting": H.value || void 0
 			}, s({
-				loading: M(() => [o("div", {
+				loading: N(() => [o("div", {
 					role: "status",
 					style: g({
-						...q,
+						...K,
 						padding: "16px"
 					})
-				}, [l(D(Ae), {
+				}, [l(D(je), {
 					indeterminate: "",
 					size: "24",
 					width: "3",
 					"aria-hidden": "true"
-				}), o("span", { style: g(D($e)) }, E(O("loading")), 5)], 4)]),
-				default: M(() => [(y(!0), a(e, null, S(R.value, (e) => (y(), r(_n, {
+				}), o("span", { style: g(D(et)) }, E(O("loading")), 5)], 4)]),
+				default: N(() => [(y(!0), a(e, null, S(L.value, (e) => (y(), r(vn, {
 					key: e.key,
 					group: e,
 					now: D(w),
@@ -2418,11 +2419,11 @@ var Cn = [
 					"pending-actions": D(b).pendingActions,
 					snooze: f.snooze,
 					"allowed-actions": D(b).allowedActions,
-					selected: D(b).selectable ? H.value : void 0,
-					select: D(b).selectable ? W : void 0
+					selected: D(b).selectable ? V.value : void 0,
+					select: D(b).selectable ? U : void 0
 				}, s({ _: 2 }, [t.$slots.item ? {
 					name: "item",
-					fn: M((e) => [C(t.$slots, "item", p({ ref_for: !0 }, e))]),
+					fn: N((e) => [C(t.$slots, "item", p({ ref_for: !0 }, e))]),
 					key: "0"
 				} : void 0]), 1032, [
 					"group",
@@ -2440,10 +2441,10 @@ var Cn = [
 				_: 2
 			}, [f.manual ? {
 				name: "next",
-				fn: M(({ fetch: e, hasMore: t, loading: n }) => [t ? (y(), a("div", {
+				fn: N(({ fetch: e, hasMore: t, loading: n }) => [t ? (y(), a("div", {
 					key: 0,
 					style: g({
-						...q,
+						...K,
 						padding: "16px"
 					})
 				}, [l(D(X), {
@@ -2452,7 +2453,7 @@ var Cn = [
 					"data-inbox-load-more": "",
 					onClick: e
 				}, {
-					default: M(() => [c(E(O("loadMore")), 1)]),
+					default: N(() => [c(E(O("loadMore")), 1)]),
 					_: 1
 				}, 8, ["loading", "onClick"])], 4)) : i("", !0)]),
 				key: "0"
@@ -2464,22 +2465,22 @@ var Cn = [
 				"hidden",
 				"data-inbox-selecting"
 			]),
-			I.value.length === 0 && !B.value ? (y(), a("div", {
+			I.value.length === 0 && !z.value ? (y(), a("div", {
 				key: 0,
 				"data-inbox-empty": "",
-				style: q
+				style: K
 			}, [C(t.$slots, "empty", { filter: k.value.filter }, () => [l(D(Z), {
-				icon: D(nt)("empty", {
+				icon: D(rt)("empty", {
 					component: "NotificationList",
 					part: "empty",
 					filter: k.value.filter
 				}, f.icons, f.iconResolver),
 				size: "40",
 				style: { opacity: "var(--v-disabled-opacity)" }
-			}, null, 8, ["icon"]), o("p", jn, E(D(Ft)(k.value.filter, O)), 1)])])) : i("", !0),
-			U.value ? (y(), a("div", Mn, [l(xn, {
-				selected: H.value,
-				"onUpdate:selected": n[1] ||= (e) => H.value = e,
+			}, null, 8, ["icon"]), o("p", Mn, E(D(It)(k.value.filter, O)), 1)])])) : i("", !0),
+			H.value ? (y(), a("div", Nn, [l(Sn, {
+				selected: V.value,
+				"onUpdate:selected": n[1] ||= (e) => V.value = e,
 				component: "NotificationList",
 				items: I.value,
 				filter: k.value.filter,
@@ -2504,12 +2505,12 @@ var Cn = [
 			])])) : i("", !0)
 		], 544));
 	}
-}), Pn = (e) => `preferences_${e.replace(/[A-Z]/g, (e) => `_${e.toLowerCase()}`)}`;
-function Fn(e, t, n = {}) {
-	let r = We(e, t);
-	return r === void 0 ? le(Pn(t), n) : Ge(r, n);
+}), Fn = (e) => `preferences_${e.replace(/[A-Z]/g, (e) => `_${e.toLowerCase()}`)}`;
+function In(e, t, n = {}) {
+	let r = Ge(e, t);
+	return r === void 0 ? ue(Fn(t), n) : Ke(r, n);
 }
-var In = [
+var Ln = [
 	"monday",
 	"tuesday",
 	"wednesday",
@@ -2517,47 +2518,47 @@ var In = [
 	"friday",
 	"saturday",
 	"sunday"
-], Ln = (e, t) => new Intl.DateTimeFormat(t, {
+], Rn = (e, t) => new Intl.DateTimeFormat(t, {
 	weekday: "long",
 	timeZone: "UTC"
-}).format(Date.UTC(2024, 0, 1 + In.indexOf(e))), Rn = (e) => {
+}).format(Date.UTC(2024, 0, 1 + Ln.indexOf(e))), zn = (e) => {
 	let [t = "", n = ""] = e.split("-");
 	return [t, n];
-}, zn = (e, t) => e.days[t].length > 0 && In.every((n) => n === t || e.days[n].length === 0);
-function Bn(e, t) {
-	let n = In.indexOf(t);
-	for (let t = 1; t < In.length; t++) {
-		let [r] = e.days[In[(n + In.length - t) % In.length]];
+}, Bn = (e, t) => e.days[t].length > 0 && Ln.every((n) => n === t || e.days[n].length === 0);
+function Vn(e, t) {
+	let n = Ln.indexOf(t);
+	for (let t = 1; t < Ln.length; t++) {
+		let [r] = e.days[Ln[(n + Ln.length - t) % Ln.length]];
 		if (r !== void 0) return r;
 	}
 	return "09:00-17:00";
 }
-var Vn = 1440, Hn = (e) => Number(e.slice(0, 2)) * 60 + Number(e.slice(3)), Un = (e) => [Math.floor(e / 60) % 24, e % 60].map((e) => String(e).padStart(2, "0")).join(":");
-function Wn(e) {
-	let t = e.map((e) => Rn(e).map(Hn));
+var Hn = 1440, Un = (e) => Number(e.slice(0, 2)) * 60 + Number(e.slice(3)), Wn = (e) => [Math.floor(e / 60) % 24, e % 60].map((e) => String(e).padStart(2, "0")).join(":");
+function Gn(e) {
+	let t = e.map((e) => zn(e).map(Un));
 	if (t.length === 0 || t.some(([e, t]) => t <= e)) return;
 	let n = Math.max(...t.map(([, e]) => e));
-	return n + 120 <= Vn ? `${Un(n + 60)}-${Un(n + 120)}` : void 0;
+	return n + 120 <= Hn ? `${Wn(n + 60)}-${Wn(n + 120)}` : void 0;
 }
-var Gn = (e, t, n) => t?.day === n ? t.ranges : e?.days[n] ?? [];
-function Kn(e, t, n) {
-	return e === null ? [] : In.map((r) => ({
+var Kn = (e, t, n) => t?.day === n ? t.ranges : e?.days[n] ?? [];
+function qn(e, t, n) {
+	return e === null ? [] : Ln.map((r) => ({
 		day: r,
-		name: Ln(r, n),
-		ranges: Gn(e, t, r).map(Rn),
-		locked: !e.enabled || zn(e, r),
-		canAdd: e.enabled && Wn(e.days[r]) !== void 0
+		name: Rn(r, n),
+		ranges: Kn(e, t, r).map(zn),
+		locked: !e.enabled || Bn(e, r),
+		canAdd: e.enabled && Gn(e.days[r]) !== void 0
 	}));
 }
-function qn(e, t, n) {
-	let { day: r } = n, i = Gn(e, t, r), a;
+function Jn(e, t, n) {
+	let { day: r } = n, i = Kn(e, t, r), a;
 	switch (n.kind) {
 		case "toggle":
-			if (!e?.enabled || zn(e, r)) return;
-			a = e.days[r].length > 0 ? [] : [Bn(e, r)];
+			if (!e?.enabled || Bn(e, r)) return;
+			a = e.days[r].length > 0 ? [] : [Vn(e, r)];
 			break;
 		case "time": {
-			let [e, t] = Rn(i[n.index] ?? ""), o = n.field === "start" ? `${n.time}-${t}` : `${e}-${n.time}`;
+			let [e, t] = zn(i[n.index] ?? ""), o = n.field === "start" ? `${n.time}-${t}` : `${e}-${n.time}`;
 			return a = i.map((e, t) => t === n.index ? o : e), {
 				ranges: a,
 				editing: {
@@ -2570,7 +2571,7 @@ function qn(e, t, n) {
 			a = i.filter((e, t) => t !== n.index);
 			break;
 		case "add": {
-			let t = Wn(i);
+			let t = Gn(i);
 			if (!e?.enabled || t === void 0) return;
 			a = [...i, t];
 		}
@@ -2583,7 +2584,7 @@ function qn(e, t, n) {
 		} : t
 	};
 }
-function Jn(e, t) {
+function Yn(e, t) {
 	let n = t?.action ?? "subscribe", r = n === "unsubscribe";
 	switch (e) {
 		case null: return null;
@@ -2657,7 +2658,7 @@ function Jn(e, t) {
 		};
 	}
 }
-function Yn(e, t, n, r) {
+function Xn(e, t, n, r) {
 	return (e ?? []).filter((e) => !e.current).map((e) => {
 		let i = e.browser ?? t("pushDeviceUnknown"), a = e.platform === null ? i : t("pushDeviceName", {
 			browser: i,
@@ -2666,63 +2667,63 @@ function Yn(e, t, n, r) {
 		return {
 			id: e.id,
 			name: a,
-			active: t("pushDeviceActive", { time: te(e.activeAt, n, r) }),
+			active: t("pushDeviceActive", { time: ne(e.activeAt, n, r) }),
 			removeLabel: t("pushDeviceRemoveLabel", { device: a })
 		};
 	});
 }
 // src/components/NotificationPreferences.vue?vue&type=script&setup=true&lang.ts
-var Xn = { "data-inbox-preferences": "" }, Zn = {
+var Zn = { "data-inbox-preferences": "" }, Qn = {
 	role: "alert",
 	style: { margin: "0" }
-}, Qn = { style: {
+}, $n = { style: {
 	margin: "0",
 	opacity: "var(--v-medium-emphasis-opacity)"
-} }, $n = { scope: "col" }, er = {
+} }, er = { scope: "col" }, tr = {
 	key: 0,
 	scope: "col"
-}, tr = {
+}, nr = {
 	key: 0,
 	"data-inbox-preferences-global": ""
-}, nr = {
+}, rr = {
 	scope: "row",
 	style: { "padding-block": "12px" }
-}, rr = { style: { "font-weight": "500" } }, ir = { key: 0 }, ar = ["data-inbox-preference-group"], or = { key: 0 }, sr = ["colspan"], cr = { style: { "font-weight": "600" } }, lr = ["data-inbox-preference-category"], ur = {
+}, ir = { style: { "font-weight": "500" } }, ar = { key: 0 }, or = ["data-inbox-preference-group"], sr = { key: 0 }, cr = ["colspan"], lr = { style: { "font-weight": "600" } }, ur = ["data-inbox-preference-category"], dr = {
 	scope: "row",
 	style: { "padding-block": "12px" }
-}, dr = { style: { "font-weight": "500" } }, fr = { key: 0 }, pr = { style: {
+}, fr = { style: { "font-weight": "500" } }, pr = { key: 0 }, mr = { style: {
 	display: "flex",
 	"flex-wrap": "wrap",
 	"align-items": "center",
 	gap: "12px"
-} }, mr = { style: {
+} }, hr = { style: {
 	flex: "1",
 	"min-width": "240px"
-} }, hr = { style: { "font-weight": "500" } }, gr = {
+} }, gr = { style: { "font-weight": "500" } }, _r = {
 	"aria-live": "polite",
 	"data-inbox-push-device-status": ""
-}, _r = {
+}, vr = {
 	key: 0,
 	"data-inbox-push-other-devices": "",
 	style: { "margin-top": "16px" }
-}, vr = ["id"], yr = { style: {
+}, yr = ["id"], br = { style: {
 	display: "flex",
 	"align-items": "flex-start",
 	gap: "16px"
-} }, br = { style: { "font-weight": "500" } }, xr = { style: { "margin-top": "12px" } }, Sr = ["aria-label", "data-inbox-notification-hours-day"], Cr = { style: {
+} }, xr = { style: { "font-weight": "500" } }, Sr = { style: { "margin-top": "12px" } }, Cr = ["aria-label", "data-inbox-notification-hours-day"], wr = { style: {
 	display: "flex",
 	"align-items": "center",
 	gap: "12px",
 	width: "180px",
 	"min-height": "40px"
-} }, wr = {
+} }, Tr = {
 	key: 0,
 	style: {
 		display: "flex",
 		"flex-direction": "column",
 		gap: "8px"
 	}
-}, Tr = /* @__PURE__ */ u({
+}, Er = /* @__PURE__ */ u({
 	__name: "NotificationPreferences",
 	props: {
 		labels: { default: () => ({}) },
@@ -2730,7 +2731,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 		color: { default: "primary" }
 	},
 	setup(t) {
-		let s = t, { status: u, channels: d, categories: f, sections: p, notificationHours: m, frequencies: h, load: _, set: v, setChannel: b, setFrequency: x, setNotificationHours: w, receives: k, frequencyApplies: A, isDisabled: N } = pe(), P = he(), F = (e, t) => Fn(s.labels, e, t), I = {
+		let s = t, { status: u, channels: d, categories: f, sections: p, notificationHours: m, frequencies: h, load: _, set: v, setChannel: b, setFrequency: x, setNotificationHours: w, receives: O, frequencyApplies: A, isDisabled: j } = me(), P = ge(), F = (e, t) => In(s.labels, e, t), I = {
 			instant: "frequencyInstant",
 			hourly: "frequencyHourly",
 			daily: "frequencyDaily",
@@ -2738,30 +2739,30 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 		}, L = n(() => d.value.some((e) => e.globalSwitch)), R = n(() => f.value.some((e) => e.frequency !== null)), z = n(() => d.value.length + (R.value ? 2 : 1)), B = n(() => h.value.map((e) => ({
 			value: e,
 			title: F(I[e])
-		}))), V = n(() => u.value !== "error" && f.value.length > 0);
-		function H(e, t) {
-			N(e, t) || v(e.key, t.key, !e.channels[t.key]);
+		}))), ee = n(() => u.value !== "error" && f.value.length > 0);
+		function V(e, t) {
+			j(e, t) || v(e.key, t.key, !e.channels[t.key]);
 		}
-		let U = n(() => d.value.some((e) => e.push) ? Jn(P.deviceState.value, P.request.value) : null);
-		function W() {
-			let e = U.value?.button;
-			e && U.value?.state !== "busy" && (e.action === "subscribe" ? P.subscribe() : P.unsubscribe());
+		let H = n(() => d.value.some((e) => e.push) ? Yn(P.deviceState.value, P.request.value) : null);
+		function U() {
+			let e = H.value?.button;
+			e && H.value?.state !== "busy" && (e.action === "subscribe" ? P.subscribe() : P.unsubscribe());
 		}
-		let G = ft(), K = n(() => Yn(P.devices.value, F, G.value, s.locale)), ee = O();
-		j(() => U.value !== null, (e) => {
+		let W = pt(), G = n(() => Xn(P.devices.value, F, W.value, s.locale)), te = k();
+		M(() => H.value !== null, (e) => {
 			e && P.loadDevices();
 		}, { immediate: !0 });
-		let q = T(null), te = n(() => Kn(m.value, q.value, s.locale));
+		let K = T(null), q = n(() => qn(m.value, K.value, s.locale));
 		function ne(e) {
-			e.currentTarget.contains(e.relatedTarget) || (q.value = null);
+			e.currentTarget.contains(e.relatedTarget) || (K.value = null);
 		}
 		function J(e) {
-			let t = qn(m.value, q.value, e);
+			let t = Jn(m.value, K.value, e);
 			if (!t) return;
-			q.value = t.editing;
+			K.value = t.editing;
 			let n = t.ranges, r = () => {
-				let t = m.value?.days[e.day] ?? [], r = q.value;
-				r?.day === e.day && r.ranges.join() === n.join() && [...t].sort().join() !== [...n].sort().join() && (q.value = null);
+				let t = m.value?.days[e.day] ?? [], r = K.value;
+				r?.day === e.day && r.ranges.join() === n.join() && [...t].sort().join() !== [...n].sort().join() && (K.value = null);
 			};
 			w({ days: { [e.day]: n } }).then(r, r);
 		}
@@ -2788,45 +2789,45 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 			padding: "40px 16px",
 			textAlign: "center"
 		};
-		return (t, n) => (y(), a("div", Xn, [
+		return (t, n) => (y(), a("div", Zn, [
 			D(u) === "error" ? (y(), a("div", {
 				key: 0,
 				"data-inbox-preferences-error": "",
 				style: ie
-			}, [o("p", Zn, E(F("error")), 1), l(D(X), {
+			}, [o("p", Qn, E(F("error")), 1), l(D(X), {
 				variant: "tonal",
 				onClick: D(_)
 			}, {
-				default: M(() => [c(E(F("retry")), 1)]),
+				default: N(() => [c(E(F("retry")), 1)]),
 				_: 1
 			}, 8, ["onClick"])])) : D(u) !== "ready" && D(f).length === 0 ? (y(), a("div", {
 				key: 1,
 				role: "status",
 				style: ie
-			}, [l(D(Ae), {
+			}, [l(D(je), {
 				indeterminate: "",
 				size: "28",
 				width: "3",
 				"aria-hidden": "true"
-			}), o("span", { style: g(D($e)) }, E(F("loading")), 5)])) : D(f).length === 0 ? (y(), a("div", {
+			}), o("span", { style: g(D(et)) }, E(F("loading")), 5)])) : D(f).length === 0 ? (y(), a("div", {
 				key: 2,
 				"data-inbox-preferences-empty": "",
 				style: ie
-			}, [C(t.$slots, "empty", {}, () => [o("p", Qn, E(F("empty")), 1)])])) : (y(), r(D(Le), { key: 3 }, {
-				default: M(() => [
-					o("caption", { style: g(D($e)) }, E(F("title")), 5),
+			}, [C(t.$slots, "empty", {}, () => [o("p", $n, E(F("empty")), 1)])])) : (y(), r(D(Re), { key: 3 }, {
+				default: N(() => [
+					o("caption", { style: g(D(et)) }, E(F("title")), 5),
 					o("thead", null, [o("tr", null, [
-						o("th", $n, E(F("category")), 1),
+						o("th", er, E(F("category")), 1),
 						(y(!0), a(e, null, S(D(d), (e) => (y(), a("th", {
 							key: e.key,
 							scope: "col",
 							style: { "text-align": "center" }
 						}, [C(t.$slots, "channel", { channel: e }, () => [c(E(e.label), 1)])]))), 128)),
-						R.value ? (y(), a("th", er, E(F("frequency")), 1)) : i("", !0)
+						R.value ? (y(), a("th", tr, E(F("frequency")), 1)) : i("", !0)
 					])]),
-					L.value ? (y(), a("tbody", tr, [o("tr", null, [
-						o("th", nr, [o("span", rr, E(F("global")), 1), o("span", { style: Y }, E(F("globalDescription")), 1)]),
-						(y(!0), a(e, null, S(D(d), (e) => (y(), a("td", { key: e.key }, [e.globalSwitch ? (y(), r(D(Fe), {
+					L.value ? (y(), a("tbody", nr, [o("tr", null, [
+						o("th", rr, [o("span", ir, E(F("global")), 1), o("span", { style: Y }, E(F("globalDescription")), 1)]),
+						(y(!0), a(e, null, S(D(d), (e) => (y(), a("td", { key: e.key }, [e.globalSwitch ? (y(), r(D(Ie), {
 							key: 0,
 							"model-value": e.enabled,
 							"aria-label": F("toggle", {
@@ -2850,34 +2851,34 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 							"data-inbox-preference-channel",
 							"onUpdate:modelValue"
 						])) : i("", !0)]))), 128)),
-						R.value ? (y(), a("td", ir)) : i("", !0)
+						R.value ? (y(), a("td", ar)) : i("", !0)
 					])])) : i("", !0),
 					(y(!0), a(e, null, S(D(p), (n) => (y(), a("tbody", {
 						key: n.group?.key ?? "",
 						"data-inbox-preference-group": n.group?.key
-					}, [n.group ? (y(), a("tr", or, [o("th", {
+					}, [n.group ? (y(), a("tr", sr, [o("th", {
 						scope: "rowgroup",
 						colspan: z.value,
 						style: {
 							"padding-block": "12px",
 							background: "rgba(var(--v-theme-on-surface), 0.04)"
 						}
-					}, [C(t.$slots, "group", { group: n.group }, () => [o("span", cr, E(n.group.label), 1), n.group.description ? (y(), a("span", {
+					}, [C(t.$slots, "group", { group: n.group }, () => [o("span", lr, E(n.group.label), 1), n.group.description ? (y(), a("span", {
 						key: 0,
 						style: Y
-					}, E(n.group.description), 1)) : i("", !0)])], 8, sr)])) : i("", !0), (y(!0), a(e, null, S(n.categories, (n) => (y(), a("tr", {
+					}, E(n.group.description), 1)) : i("", !0)])], 8, cr)])) : i("", !0), (y(!0), a(e, null, S(n.categories, (n) => (y(), a("tr", {
 						key: n.key,
 						"data-inbox-preference-category": n.key
 					}, [
-						o("th", ur, [C(t.$slots, "category", { category: n }, () => [
-							o("span", dr, E(n.label), 1),
-							n.locked ? (y(), r(D(Ce), {
+						o("th", dr, [C(t.$slots, "category", { category: n }, () => [
+							o("span", fr, E(n.label), 1),
+							n.locked ? (y(), r(D(we), {
 								key: 0,
 								size: "x-small",
 								variant: "tonal",
 								style: { "margin-inline-start": "8px" }
 							}, {
-								default: M(() => [c(E(F("locked")), 1)]),
+								default: N(() => [c(E(F("locked")), 1)]),
 								_: 1
 							})) : i("", !0),
 							n.description ? (y(), a("span", {
@@ -2885,10 +2886,10 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 								style: Y
 							}, E(n.description), 1)) : i("", !0)
 						])]),
-						(y(!0), a(e, null, S(D(d), (e) => (y(), a("td", { key: e.key }, [n.channels[e.key] === void 0 ? i("", !0) : (y(), r(D(Fe), {
+						(y(!0), a(e, null, S(D(d), (e) => (y(), a("td", { key: e.key }, [n.channels[e.key] === void 0 ? i("", !0) : (y(), r(D(Ie), {
 							key: 0,
-							"model-value": D(k)(n, e),
-							disabled: D(N)(n, e),
+							"model-value": D(O)(n, e),
+							disabled: D(j)(n, e),
 							"aria-label": F("toggle", {
 								category: n.label,
 								channel: e.label
@@ -2902,7 +2903,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 								display: "flex",
 								"justify-content": "center"
 							},
-							"onUpdate:modelValue": (t) => H(n, e)
+							"onUpdate:modelValue": (t) => V(n, e)
 						}, null, 8, [
 							"model-value",
 							"disabled",
@@ -2911,7 +2912,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 							"data-inbox-preference",
 							"onUpdate:modelValue"
 						]))]))), 128)),
-						R.value ? (y(), a("td", fr, [n.frequency === null ? i("", !0) : (y(), r(D(Me), {
+						R.value ? (y(), a("td", pr, [n.frequency === null ? i("", !0) : (y(), r(D(Ne), {
 							key: 0,
 							"model-value": n.frequency,
 							items: B.value,
@@ -2931,25 +2932,25 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 							"data-inbox-preference-frequency",
 							"onUpdate:modelValue"
 						]))])) : i("", !0)
-					], 8, lr))), 128))], 8, ar))), 128))
+					], 8, ur))), 128))], 8, or))), 128))
 				]),
 				_: 3
 			})),
-			U.value !== null && V.value ? (y(), r(D(Ne), {
+			H.value !== null && ee.value ? (y(), r(D(Pe), {
 				key: 4,
 				border: "",
 				rounded: "",
 				"data-inbox-push-device": "",
-				"data-state": U.value.state,
-				"aria-busy": U.value.state === "busy" ? "true" : void 0,
+				"data-state": H.value.state,
+				"aria-busy": H.value.state === "busy" ? "true" : void 0,
 				style: {
 					margin: "16px",
 					padding: "16px"
 				}
 			}, {
-				default: M(() => [o("div", pr, [o("div", mr, [o("span", hr, E(F("pushDevice")), 1), o("div", gr, [U.value.hint ? (y(), r(D(ve), {
+				default: N(() => [o("div", mr, [o("div", hr, [o("span", gr, E(F("pushDevice")), 1), o("div", _r, [H.value.hint ? (y(), r(D(ye), {
 					key: 0,
-					text: F(U.value.text),
+					text: F(H.value.text),
 					type: "warning",
 					variant: "tonal",
 					density: "compact",
@@ -2957,50 +2958,50 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 				}, null, 8, ["text"])) : (y(), a("span", {
 					key: 1,
 					style: Y
-				}, E(F(U.value.text)), 1))])]), U.value.button ? (y(), r(D(X), {
+				}, E(F(H.value.text)), 1))])]), H.value.button ? (y(), r(D(X), {
 					key: 0,
-					color: U.value.button.primary ? s.color : void 0,
-					variant: U.value.button.primary ? "flat" : "tonal",
-					loading: U.value.state === "busy",
+					color: H.value.button.primary ? s.color : void 0,
+					variant: H.value.button.primary ? "flat" : "tonal",
+					loading: H.value.state === "busy",
 					"data-inbox-push-device-button": "",
-					onClick: W
+					onClick: U
 				}, {
-					default: M(() => [c(E(F(U.value.button.label)), 1)]),
+					default: N(() => [c(E(F(H.value.button.label)), 1)]),
 					_: 1
 				}, 8, [
 					"color",
 					"variant",
 					"loading"
-				])) : i("", !0)]), K.value.length > 0 ? (y(), a("div", _r, [o("p", {
-					id: D(ee),
+				])) : i("", !0)]), G.value.length > 0 ? (y(), a("div", vr, [o("p", {
+					id: D(te),
 					style: {
 						margin: "0",
 						"font-size": "0.875rem",
 						"font-weight": "500"
 					}
-				}, E(F("pushDevices")), 9, vr), l(D(Ee), {
-					"aria-labelledby": D(ee),
+				}, E(F("pushDevices")), 9, yr), l(D(De), {
+					"aria-labelledby": D(te),
 					density: "compact",
 					style: {
 						padding: "0",
 						background: "transparent"
 					}
 				}, {
-					default: M(() => [(y(!0), a(e, null, S(K.value, (e) => (y(), r(D(De), {
+					default: N(() => [(y(!0), a(e, null, S(G.value, (e) => (y(), r(D(Oe), {
 						key: e.id,
 						title: e.name,
 						subtitle: e.active,
 						"data-inbox-push-other-device": "",
 						style: { "padding-inline": "0" }
 					}, {
-						append: M(() => [l(D(X), {
+						append: N(() => [l(D(X), {
 							variant: "text",
 							size: "small",
 							"aria-label": e.removeLabel,
 							"data-inbox-push-other-device-remove": "",
 							onClick: (t) => D(P).removeDevice(e.id)
 						}, {
-							default: M(() => [c(E(F("pushDeviceRemove")), 1)]),
+							default: N(() => [c(E(F("pushDeviceRemove")), 1)]),
 							_: 1
 						}, 8, ["aria-label", "onClick"])]),
 						_: 2
@@ -3009,7 +3010,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 				}, 8, ["aria-labelledby"])])) : i("", !0)]),
 				_: 1
 			}, 8, ["data-state", "aria-busy"])) : i("", !0),
-			D(m) !== null && V.value ? (y(), r(D(Ne), {
+			D(m) !== null && ee.value ? (y(), r(D(Pe), {
 				key: 5,
 				border: "",
 				rounded: "",
@@ -3019,7 +3020,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 					padding: "16px"
 				}
 			}, {
-				default: M(() => [o("div", yr, [l(D(Fe), {
+				default: N(() => [o("div", br, [l(D(Ie), {
 					"model-value": D(m).enabled,
 					"aria-label": F("notificationHours"),
 					color: s.color,
@@ -3033,7 +3034,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 					"model-value",
 					"aria-label",
 					"color"
-				]), o("div", null, [o("span", br, E(F("notificationHours")), 1), o("span", { style: Y }, E(F("notificationHoursDescription")), 1)])]), o("div", xr, [(y(!0), a(e, null, S(te.value, (t) => (y(), a("div", {
+				]), o("div", null, [o("span", xr, E(F("notificationHours")), 1), o("span", { style: Y }, E(F("notificationHoursDescription")), 1)])]), o("div", Sr, [(y(!0), a(e, null, S(q.value, (t) => (y(), a("div", {
 					key: t.day,
 					role: "group",
 					"aria-label": t.name,
@@ -3046,7 +3047,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 						"padding-block": "6px"
 					},
 					onFocusout: ne
-				}, [o("div", Cr, [l(D(Fe), {
+				}, [o("div", wr, [l(D(Ie), {
 					"model-value": t.ranges.length > 0,
 					disabled: t.locked,
 					"aria-label": F("notificationHoursDay", { day: t.name }),
@@ -3066,7 +3067,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 					"aria-label",
 					"color",
 					"onUpdate:modelValue"
-				]), o("span", null, E(t.name), 1)]), t.ranges.length > 0 ? (y(), a("div", wr, [(y(!0), a(e, null, S(t.ranges, ([e, s], u) => (y(), a("div", {
+				]), o("span", null, E(t.name), 1)]), t.ranges.length > 0 ? (y(), a("div", Tr, [(y(!0), a(e, null, S(t.ranges, ([e, s], u) => (y(), a("div", {
 					key: u,
 					style: {
 						display: "flex",
@@ -3074,7 +3075,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 						gap: "8px"
 					}
 				}, [
-					l(D(ze), {
+					l(D(Be), {
 						type: "time",
 						required: "",
 						"model-value": e,
@@ -3093,7 +3094,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 						"onChange"
 					]),
 					n[1] ||= o("span", { "aria-hidden": "true" }, "–", -1),
-					l(D(ze), {
+					l(D(Be), {
 						type: "time",
 						required: "",
 						"model-value": s,
@@ -3128,7 +3129,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 							index: u
 						})
 					}, {
-						default: M(() => [c(E(F("notificationHoursRemove")), 1)]),
+						default: N(() => [c(E(F("notificationHoursRemove")), 1)]),
 						_: 1
 					}, 8, [
 						"disabled",
@@ -3147,7 +3148,7 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 							day: t.day
 						})
 					}, {
-						default: M(() => [c(E(F("notificationHoursAdd")), 1)]),
+						default: N(() => [c(E(F("notificationHoursAdd")), 1)]),
 						_: 1
 					}, 8, [
 						"disabled",
@@ -3161,10 +3162,10 @@ var Xn = { "data-inbox-preferences": "" }, Zn = {
 						margin: 0,
 						alignSelf: "center"
 					})
-				}, E(F("notificationHoursOff")), 5))], 40, Sr))), 128))])]),
+				}, E(F("notificationHoursOff")), 5))], 40, Cr))), 128))])]),
 				_: 1
 			})) : i("", !0)
 		]));
 	}
 });
-export { N as DEFAULT_ERROR_MESSAGES, P as DEFAULT_INBOX_LABELS, F as DEFAULT_PREFERENCES_LABELS, kn as NotificationCenter, mn as NotificationItem, Nn as NotificationList, Tr as NotificationPreferences, dt as Toaster, et as defaultIcons, I as groupItems, R as inboxStore, B as initNotifications, V as isSnoozed, U as pauseEnd, G as pauseTime, ee as preferencesStore, q as relativeTime, ne as requestNotificationPermission, J as resolveIcon, Y as setIconResolver, ie as setTranslations, ae as snoozeOptions, se as toast, ce as trans, ue as useNotifications, fe as usePreferences, me as usePush, ge as useToasts };
+export { P as DEFAULT_ERROR_MESSAGES, F as DEFAULT_INBOX_LABELS, I as DEFAULT_PREFERENCES_LABELS, An as NotificationCenter, hn as NotificationItem, Pn as NotificationList, Er as NotificationPreferences, ft as Toaster, tt as defaultIcons, L as groupItems, z as inboxStore, ee as initNotifications, V as isSnoozed, U as pauseEnd, G as pauseTime, K as preferencesStore, q as relativeTime, J as requestNotificationPermission, re as resolveIcon, ie as setIconResolver, ae as setTranslations, oe as snoozeOptions, ce as toast, le as trans, de as useNotifications, pe as usePreferences, he as usePush, _e as useToasts };

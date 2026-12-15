@@ -50,7 +50,7 @@ Upstream keeps its interaction code internal, so we rebuild it: toast stacking a
 ### 4.2 Toaster
 
 - Each toast is a real `VSnackbar` with `timeout="-1"`: upstream's store closes toasts. `Toaster.vue` computes the stack offsets itself, since `VSnackbarQueue` cannot be driven by an external store.
-- Each toast sets its own `z-index` from its queue position, far above Vuetify's overlay stack: the stack sets an overlay's z-index once, when it opens, so a dialog opened later would cover a toast and the toasts' order would depend on when they opened.
+- Each toast sets its own `z-index` from its queue position, far above Vuetify's overlay stack: the stack sets an overlay's z-index once, when it opens, so the toasts' order would depend on when they opened. The same value is the snackbar's `z-index` prop, which a menu opened from inside a toast is placed from; a `z-index` attribute on the `Toaster` replaces it.
 - A toast stops Tab and Escape `keydown` from propagating: Vuetify's dialog focus trap listens on `document`, and overlays close on Escape from `window`.
 - Announcements go through two visually hidden live regions teleported to the body, not through the snackbars.
 

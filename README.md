@@ -100,7 +100,7 @@ import lang from '@inertia-vuetify/notifications/lang'
 setTranslations(lang[locale]) // 'cs' | 'de' | 'en' | 'fr' | 'it' | 'lt'
 ```
 
-To load one language only, import it by itself: `import de from '@inertia-vuetify/notifications/lang/de'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. `setTranslations()` is not reactive: a `Toaster` that is already mounted keeps its region label and the dismiss labels of its toasts in the old language after a switch at runtime, and only new toasts use the new one. Set the translations before the `Toaster` mounts, or remount it after switching, for example with `<Toaster :key="locale" />`. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
+To load one language only, import it by itself: `import de from '@inertia-vuetify/notifications/lang/de'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. `setTranslations()` is not reactive: after a switch at runtime, a `Toaster` that is already mounted keeps its region label in the old language, and a toast that is already shown keeps its texts until it next changes. Set the translations before the `Toaster` mounts, or remount it after switching, for example with `<Toaster :key="locale" />`. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
 
 ### Server-side rendering
 
@@ -156,7 +156,7 @@ Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expa
 
 Slots: `toast` replaces the content of each toast (`{ toast, dismiss, runAction }`), and `icon` replaces its icon (`{ toast }`).
 
-Other attributes go to each `VSnackbar`, so `<Toaster variant="tonal" rounded="lg" />` works, as do Vuetify's global defaults for `VSnackbar`. The Toaster sets `model-value`, `timeout`, `location`, `color`, `vertical`, `collapsed`, `queue-index`, `queue-gap` and `content-props` itself, so these have no effect. The store decides when toasts close: set durations in `initNotifications()` or per toast.
+Other attributes go to each `VSnackbar`, so `<Toaster variant="tonal" rounded="lg" />` works, as do Vuetify's global defaults for `VSnackbar`. The Toaster sets `model-value`, `timeout`, `location`, `color`, `vertical`, `collapsed`, `queue-index`, `queue-gap` and `content-props` itself, so these have no effect. `z-index` sets the z-index of the newest toast (100000 by default); each older toast is one below it. A menu or dialog opened from inside a toast appears above the toasts; Vuetify 4.0 does not do that, so give it a `z-index` above the toasts' there. The store decides when toasts close: set durations in `initNotifications()` or per toast.
 
 ## NotificationCenter
 
