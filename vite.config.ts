@@ -21,7 +21,7 @@ export default defineConfig({
       fileName: () => 'index.js',
     },
     rolldownOptions: {
-      external: [/^vue$/, /^vuetify(\/.*)?$/, /^@inertiajs\/vue3$/],
+      external: [/^vue$/, /^vuetify(\/.*)?$/, /^@inertiajs\/vue3$/, /^@inertiaui\/notifications-vue$/],
       // Declaration bundling is expected to dominate build time
       checks: { bundlerTimings: false },
     },

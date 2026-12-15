@@ -5,8 +5,9 @@ export default defineConfig({
   plugins: [vue()],
   test: {
     include: ['tests/**/*.test.ts'],
-    // Inlined so vi.resetModules() can give each plugin test a fresh Inertia router
-    server: { deps: { inline: ['vuetify', /@inertiajs\//] } },
+    setupFiles: ['tests/support/setup.ts'],
+    // Inlined so Vite resolves one copy of each, and with it one toast store and one inbox store
+    server: { deps: { inline: ['vuetify', /@inertiajs\//, /@inertiaui\//] } },
     environment: 'jsdom',
     globals: true,
   },

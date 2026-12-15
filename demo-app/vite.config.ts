@@ -1,6 +1,5 @@
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
-import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
@@ -17,7 +16,6 @@ export default defineConfig({
                 cluster: true,
             },
         }),
-        tailwindcss(),
         vue({
             template: {
                 transformAssetUrls,
@@ -31,8 +29,8 @@ export default defineConfig({
         }),
     ],
     resolve: {
-        // The file-linked package must use the demo's initialized Inertia router.
-        dedupe: ['@inertiajs/vue3'],
+        // The file-linked package must use the demo's initialized Inertia router and the same notification stores.
+        dedupe: ['@inertiajs/vue3', '@inertiaui/notifications-vue'],
     },
     ssr: {
         // Vuetify components import CSS, which Node cannot load; the package imports Vuetify components.

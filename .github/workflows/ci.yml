@@ -4,12 +4,17 @@ on:
   pull_request:
   push:
     branches: [main]
+  # For the upstream job below
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   validate:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,3 +51,36 @@ jobs:
         working-directory: demo-app
       - run: vendor/bin/phpunit
         working-directory: demo-app
+
+  # The lowest versions the peer ranges allow, which the lockfile does not install
+  minimum:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save vuetify@4.0.0 @inertiajs/vue3@3.11.0 @inertiaui/notifications-vue@1.1.2
+      - run: npm run typecheck
+      - run: npm test
+
+  # The lockfile pins the packages we render with Vuetify. This job installs their newest releases in our peer
+  # ranges, so a release of @inertiaui/notifications-vue that changes what we build on fails here first.
+  upstream:
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save @inertiaui/notifications-vue@^1 @inertiajs/vue3@^3 vuetify@^4
+      - run: npm ls @inertiaui/notifications-vue @inertiajs/vue3 vuetify
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
