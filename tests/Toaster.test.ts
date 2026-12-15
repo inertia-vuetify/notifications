@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { VDialog } from 'vuetify/components'
 import { toast } from '@inertiaui/notifications-vue'
 import type { VueWrapper } from '@vue/test-utils'
 import Toaster from '../src/components/Toaster.vue'
@@ -194,5 +196,35 @@ describe('Toaster', () => {
     expect(Number(snackbar.style.zIndex)).toBeGreaterThanOrEqual(10000)
     expect(snackbar.querySelector('.bg-deep-purple')).not.toBeNull()
     expect(snackbar.querySelector('.mdi-rocket')).not.toBeNull()
+  })
+})
+
+describe('Toaster stacking', () => {
+  it('keeps the newest toast on top of the older ones and every toast above a dialog', async () => {
+    const dialogOpen = ref(false)
+    wrapper = mountWithVuetify({
+      components: { Toaster, VDialog },
+      setup: () => ({ dialogOpen }),
+      template: '<Toaster /><VDialog v-model="dialogOpen" :z-index="2400"><div data-dialog>Dialog</div></VDialog>',
+    })
+    toast.success('A')
+    toast.info('B')
+    toast.error('C')
+    await settle()
+    dialogOpen.value = true
+    await settle()
+    // The dialog is the last entry of Vuetify's overlay stack when D opens
+    toast.warning('D')
+    await settle()
+
+    const zIndexOf = (element: Element) => Number(getComputedStyle(element.closest<HTMLElement>('.v-overlay')!).zIndex)
+    const dialog = document.querySelector('[data-dialog]')!
+    const byTitle = Object.fromEntries(toasts().map(element => [element.querySelector('.v-snackbar__title')?.textContent?.trim().split(': ')[1], zIndexOf(element)]))
+
+    expect(Object.keys(byTitle).sort()).toEqual(['A', 'B', 'C', 'D'])
+    expect(byTitle.D).toBeGreaterThan(byTitle.C!)
+    expect(byTitle.C).toBeGreaterThan(byTitle.B!)
+    expect(byTitle.B).toBeGreaterThan(byTitle.A!)
+    expect(Math.min(...Object.values(byTitle) as number[])).toBeGreaterThan(zIndexOf(dialog))
   })
 })
