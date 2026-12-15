@@ -8,7 +8,7 @@ import { actionHref, format, srOnly, typeLabel } from '../support/text'
 defineOptions({ inheritAttrs: false })
 
 // Vuetify gives an overlay its z-index once, when it opens, from the overlays that are open then. The toasts' own
-// order must not depend on that, so each toast's style sets it from its queue position: the newest (index 0) is on
+// order must not depend on that, so each toast's style sets it from its place among the toasts: the newest (index 0) is on
 // top. The base is far above what the overlay stack hands out, so a dialog opened later cannot cover a toast either.
 const Z_INDEX = 100_000
 
@@ -17,6 +17,8 @@ const props = defineProps<{
   location: 'top left' | 'top center' | 'top right' | 'bottom left' | 'bottom center' | 'bottom right'
   /** Position in the stack; 0 is the newest toast */
   index: number
+  /** Position among all the toasts of the toaster, closing ones included; 0 is the newest. Unlike `index` it does not change when a toast closes, so a fading toast keeps its paint order */
+  order: number
   /** Distance from the edge in pixels while the stack is expanded */
   offset: number
   gap: number
@@ -193,7 +195,7 @@ const custom = computed(() => props.component ?? null)
     :collapsed="collapsed"
     :queue-index="index"
     :queue-gap="gap"
-    :style="{ '--v-snackbar-offset': `${offset}px`, zIndex: Z_INDEX - index }"
+    :style="{ '--v-snackbar-offset': `${offset}px`, zIndex: Z_INDEX - order }"
     :content-props="contentProps"
     @update:model-value="onModelValue"
   >

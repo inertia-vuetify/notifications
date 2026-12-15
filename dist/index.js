@@ -104,6 +104,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 		toast: {},
 		location: {},
 		index: {},
+		order: {},
 		offset: {},
 		gap: {},
 		collapsed: {},
@@ -210,7 +211,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"queue-gap": t.gap,
 			style: {
 				"--v-snackbar-offset": `${t.offset}px`,
-				zIndex: ot - t.index
+				zIndex: ot - t.order
 			},
 			"content-props": ee.value,
 			"onUpdate:modelValue": z
@@ -413,15 +414,16 @@ var rt = { class: "v-snackbar__title" }, it = {
 			e > 0 || (B.forEach(clearTimeout), R.clear(), U = void 0, z.value = !1, O("hover"), O("focus"));
 		});
 		let ee = (e) => l.expand || z.value || R.has(e), q = n(() => P.value.map((e) => {
-			let t = ee(e.position), n = e.toasts.filter((e) => e.state === "visible"), r = n[0] ? L.get(n[0].id) : void 0, i = 0, a = e.toasts.map((e) => {
-				let a = Math.max(0, n.indexOf(e)), o = {
+			let t = ee(e.position), n = e.toasts.filter((e) => e.state === "visible"), r = n[0] ? L.get(n[0].id) : void 0, i = 0, a = e.toasts.map((e, a) => {
+				let o = Math.max(0, n.indexOf(e)), s = {
 					toast: e,
-					index: a,
+					index: o,
+					order: a,
 					offset: i,
-					collapsed: !t && a > 0 && r?.height ? r : void 0,
-					hidden: !t && a >= l.visibleToasts
+					collapsed: !t && o > 0 && r?.height ? r : void 0,
+					hidden: !t && o >= l.visibleToasts
 				};
-				return e.state === "visible" && (i += (L.get(e.id)?.height ?? 0) + l.gap), o;
+				return e.state === "visible" && (i += (L.get(e.id)?.height ?? 0) + l.gap), s;
 			});
 			return {
 				position: e.position,
@@ -474,6 +476,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 			toast: e.toast,
 			location: I(t.position),
 			index: e.index,
+			order: e.order,
 			offset: e.offset,
 			gap: l.gap,
 			collapsed: e.collapsed,
@@ -505,6 +508,7 @@ var rt = { class: "v-snackbar__title" }, it = {
 			"toast",
 			"location",
 			"index",
+			"order",
 			"offset",
 			"gap",
 			"collapsed",

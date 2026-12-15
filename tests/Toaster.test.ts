@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { VDialog } from 'vuetify/components'
 import { toast } from '@inertiaui/notifications-vue'
 import type { VueWrapper } from '@vue/test-utils'
@@ -200,6 +200,24 @@ describe('Toaster', () => {
 })
 
 describe('Toaster stacking', () => {
+  it('keeps the stacking position of a toast that is closing', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    toast('A', { id: 'a' })
+    toast('B', { id: 'b' })
+    toast('C', { id: 'c' })
+    await settle()
+
+    toast.dismiss('b')
+    await nextTick()
+    await nextTick()
+
+    const zIndexOfToast = (id: string) => Number(getComputedStyle(document.querySelector(`[data-toast-id="${id}"]`)!.closest<HTMLElement>('.v-overlay')!).zIndex)
+    // The closing toast is still in the document and fades between the toasts it was between
+    expect(document.querySelector('[data-toast-id="b"]')).not.toBeNull()
+    expect(zIndexOfToast('c')).toBeGreaterThan(zIndexOfToast('b'))
+    expect(zIndexOfToast('b')).toBeGreaterThan(zIndexOfToast('a'))
+  })
+
   it('keeps the newest toast on top of the older ones and every toast above a dialog', async () => {
     const dialogOpen = ref(false)
     wrapper = mountWithVuetify({
