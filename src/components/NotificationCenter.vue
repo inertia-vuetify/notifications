@@ -226,6 +226,17 @@ function onAfterEnter(): void {
   if (panel.value && !panel.value.contains(document.activeElement)) panel.value.focus({ preventScroll: true })
 }
 
+// Vuetify's menu takes a click on a toast for a click outside it, and asks to close twice: at once and 40 ms later
+let toastClickedAt = 0
+
+function onClickOutside(event: Event): void {
+  if (event.target instanceof Element && event.target.closest('[data-toast-id]')) toastClickedAt = Date.now()
+}
+
+function onMenuModel(isOpen: boolean): void {
+  if (isOpen || Date.now() - toastClickedAt > 300) open.value = isOpen
+}
+
 const close = (): void => void (open.value = false)
 
 // The selection lasts while the panel shows the same list
@@ -266,11 +277,13 @@ const center = { display: 'flex', flexDirection: 'column', alignItems: 'center',
 
 <template>
   <VMenu
-    v-model="open"
+    :model-value="open"
     :close-on-content-click="false"
     :location="props.location"
     :offset="8"
     :content-props="{ 'id': ids.panel, 'role': 'dialog', 'aria-labelledby': ids.title, 'data-inbox-panel': '' }"
+    @update:model-value="onMenuModel"
+    @click:outside="onClickOutside"
     @after-enter="onAfterEnter"
   >
     <template #activator="{ props: activator }">

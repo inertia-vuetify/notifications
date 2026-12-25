@@ -50,7 +50,7 @@ export interface NotificationCenterTabProps {
  */
 import { router } from '@inertiajs/vue3'
 import { inboxStore, pauseEnd, pauseTime, type IconResolverFn, type InboxItem, type InboxLabels, type InboxState } from '@inertiaui/notifications-vue'
-import { computed, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import { VAlert, VBadge, VBtn, VChip, VDivider, VIcon, VList, VListItem, VListSubheader, VMenu, VTab, VTabs, VTooltip } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
 import { badgeText, isModifiedClick, labelText, pauseOptions, shownTabs, tabLabel, unreadIn, type Translate } from './helpers'
@@ -108,13 +108,25 @@ const pause = (option: Pick<PauseOption, 'preset'>): void => void inboxStore.pau
 
 // Closed here and not by the menu, which would close the menu around the header as well: the panel
 const menuOpen = shallowRef(false)
+const menu = ref<InstanceType<typeof VMenu>>()
 
-function choose(run: () => void): void {
+async function choose(run: () => void): Promise<void> {
   menuOpen.value = false
+  // An open menu pulls focus back. Vuetify returns none to a button that is inside another overlay, such as the panel.
+  await nextTick()
+  focusMenuButton()
   run()
 }
 
+const focusMenuButton = (): void => menu.value?.activatorEl?.focus()
+
 const resume = (): void => void inboxStore.resume()
+
+// The button leaves with the line that says notifications are paused, so focus moves on first
+function resumeFromLine(): void {
+  focusMenuButton()
+  resume()
+}
 
 // In the panel another list loads in place. On a page the link is visited, unless the browser opens it itself.
 function show(filter: InboxFilter, category: string | null, event?: MouseEvent | KeyboardEvent): void {
@@ -152,18 +164,21 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
       <h2 v-if="panel" :id="panel.titleId" style="flex: 1; margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.5">{{ panel.title }}</h2>
       <span v-else style="flex: 1" />
 
+      <!-- Not `disabled`, which would drop the keyboard focus of the user who just pressed it -->
       <VBtn
         v-if="readable"
         variant="text"
         size="small"
-        :disabled="unread === 0"
+        :readonly="unread === 0"
+        :aria-disabled="unread === 0 || undefined"
+        :style="{ opacity: unread === 0 ? 'var(--v-disabled-opacity)' : undefined }"
         data-inbox-read-all
         @click="markAllAsRead"
       >
         {{ t('markAllAsRead') }}
       </VBtn>
 
-      <VMenu v-if="hasMenu" v-model="menuOpen" :close-on-content-click="false" location="bottom end">
+      <VMenu v-if="hasMenu" ref="menu" v-model="menuOpen" :close-on-content-click="false" location="bottom end">
         <template #activator="{ props: activator }">
           <VBtn v-bind="activator" :aria-label="t('moreActions')" icon variant="text" size="small" data-inbox-menu-button>
             <VIcon :icon="icon('more', 'more-actions')" />
@@ -213,7 +228,7 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
       data-inbox-paused
     >
       <template #append>
-        <VBtn variant="text" size="small" data-inbox-resume @click="resume">{{ t('resume') }}</VBtn>
+        <VBtn variant="text" size="small" data-inbox-resume @click="resumeFromLine">{{ t('resume') }}</VBtn>
       </template>
     </VAlert>
   </div>

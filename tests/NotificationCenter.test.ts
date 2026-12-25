@@ -168,6 +168,70 @@ describe('NotificationCenter', () => {
     expect(archive).toHaveBeenCalledWith(items[0])
   })
 
+  it('leaves the control of another notification in the thread alone when the focused one has none', async () => {
+    const open = vi.spyOn(inboxStore, 'open').mockReturnValue()
+    showState({ items: [item('1', { group: 'g', url: null }), item('2', { group: 'g' })] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    panel()!.querySelector<HTMLElement>('[data-inbox-group-toggle]')!.click()
+    await settle()
+
+    const [leader, other] = [...panel()!.querySelectorAll<HTMLElement>('[data-inbox-item]')]
+    const enter = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    leader!.focus()
+    enter()
+    expect(open).not.toHaveBeenCalled()
+    other!.focus()
+    enter()
+    expect(open).toHaveBeenCalledOnce()
+  })
+
+  it('stays open when a toast is clicked, and closes on a click elsewhere', async () => {
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    document.body.insertAdjacentHTML('beforeend', '<div data-toast-id="1"><button>Dismiss</button></div><button data-outside></button>')
+    const press = async (selector: string) => {
+      const target = document.querySelector(selector)!
+      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await settle(100)
+    }
+
+    await press('[data-toast-id] button')
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+    await settle(250)
+    await press('[data-outside]')
+    expect(inboxStore.closed).toHaveBeenCalledOnce()
+  })
+
+  it('keeps keyboard focus in the panel after marking all as read, pausing and resuming', async () => {
+    vi.spyOn(inboxStore, 'markAllAsRead').mockResolvedValue()
+    const pause = vi.spyOn(inboxStore, 'pause').mockResolvedValue()
+    const resume = vi.spyOn(inboxStore, 'resume').mockResolvedValue()
+    showState({ canPause: true, pausePresets: [30], pausedUntil: '2099-01-01T00:00:00Z', counts: { unread: 0, unseen: 0 } })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    // Nothing is left to mark, and the button still holds the focus of the user who pressed it
+    const readAll = panel()!.querySelector<HTMLButtonElement>('[data-inbox-read-all]')!
+    expect([readAll.disabled, readAll.getAttribute('aria-disabled')]).toEqual([false, 'true'])
+
+    const menuButton = panel()!.querySelector<HTMLElement>('[data-inbox-menu-button]')!
+    menuButton.click()
+    await settle(50)
+    document.querySelector<HTMLElement>('[data-inbox-pause-option]')!.click()
+    await settle(50)
+    expect(pause).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(menuButton)
+
+    const resumeButton = panel()!.querySelector<HTMLElement>('[data-inbox-resume]')!
+    resumeButton.focus()
+    resumeButton.click()
+    expect(resume).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(menuButton)
+  })
+
   it('lets a listener keep a notification from opening', async () => {
     // What the store receives: a click that a listener already cancelled is left alone by it
     const cancelled: boolean[] = []
