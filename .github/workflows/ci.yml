@@ -63,7 +63,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm install --no-save vue@3.5.0 vuetify@4.0.0 @inertiajs/vue3@3.11.0 @inertiaui/notifications-vue@1.1.2
+      - run: npm install --no-save vue@3.5.0 @vue/server-renderer@3.5.0 vuetify@4.0.0 @inertiajs/vue3@3.11.0 @inertiaui/notifications-vue@1.1.2
       - run: npm run typecheck
       - run: npm test
 
