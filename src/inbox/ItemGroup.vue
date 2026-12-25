@@ -14,9 +14,20 @@ defineSlots<{
 
 const isSelected = (item: InboxItem): boolean => props.list.state.selectable && props.list.selectedIds.includes(item.id)
 
-function setSelected(item: InboxItem, selected: boolean): void {
-  const others = props.list.selectedIds.filter(id => id !== item.id)
-  props.list.select(selected ? [...others, item.id] : others)
+// One function per notification: a new one with each render would render every notification of the list again
+const selectionHandlers = new Map<string, (selected: boolean) => void>()
+
+function selectionHandler(id: string): (selected: boolean) => void {
+  let handler = selectionHandlers.get(id)
+  if (!handler) {
+    handler = (selected) => {
+      const others = props.list.selectedIds.filter(other => other !== id)
+      props.list.select(selected ? [...others, id] : others)
+    }
+    selectionHandlers.set(id, handler)
+  }
+
+  return handler
 }
 
 // The props of the built-in item, which a custom item receives too, so it may fall back to the built-in one
@@ -34,7 +45,7 @@ const itemProps = (item: InboxItem): NotificationItemProps => {
     snooze: options.snooze,
     allowedActions: state.allowedActions,
     selected: isSelected(item),
-    onSelectedChange: state.selectable ? selected => setSelected(item, selected) : undefined,
+    onSelectedChange: state.selectable ? selectionHandler(item.id) : undefined,
   }
 }
 

@@ -33,7 +33,7 @@ export interface InboxListProps {
 }
 
 /** The events that the `NotificationCenter` and the `NotificationList` share */
-export interface InboxListEmits {
+export type InboxListEmits = {
   /** The link of a notification was clicked. Call `event.preventDefault()` to keep the component from opening it. */
   itemClick: [item: InboxItem, event: MouseEvent]
   /** An action of a notification was clicked. Call `event.preventDefault()` to keep the component from running it. */
