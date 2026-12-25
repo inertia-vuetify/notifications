@@ -17,7 +17,8 @@ import {
 import { computed, shallowRef, watch } from 'vue'
 import { VBtn, VCheckboxBtn, VDivider, VIcon, VList, VListItem, VMenu, VTooltip } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
-import { labelText, selectionActions, snoozeTime, type Translate } from './helpers'
+import { selectionActions, snoozeTime, type LabelName } from './helpers'
+import { translator } from '../support/text'
 
 const props = defineProps<{
   /** The component that shows the bar, which the icon resolver receives */
@@ -37,7 +38,7 @@ const props = defineProps<{
 /** The IDs of the selected notifications */
 const selected = defineModel<readonly string[]>('selected', { required: true })
 
-const t: Translate = (name, params) => labelText(props.labels, name, params)
+const t = translator<LabelName>('inbox', () => props.labels)
 const selectedItems = computed(() => props.items.filter(item => selected.value.includes(item.id)))
 const allSelected = computed(() => selectedItems.value.length === props.items.length)
 const actions = computed(() => selectionActions(props.filter, props.allowedActions))

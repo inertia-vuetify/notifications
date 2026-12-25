@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { setTranslations, trans } from '@inertiaui/notifications-vue'
-import lang, { en } from '../src/lang'
+import * as lang from '../src/lang'
+
+const { en } = lang
 
 // Upstream's own strings, read before any test replaces them
 const upstream = Object.fromEntries(Object.keys(en).map(key => [key, trans(key, { title: ':title', count: ':count', label: ':label', hotkey: ':hotkey' })]))

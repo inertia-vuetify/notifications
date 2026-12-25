@@ -22,9 +22,10 @@ Primary goals:
   - `src/inbox/`: what the center and the list share: header, selection bar, item group, DOM behaviour (`behavior.ts`), pure helpers (`helpers.ts`)
   - `src/preferences/`: pure helpers for the hours editor and the push device control
   - `src/icons.ts`: built-in icons by upstream's icon names
-  - `src/support/text.ts`: text helpers
+  - `src/support/text.ts`: text helpers, with `translator()` for the `labels` props
+- `src/lang.ts`: the `./lang` entry point: the toast texts, one named export per locale
 - `tests/`: vitest suites against the real upstream package; `tests/support/` has the Vuetify mount helper and a fake Inertia backend
-- `dist/`: generated build artifacts (do not hand-edit)
+- `dist/`: build output, not in git: `npm run build` writes it, which the demo needs first
 - `demo-app/`: Laravel + Inertia + Vuetify demo with upstream's Composer package, used for real behavior validation
 - `demo-app/vendor/inertiaui/notifications/`: upstream's source (`js/`, `vue/src/`) and docs (`resources/boost/skills/*/references/`). Read it before changing behaviour we mirror.
 - `README.md`: public documentation (must stay in sync with API behavior)

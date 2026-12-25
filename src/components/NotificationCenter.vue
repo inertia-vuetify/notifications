@@ -45,12 +45,12 @@ import { computed, mergeProps, onBeforeUnmount, onMounted, ref, shallowRef, useI
 import { VBadge, VBtn, VCard, VDivider, VIcon, VMenu, VProgressCircular } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
 import { clickTarget, handleListKeydown, holdArrivals, keepFocus, trackSeen, useNow, watchEnd, whileRendered, type ArrivalHold } from '../inbox/behavior'
-import { badgeText, bellLabel, emptyText, isModifiedClick, labelText, listState, shownTabs, type Translate } from '../inbox/helpers'
+import { badgeText, bellLabel, emptyText, isModifiedClick, listState, shownTabs, type LabelName } from '../inbox/helpers'
 import InboxHeader, { type NotificationCenterHeaderProps, type NotificationCenterTabProps } from '../inbox/InboxHeader.vue'
 import ItemGroup from '../inbox/ItemGroup.vue'
 import SelectionBar from '../inbox/SelectionBar.vue'
 import { useInboxState } from '../inbox/useInboxState'
-import { srOnly } from '../support/text'
+import { srOnly, translator } from '../support/text'
 import type { NotificationItemProps } from './NotificationItem.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -134,7 +134,7 @@ const ids = { panel: `${id}-panel`, title: `${id}-title`, list: `${id}-list` }
 
 const state = useInboxState()
 const now = useNow(() => open.value)
-const t: Translate = (name, params) => labelText(props.labels, name, params)
+const t = translator<LabelName>('inbox', () => props.labels)
 const icon = (name: string, part: string, extra: Record<string, unknown> = {}) =>
   iconFor(name, { component: 'NotificationCenter', part, ...extra }, props.icons, props.iconResolver)
 

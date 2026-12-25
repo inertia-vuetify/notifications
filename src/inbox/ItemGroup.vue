@@ -5,7 +5,8 @@ import { shallowRef, useId, watch } from 'vue'
 import { VBtn } from 'vuetify/components'
 import NotificationItem, { type NotificationItemProps } from '../components/NotificationItem.vue'
 import type { NotificationIcons } from '../icons'
-import { labelText } from './helpers'
+import { translator } from '../support/text'
+import type { LabelName } from './helpers'
 
 const props = defineProps<{
   group: InboxGroup
@@ -59,6 +60,8 @@ const attrs = (item: InboxItem, nested = false) => ({
   },
 })
 
+const t = translator<LabelName>('inbox', () => props.labels)
+
 const expanded = shallowRef(false)
 const id = useId()
 
@@ -84,7 +87,7 @@ watch(() => props.group.others.length === 0, (alone) => {
           data-inbox-group-toggle
           @click="expanded = !expanded"
         >
-          {{ expanded ? labelText(labels, 'showLess') : labelText(labels, 'showMore', { count: group.others.length }) }}
+          {{ expanded ? t('showLess') : t('showMore', { count: group.others.length }) }}
         </VBtn>
       </div>
       <div v-if="expanded" :id="id" role="list" style="padding-inline-start: 24px">

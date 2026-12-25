@@ -14,12 +14,12 @@ import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { VBtn, VIcon, VProgressCircular } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
 import { clickTarget, handleListKeydown, holdArrivals, keepFocus, trackSeen, useNow, whileRendered, type ArrivalHold } from '../inbox/behavior'
-import { emptyText, labelText, listHref, listItems, listScope, parseItem, type Translate } from '../inbox/helpers'
+import { emptyText, listHref, listItems, listScope, parseItem, type LabelName } from '../inbox/helpers'
 import InboxHeader, { type NotificationCenterTabProps, type NotificationListHeaderProps } from '../inbox/InboxHeader.vue'
 import ItemGroup from '../inbox/ItemGroup.vue'
 import SelectionBar from '../inbox/SelectionBar.vue'
 import { useInboxState } from '../inbox/useInboxState'
-import { srOnly } from '../support/text'
+import { srOnly, translator } from '../support/text'
 import type { NotificationItemProps } from './NotificationItem.vue'
 
 const props = withDefaults(defineProps<{
@@ -85,7 +85,7 @@ const emit = defineEmits<{
 const page = usePage()
 const state = useInboxState()
 const now = useNow()
-const t: Translate = (name, params) => labelText(props.labels, name, params)
+const t = translator<LabelName>('inbox', () => props.labels)
 
 // Without the filter and category props, the list shows those of the URL, which its tabs and categories link to
 const scope = computed(() => listScope(page.url, state.value, props.filter, props.category))

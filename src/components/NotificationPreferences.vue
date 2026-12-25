@@ -16,14 +16,12 @@ import {
   editHours,
   hoursDays,
   otherDevices as otherDevicesOf,
-  preferenceText,
   pushDeviceView,
   type HoursEdit,
   type HoursEditing,
   type PreferenceLabelName,
-  type TranslatePreference,
 } from '../preferences/helpers'
-import { srOnly } from '../support/text'
+import { srOnly, translator } from '../support/text'
 
 const props = withDefaults(defineProps<{
   /** Text of the component, in place of the `preferences_` translations */
@@ -63,7 +61,7 @@ const {
 } = usePreferences()
 const push = usePush()
 
-const t: TranslatePreference = (name, params) => preferenceText(props.labels, name, params)
+const t = translator<PreferenceLabelName>('preferences', () => props.labels)
 
 const FREQUENCY_LABELS: Record<PreferenceFrequency, PreferenceLabelName> = {
   instant: 'frequencyInstant',

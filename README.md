@@ -91,16 +91,16 @@ The example is short because the demo uses the `@inertiajs/vite` plugin, which r
 
 ### Translations
 
-The package ships the texts of the toasts and the `Toaster` (the toast region's name, the dismiss button, the type words screen readers hear, the keyboard shortcut and the error toasts) in Czech, German, English, French, Italian and Lithuanian. Pass your locale's dictionary to `setTranslations()` once, before `createInertiaApp()`, and again when the language changes:
+The package ships the texts of the toasts and the `Toaster` (the toast region's name, the dismiss button, the type words screen readers hear, the keyboard shortcut and the error toasts) in Czech, German, English, French, Italian and Lithuanian. `@inertia-vuetify/notifications/lang` exports one dictionary per language, named by its locale code. Pass your locale's to `setTranslations()` once, before `createInertiaApp()`, and again when the language changes:
 
 ```ts
 import { setTranslations } from '@inertia-vuetify/notifications'
-import lang from '@inertia-vuetify/notifications/lang'
+import * as lang from '@inertia-vuetify/notifications/lang'
 
 setTranslations(lang[locale]) // 'cs' | 'de' | 'en' | 'fr' | 'it' | 'lt'
 ```
 
-To load one language only, import it by itself: `import de from '@inertia-vuetify/notifications/lang/de'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. `setTranslations()` is not reactive: after a switch at runtime, a `Toaster` that is already mounted keeps its region label in the old language, and a toast that is already shown keeps its texts until it next changes. Set the translations before the `Toaster` mounts, or remount it after switching, for example with `<Toaster :key="locale" />`. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
+To bundle one language only, import it by name: `import { de } from '@inertia-vuetify/notifications/lang'`. The keys are upstream's, with its `:placeholder` syntax, and any key you set afterwards overrides them. `setTranslations()` is not reactive: after a switch at runtime, a `Toaster` that is already mounted keeps its region label in the old language, and a toast that is already shown keeps its texts until it next changes. Set the translations before the `Toaster` mounts, or remount it after switching, for example with `<Toaster :key="locale" />`. Each dictionary also has the `toast_type_default` and `toast_type_loading` keys, which are empty as upstream's are. The texts of the notification center and the preferences are not translated.
 
 ### Server-side rendering
 

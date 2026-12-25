@@ -53,7 +53,8 @@ import { inboxStore, pauseEnd, pauseTime, type IconResolverFn, type InboxItem, t
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import { VAlert, VBadge, VBtn, VChip, VDivider, VIcon, VList, VListItem, VListSubheader, VMenu, VTab, VTabs, VTooltip } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
-import { badgeText, isModifiedClick, labelText, pauseOptions, shownTabs, tabLabel, unreadIn, type Translate } from './helpers'
+import { badgeText, isModifiedClick, pauseOptions, shownTabs, tabLabel, unreadIn, type LabelName } from './helpers'
+import { translator } from '../support/text'
 
 const props = withDefaults(defineProps<{
   component: 'NotificationCenter' | 'NotificationList'
@@ -79,7 +80,7 @@ defineSlots<{
   tab?(props: NotificationCenterTabProps): unknown
 }>()
 
-const t: Translate = (name, params) => labelText(props.labels, name, params)
+const t = translator<LabelName>('inbox', () => props.labels)
 const icon = (name: string, part: string) => iconFor(name, { component: props.component, part }, props.icons, props.iconResolver)
 
 const tabs = computed(() => shownTabs(props.state))

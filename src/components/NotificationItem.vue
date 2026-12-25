@@ -32,8 +32,8 @@ import { inboxStore, isSnoozed, relativeTime, snoozeOptions } from '@inertiaui/n
 import { computed, ref, shallowRef, watch } from 'vue'
 import { VAvatar, VBadge, VBtn, VCheckboxBtn, VIcon, VImg, VList, VListItem, VMenu, VTooltip } from 'vuetify/components'
 import { iconFor, type IconValue } from '../icons'
-import { actorsText, initials, labelText, snoozeTime, type LabelName, type Translate } from '../inbox/helpers'
-import { actionHref, safeHref, srOnly } from '../support/text'
+import { actorsText, initials, snoozeTime, type LabelName } from '../inbox/helpers'
+import { actionHref, safeHref, srOnly, translator } from '../support/text'
 
 const props = withDefaults(defineProps<NotificationItemProps>(), {
   labels: () => ({}),
@@ -47,7 +47,7 @@ const props = withDefaults(defineProps<NotificationItemProps>(), {
   onSelectedChange: undefined,
 })
 
-const t: Translate = (name, params) => labelText(props.labels, name, params)
+const t = translator<LabelName>('inbox', () => props.labels)
 
 // Where an icon of the item renders, for icon resolvers
 const context = (part: string) => ({ component: 'NotificationItem', part, item: props.item })

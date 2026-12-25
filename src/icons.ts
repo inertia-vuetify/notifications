@@ -20,6 +20,7 @@ import {
 } from '@mdi/js'
 import { resolveIcon, type IconContext, type IconResolverFn } from '@inertiaui/notifications-vue'
 import type { VIcon } from 'vuetify/components'
+import { own } from './support/text'
 
 /** What Vuetify's `VIcon` renders: an icon name or alias, SVG paths, or a component */
 export type IconValue = NonNullable<InstanceType<typeof VIcon>['$props']['icon']>
@@ -60,9 +61,6 @@ export const defaultIcons: Readonly<Record<string, IconValue>> = {
   'bell-off': [mdiBellOffOutline],
 }
 
-const own = <T>(map: Readonly<Partial<Record<string, T>>>, key: string): T | undefined =>
-  Object.hasOwn(map, key) ? map[key] : undefined
-
 /**
  * The icon a component shows for a name: from its `icons` prop, then from its `iconResolver` prop
  * (or the global resolver of `setIconResolver()` without one), then the built-in icon.
@@ -70,7 +68,7 @@ const own = <T>(map: Readonly<Partial<Record<string, T>>>, key: string): T | und
 export function iconFor(
   name: string,
   context: IconContext,
-  icons: NotificationIcons = {},
+  icons: NotificationIcons,
   resolver?: IconResolverFn | null,
 ): IconValue | undefined {
   const custom = own(icons, name) ?? (resolver ? resolver(name, context) : resolveIcon(name, context))
