@@ -125,9 +125,12 @@ function edit(change: HoursEdit): void {
   void setNotificationHours({ days: { [change.day]: sent } }).then(settled, settled)
 }
 
+// A listener makes the field show `model-value` and nothing else. Without one it keeps a cleared value to itself.
+const keepModel = (): void => {}
+
 function changeTime(day: PreferenceWeekday, index: number, field: 'start' | 'end', event: Event, current: string): void {
   const input = event.target as HTMLInputElement
-  if (input.value) edit({ kind: 'time', day, index, field, time: input.value })
+  if (input.value && input.value !== current) edit({ kind: 'time', day, index, field, time: input.value })
   // A range needs both times, so a cleared field shows its time again
   else input.value = current
 }
@@ -349,6 +352,7 @@ const center = { display: 'flex', flexDirection: 'column', alignItems: 'center',
                 hide-details
                 data-inbox-notification-hours-start
                 style="width: 130px"
+                @update:model-value="keepModel"
                 @change="changeTime(day.day, index, 'start', $event, start)"
               />
               <span aria-hidden="true">–</span>
@@ -363,6 +367,7 @@ const center = { display: 'flex', flexDirection: 'column', alignItems: 'center',
                 hide-details
                 data-inbox-notification-hours-end
                 style="width: 130px"
+                @update:model-value="keepModel"
                 @change="changeTime(day.day, index, 'end', $event, end)"
               />
               <VBtn

@@ -114,6 +114,23 @@ describe('NotificationPreferences', () => {
     expect(start().element.value).toBe('09:00')
   })
 
+  it('shows the saved time again when a time field is cleared', async () => {
+    const days = { monday: ['09:00-17:00'], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: [] }
+    const save = vi.spyOn(preferencesStore, 'setNotificationHours').mockResolvedValue()
+    showState({ categories: [category('comments')], notificationHours: { enabled: true, days } })
+    wrapper = mountWithVuetify(NotificationPreferences)
+    await settle()
+
+    const start = input(wrapper, '[data-inbox-notification-hours-start]')
+    await start.trigger('focus')
+    await start.setValue('')
+    await start.trigger('change')
+    await start.trigger('blur')
+
+    expect(start.element.value).toBe('09:00')
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('shows that the preferences could not be loaded', async () => {
     showState({ status: 'error' })
     wrapper = mountWithVuetify(NotificationPreferences)
