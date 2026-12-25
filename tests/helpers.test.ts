@@ -4,20 +4,18 @@ import {
   badgeText,
   bellLabel,
   initials,
-  labelText,
   listHref,
   listScope,
   listState,
   parseItem,
-  safeHref,
   selectionActions,
   shownTabs,
-  type Translate,
+  type LabelName,
 } from '../src/inbox/helpers'
 import { editHours, hoursDays, pushDeviceView } from '../src/preferences/helpers'
-import { announcement, matchesHotkey } from '../src/support/text'
+import { announcement, matchesHotkey, safeHref, translator } from '../src/support/text'
 
-const t: Translate = (name, params) => labelText({}, name, params)
+const t = translator<LabelName>('inbox', () => ({}))
 
 describe('inbox helpers', () => {
   it('caps the badge at the maximum', () => {
@@ -32,8 +30,8 @@ describe('inbox helpers', () => {
   })
 
   it('uses label overrides with placeholders before the translations', () => {
-    expect(labelText({ showNew: ':count fresh' }, 'showNew', { count: 2 })).toBe('2 fresh')
-    expect(labelText({ showNew: ({ count }) => `${count}!` }, 'showNew', { count: 2 })).toBe('2!')
+    expect(translator<LabelName>('inbox', () => ({ showNew: ':count fresh' }))('showNew', { count: 2 })).toBe('2 fresh')
+    expect(translator<LabelName>('inbox', () => ({ showNew: ({ count }) => `${count}!` }))('showNew', { count: 2 })).toBe('2!')
   })
 
   it('takes up to two initials', () => {

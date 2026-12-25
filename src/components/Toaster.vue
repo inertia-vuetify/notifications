@@ -20,7 +20,7 @@ import {
   type ToastTypeLabels,
   type TranslationValue,
 } from '@inertiaui/notifications-vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch, type Component } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch, type Component } from 'vue'
 import type { NotificationIcons } from '../icons'
 import { announcement, hotkeyLabel, matchesHotkey, own, srOnly } from '../support/text'
 import ToastSnackbar from '../toaster/ToastSnackbar.vue'
@@ -134,8 +134,16 @@ function onLeave(position: ToastPosition): void {
   }, 300))
 }
 
-// The toast that has focus, to move focus on when it closes
+// The toast that has focus, to move focus on when it closes, and where focus was before it came to the toasts
 let focusedId: string | undefined
+let returnFocus: HTMLElement | null = null
+
+// Whether the user last used a mouse or pen, rather than a key or a finger
+let usedPointer = false
+
+function onInput(event: Event): void {
+  usedPointer = event instanceof PointerEvent && event.pointerType !== 'touch'
+}
 
 const ownToast = (element: Element | null): string | undefined => {
   const id = element?.closest<HTMLElement>('[data-toast-id]')?.dataset.toastId
@@ -144,7 +152,8 @@ const ownToast = (element: Element | null): string | undefined => {
   return id !== undefined && toasts.value.some(toast => toast.id === id) ? id : undefined
 }
 
-function onFocusin(toast: Toast): void {
+function onFocusin(toast: Toast, event: FocusEvent): void {
+  if (event.relatedTarget instanceof HTMLElement && !event.relatedTarget.closest('[data-toast-id]')) returnFocus = event.relatedTarget
   focusedId = toast.id
   focused.value = true
   pause('focus')
@@ -153,6 +162,13 @@ function onFocusin(toast: Toast): void {
 function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Element && ownToast(event.relatedTarget) !== undefined) return
 
+  // The user moved focus elsewhere, so a toast that closes later does not send it back. When the window loses focus, the
+  // toast stays the active element and gets its focus back.
+  if (document.activeElement !== event.target) returnFocus = null
+  leaveFocus()
+}
+
+function leaveFocus(): void {
   focusedId = undefined
   focused.value = false
   resume('focus')
@@ -164,10 +180,8 @@ watch(() => groups.value.length, (length) => {
   // The last toast closed under the pointer or with focus, so no leave or focusout follows
   leaveTimers.forEach(clearTimeout)
   hovered.clear()
-  focusedId = undefined
-  focused.value = false
   resume('hover')
-  resume('focus')
+  leaveFocus()
 })
 
 const isExpanded = (position: ToastPosition) => props.expand || focused.value || hovered.has(position)
@@ -188,8 +202,8 @@ const placements = computed(() => groups.value.map((group) => {
   let offset = 0
 
   const items = group.toasts.map((toast, order): Placement => {
-    // A closing toast keeps its place while it fades, without holding a place in the stack
-    const index = Math.max(0, live.indexOf(toast))
+    // A closing toast keeps its place while it fades, behind the toasts in front of it, without holding one in the stack
+    const index = live.filter(other => group.toasts.indexOf(other) < order).length
     const placement: Placement = {
       toast,
       index,
@@ -214,9 +228,6 @@ function setItem(id: string, instance: unknown): void {
   else items.value.delete(id)
 }
 
-// Where focus was before the shortcut moved it to a toast
-let returnFocus: HTMLElement | null = null
-
 const newestVisible = (): Toast | undefined => [...toasts.value].reverse().find(toast => toast.state === 'visible')
 
 // When the focused toast closes, however it closed, focus moves to the newest toast left, or back to where it was
@@ -224,13 +235,15 @@ watch(toasts, (current) => {
   if (focusedId === undefined || current.some(toast => toast.id === focusedId && toast.state === 'visible')) return
 
   const closed = focusedId
-  focusedId = undefined
+  const target = returnFocus
+  leaveFocus()
   // Unless the user already moved focus elsewhere
   if (document.activeElement !== document.body && ownToast(document.activeElement) !== closed) return
 
-  const next = newestVisible()
+  // A mouse keeps the stack expanded by hovering it. Focus in the next toast would pause the timers after it left.
+  const next = usedPointer ? undefined : newestVisible()
   if (next) items.value.get(next.id)?.focus()
-  else returnFocus?.focus()
+  else if (target?.isConnected) target.focus({ preventScroll: true })
 }, { flush: 'post' })
 
 function onHotkey(event: KeyboardEvent): void {
@@ -241,20 +254,51 @@ function onHotkey(event: KeyboardEvent): void {
   if (!newest) return
 
   event.preventDefault()
-  if (document.activeElement instanceof HTMLElement && !document.activeElement.closest('[data-toast-id]')) {
-    returnFocus = document.activeElement
-  }
   items.value.get(newest.id)?.focus()
 }
 
-// Screen readers hear each toast once, and again when its content changes
+/*
+ * Screen readers hear each toast once, and again when its content changes. They ignore text that is added in the moment
+ * its live region appears, and text that is replaced right away, so messages wait for the region and are read together.
+ */
+const REGION_DELAY = 150
+const BATCH_DELAY = 50
+const CLEAR_DELAY = 1000
+
 const polite = shallowRef('')
 const assertive = shallowRef('')
 const announced = new Map<string, number>()
+const messages = { polite: [] as string[], assertive: [] as string[] }
+let regionReadyAt = Infinity
+let announceTimer: ReturnType<typeof setTimeout> | undefined
+let clearTimer: ReturnType<typeof setTimeout> | undefined
 
-watch(toasts, async (current) => {
-  const messages = { polite: [] as string[], assertive: [] as string[] }
+function clearRegions(): void {
+  polite.value = ''
+  assertive.value = ''
+}
 
+function announceMessages(): void {
+  announceTimer = undefined
+  clearTimeout(clearTimer)
+  clearTimer = setTimeout(clearRegions, CLEAR_DELAY)
+
+  for (const [region, texts] of [[polite, messages.polite], [assertive, messages.assertive]] as const) {
+    if (texts.length === 0) continue
+    // Emptied first, so the same text is announced again. The other region keeps its text.
+    if (region.value === '') region.value = texts.splice(0).join(' ')
+    else region.value = ''
+  }
+
+  scheduleAnnouncement()
+}
+
+function scheduleAnnouncement(): void {
+  if (!mounted.value || messages.polite.length + messages.assertive.length === 0) return
+  announceTimer ??= setTimeout(announceMessages, Math.max(regionReadyAt - Date.now(), BATCH_DELAY))
+}
+
+watch(toasts, (current) => {
   for (const toast of current) {
     if (toast.state !== 'visible' || announced.get(toast.id) === toast.revision) continue
     announced.set(toast.id, toast.revision)
@@ -266,13 +310,7 @@ watch(toasts, async (current) => {
     if (!ids.has(id)) announced.delete(id)
   }
 
-  for (const [region, texts] of [[polite, messages.polite], [assertive, messages.assertive]] as const) {
-    if (texts.length === 0) continue
-    // Emptied first, so the same text is announced again
-    region.value = ''
-    await nextTick()
-    region.value = texts.join(' ')
-  }
+  scheduleAnnouncement()
 }, { immediate: true })
 
 const regionLabel = computed(() => {
@@ -282,11 +320,19 @@ const regionLabel = computed(() => {
 
 onMounted(() => {
   mounted.value = true
+  regionReadyAt = Date.now() + REGION_DELAY
+  scheduleAnnouncement()
   window.addEventListener('keydown', onHotkey)
+  window.addEventListener('keydown', onInput, true)
+  window.addEventListener('pointerdown', onInput, true)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onHotkey)
+  window.removeEventListener('keydown', onInput, true)
+  window.removeEventListener('pointerdown', onInput, true)
+  clearTimeout(announceTimer)
+  clearTimeout(clearTimer)
   leaveTimers.forEach(clearTimeout)
 })
 </script>
@@ -319,7 +365,7 @@ onBeforeUnmount(() => {
       @action="(index, event) => runAction(item.toast.id, index, event)"
       @enter="onEnter(group.position)"
       @leave="onLeave(group.position)"
-      @focusin="onFocusin(item.toast)"
+      @focusin="onFocusin(item.toast, $event)"
       @focusout="onFocusout"
     >
       <template v-if="$slots.toast" #toast="slotProps">

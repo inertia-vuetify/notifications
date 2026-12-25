@@ -49,72 +49,75 @@ export interface NotificationCenterTabProps {
  * categories show another list in place. On a page, they link to it, as the page loads its list on the server.
  */
 import { router } from '@inertiajs/vue3'
-import { inboxStore, pauseEnd, pauseTime, type IconResolverFn, type InboxItem, type InboxLabels, type InboxState } from '@inertiaui/notifications-vue'
-import { computed, shallowRef } from 'vue'
-import { VAlert, VBadge, VBtn, VChip, VDivider, VIcon, VList, VListItem, VListSubheader, VMenu, VTab, VTabs, VTooltip } from 'vuetify/components'
-import { iconFor, type NotificationIcons } from '../icons'
-import { badgeText, isModifiedClick, labelText, pauseOptions, shownTabs, tabLabel, unreadIn, type Translate } from './helpers'
+import { inboxStore, pauseEnd, pauseTime } from '@inertiaui/notifications-vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
+import { VAlert, VBadge, VBtn, VChip, VDivider, VIcon, VList, VListItem, VListSubheader, VMenu, VTab, VTabs } from 'vuetify/components'
+import IconButton from '../support/IconButton.vue'
+import { badgeText, isModifiedClick, pauseOptions, shownTabs, tabLabel, unreadIn } from './helpers'
+import type { InboxList } from './useInboxList'
 
-const props = withDefaults(defineProps<{
-  component: 'NotificationCenter' | 'NotificationList'
-  state: InboxState
-  filter: InboxFilter
-  category: string | null
-  /** The notifications that the list shows, which Archive all archives */
-  items: readonly InboxItem[]
-  labels: Partial<InboxLabels>
-  icons: NotificationIcons
-  iconResolver?: IconResolverFn | null
-  locale?: string
-  maxCount?: number
-  now: number
+const props = defineProps<{
+  list: InboxList
   /** The panel's title, which names its dialog, and how to close it */
   panel?: { titleId: string, title: string, close: () => void, listId: string }
   /** The URL of another filter and category, which the tabs and categories of a page link to */
   href?: (filter: InboxFilter, category: string | null) => string
-}>(), { iconResolver: undefined, locale: undefined, maxCount: 99, panel: undefined, href: undefined })
+}>()
 
 defineSlots<{
   header?(props: NotificationCenterHeaderProps | NotificationListHeaderProps): unknown
   tab?(props: NotificationCenterTabProps): unknown
 }>()
 
-const t: Translate = (name, params) => labelText(props.labels, name, params)
-const icon = (name: string, part: string) => iconFor(name, { component: props.component, part }, props.icons, props.iconResolver)
+const { t, icon } = props.list
+const state = computed(() => props.list.state)
+const badge = (count: number): string => badgeText(count, props.list.props.maxCount, props.list.props.locale)
 
-const tabs = computed(() => shownTabs(props.state))
+const tabs = computed(() => shownTabs(state.value))
 const tabList = computed<NotificationCenterTabProps[]>(() => tabs.value.map(filter => ({
   filter,
-  label: tabLabel(filter, t, props.state.tabs),
-  selected: props.filter === filter,
-  count: filter === 'unread' ? props.state.counts.unread : null,
+  label: tabLabel(filter, t, state.value.tabs),
+  selected: props.list.filter === filter,
+  count: filter === 'unread' ? state.value.counts.unread : null,
 })))
-const categories = computed(() => Object.entries(props.state.categoryFilter))
-const unread = computed(() => unreadIn(props.state, props.category))
-const archivable = computed(() => props.filter === 'all' && props.state.allowedActions.includes('archive'))
-const readable = computed(() => props.filter === 'all' || props.filter === 'unread')
-const hasMenu = computed(() => archivable.value || props.state.canPause)
-const pauseMenu = computed(() => pauseOptions(props.state.pausePresets, t, props.now, props.locale))
+const categories = computed(() => Object.entries(state.value.categoryFilter))
+const unread = computed(() => unreadIn(state.value, props.list.category))
+const archivable = computed(() => props.list.filter === 'all' && state.value.allowedActions.includes('archive'))
+const readable = computed(() => props.list.filter === 'all' || props.list.filter === 'unread')
+const hasMenu = computed(() => archivable.value || state.value.canPause)
+const pauseMenu = computed(() => pauseOptions(state.value.pausePresets, t, props.list.now, props.list.props.locale))
 
 function markAllAsRead(): void {
-  if (unread.value > 0) void inboxStore.markAllAsRead({ category: props.category })
+  if (unread.value > 0) void inboxStore.markAllAsRead({ category: props.list.category })
 }
 
 function archiveAll(): void {
-  if (props.items.length > 0) void inboxStore.archiveAll({ category: props.category })
+  if (props.list.items.length > 0) void inboxStore.archiveAll({ category: props.list.category })
 }
 
 const pause = (option: Pick<PauseOption, 'preset'>): void => void inboxStore.pause(pauseEnd(option.preset))
 
 // Closed here and not by the menu, which would close the menu around the header as well: the panel
 const menuOpen = shallowRef(false)
+const menu = ref<InstanceType<typeof VMenu>>()
 
-function choose(run: () => void): void {
+async function choose(run: () => void): Promise<void> {
   menuOpen.value = false
+  // An open menu pulls focus back. Vuetify returns none to a button that is inside another overlay, such as the panel.
+  await nextTick()
+  focusMenuButton()
   run()
 }
 
+const focusMenuButton = (): void => menu.value?.activatorEl?.focus()
+
 const resume = (): void => void inboxStore.resume()
+
+// The button leaves with the line that says notifications are paused, so focus moves on first
+function resumeFromLine(): void {
+  focusMenuButton()
+  resume()
+}
 
 // In the panel another list loads in place. On a page the link is visited, unless the browser opens it itself.
 function show(filter: InboxFilter, category: string | null, event?: MouseEvent | KeyboardEvent): void {
@@ -131,15 +134,15 @@ function show(filter: InboxFilter, category: string | null, event?: MouseEvent |
 
 const headerProps = computed<NotificationCenterHeaderProps | NotificationListHeaderProps>(() => ({
   ...(props.panel && { titleId: props.panel.titleId, title: props.panel.title, close: props.panel.close }),
-  filter: props.filter,
-  category: props.category,
+  filter: props.list.filter,
+  category: props.list.category,
   unread: unread.value,
   markAllAsRead,
   canArchiveAll: archivable.value,
   archiveAll,
-  allowedActions: props.state.allowedActions,
-  canPause: props.state.canPause,
-  pausedUntil: props.state.pausedUntil,
+  allowedActions: state.value.allowedActions,
+  canPause: state.value.canPause,
+  pausedUntil: state.value.pausedUntil,
   pauseOptions: pauseMenu.value,
   pause,
   resume,
@@ -152,30 +155,30 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
       <h2 v-if="panel" :id="panel.titleId" style="flex: 1; margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.5">{{ panel.title }}</h2>
       <span v-else style="flex: 1" />
 
+      <!-- Not `disabled`, which would drop the keyboard focus of the user who just pressed it -->
       <VBtn
         v-if="readable"
         variant="text"
         size="small"
-        :disabled="unread === 0"
+        :readonly="unread === 0"
+        :aria-disabled="unread === 0 || undefined"
+        :style="{ opacity: unread === 0 ? 'var(--v-disabled-opacity)' : undefined }"
         data-inbox-read-all
         @click="markAllAsRead"
       >
         {{ t('markAllAsRead') }}
       </VBtn>
 
-      <VMenu v-if="hasMenu" v-model="menuOpen" :close-on-content-click="false" location="bottom end">
+      <VMenu v-if="hasMenu" ref="menu" v-model="menuOpen" :close-on-content-click="false" location="bottom end">
         <template #activator="{ props: activator }">
-          <VBtn v-bind="activator" :aria-label="t('moreActions')" icon variant="text" size="small" data-inbox-menu-button>
-            <VIcon :icon="icon('more', 'more-actions')" />
-            <VTooltip activator="parent" location="top" :text="t('moreActions')" />
-          </VBtn>
+          <IconButton v-bind="activator" :icon="icon('more', 'more-actions')" :label="t('moreActions')" size="small" data-inbox-menu-button />
         </template>
         <VList density="compact" :aria-label="t('moreActions')" data-inbox-menu>
           <VListItem
             v-if="archivable"
             :title="t('archiveAll')"
             :prepend-icon="icon('archive', 'archive-all')"
-            :disabled="items.length === 0"
+            :disabled="list.items.length === 0"
             data-inbox-archive-all
             @click="choose(archiveAll)"
           />
@@ -206,21 +209,21 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
     <VAlert
       v-if="state.pausedUntil !== null"
       :icon="icon('paused', 'paused')"
-      :text="t('pausedUntil', { time: pauseTime(state.pausedUntil, now, locale) })"
+      :text="t('pausedUntil', { time: pauseTime(state.pausedUntil, list.now, list.props.locale) })"
       variant="tonal"
       density="compact"
       rounded="0"
       data-inbox-paused
     >
       <template #append>
-        <VBtn variant="text" size="small" data-inbox-resume @click="resume">{{ t('resume') }}</VBtn>
+        <VBtn variant="text" size="small" data-inbox-resume @click="resumeFromLine">{{ t('resume') }}</VBtn>
       </template>
     </VAlert>
   </div>
 
   <VTabs
     v-if="tabs.length > 1"
-    :model-value="filter"
+    :model-value="list.filter"
     :aria-labelledby="panel?.titleId"
     density="compact"
     color="primary"
@@ -231,19 +234,19 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
       v-for="tab in tabList"
       :key="tab.filter"
       :value="tab.filter"
-      :href="href?.(tab.filter, category)"
+      :href="href?.(tab.filter, list.category)"
       :aria-controls="panel?.listId"
       :aria-current="href && tab.selected ? 'page' : undefined"
       :data-inbox-tab="tab.filter"
       size="small"
       min-width="0"
-      @click="show(tab.filter, category, $event)"
+      @click="show(tab.filter, list.category, $event)"
     >
       <slot name="tab" v-bind="tab">
         {{ tab.label }}
         <VBadge
           v-if="tab.count !== null && tab.count > 0"
-          :content="badgeText(tab.count, maxCount, locale)"
+          :content="badge(tab.count)"
           color="primary"
           inline
         />
@@ -261,20 +264,20 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
     <VChip
       v-for="[key, name] in [[null, t('allCategories')] as const, ...categories]"
       :key="key ?? ''"
-      :href="href?.(filter, key)"
-      :variant="category === key ? 'flat' : 'tonal'"
-      :color="category === key ? 'primary' : undefined"
+      :href="href?.(list.filter, key)"
+      :variant="list.category === key ? 'flat' : 'tonal'"
+      :color="list.category === key ? 'primary' : undefined"
       :role="href ? undefined : 'button'"
-      :aria-pressed="href ? undefined : (category === key ? 'true' : 'false')"
-      :aria-current="href && category === key ? 'page' : undefined"
+      :aria-pressed="href ? undefined : (list.category === key ? 'true' : 'false')"
+      :aria-current="href && list.category === key ? 'page' : undefined"
       :data-inbox-category="key ?? ''"
       size="small"
       link
-      @click="show(filter, key, $event)"
+      @click="show(list.filter, key, $event)"
     >
       {{ name }}
       <span v-if="key !== null && state.categoryCounts[key]" style="margin-inline-start: 6px; opacity: 0.8">
-        {{ badgeText(state.categoryCounts[key], maxCount, locale) }}
+        {{ badge(state.categoryCounts[key]) }}
       </span>
     </VChip>
   </div>

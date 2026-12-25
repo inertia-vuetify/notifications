@@ -19,12 +19,13 @@ Primary goals:
   - `src/index.ts`: package exports: our components, plus named re-exports of upstream's headless API and types
   - `src/components/`: the public components: `Toaster`, `NotificationCenter`, `NotificationList`, `NotificationItem`, `NotificationPreferences`
   - `src/toaster/`: one toast as a `VSnackbar`
-  - `src/inbox/`: what the center and the list share: header, selection bar, item group, DOM behaviour (`behavior.ts`), pure helpers (`helpers.ts`)
+  - `src/inbox/`: what the center and the list share: the list itself (`useInboxList.ts`), which the header, item groups and selection bar take as their `list` prop, the snooze menu, DOM behaviour (`behavior.ts`), pure helpers (`helpers.ts`)
   - `src/preferences/`: pure helpers for the hours editor and the push device control
   - `src/icons.ts`: built-in icons by upstream's icon names
-  - `src/support/text.ts`: text helpers
+  - `src/support/`: text helpers, with `translator()` for the `labels` props, and `IconButton`, the icon button with a tooltip
+- `src/lang.ts`: the `./lang` entry point: the toast texts, one named export per locale
 - `tests/`: vitest suites against the real upstream package; `tests/support/` has the Vuetify mount helper and a fake Inertia backend
-- `dist/`: generated build artifacts (do not hand-edit)
+- `dist/`: build output, not in git: `npm run build` writes it, which the demo needs first
 - `demo-app/`: Laravel + Inertia + Vuetify demo with upstream's Composer package, used for real behavior validation
 - `demo-app/vendor/inertiaui/notifications/`: upstream's source (`js/`, `vue/src/`) and docs (`resources/boost/skills/*/references/`). Read it before changing behaviour we mirror.
 - `README.md`: public documentation (must stay in sync with API behavior)
@@ -52,11 +53,15 @@ Upstream keeps its interaction code internal, so we rebuild it: toast stacking a
 - Each toast is a real `VSnackbar` with `timeout="-1"`: upstream's store closes toasts. `Toaster.vue` computes the stack offsets itself, since `VSnackbarQueue` cannot be driven by an external store.
 - Each toast sets its own `z-index` from its queue position, far above Vuetify's overlay stack: the stack sets an overlay's z-index once, when it opens, so the toasts' order would depend on when they opened. A `z-index` attribute on the `Toaster` replaces the base. The snackbar's own `z-index` prop stays low: up to Vuetify 4.2 snackbars are entries of the overlay stack, and a dialog opened later would be placed above a high prop.
 - A toast stops Tab and Escape `keydown` from propagating: Vuetify's dialog focus trap listens on `document`, and overlays close on Escape from `window`.
-- Announcements go through two visually hidden live regions teleported to the body, not through the snackbars.
+- Announcements go through two visually hidden live regions teleported to the body, not through the snackbars. Screen readers miss text that comes with its region or is replaced right away, so messages wait and are joined, as upstream's announcer does.
+- Focus in a toast pauses every timer. So a mouse that dismisses a toast must not move focus to the next one, while a key or a finger does.
 
 ### 4.3 Notification center and list
 
-- The panel is a `VMenu` with `role="dialog"` and `close-on-content-click` off. Menus inside it also turn that off and close themselves, because a content click in a child menu closes its parent menus.
+- An option of both lists goes into `InboxListProps`, and reaches the notifications through `itemProps` in `ItemGroup.vue`, whose result a custom `item` slot receives too.
+- `IconButton` mounts its tooltip on the first hover or focus: a mounted overlay per button is what made opening the panel slow.
+- The panel is a `VMenu` with `role="dialog"` and `close-on-content-click` off. Menus inside it also turn that off and close themselves, because a content click in a child menu closes its parent menus. They also focus their button before they run a choice: Vuetify returns no focus to a button inside another overlay, and `keepFocus` only follows focus in the list.
+- Vuetify's menu treats a click on a toast as a click outside. The panel ignores such a close; an application's own menus still close.
 - `NotificationCenter` calls `inboxStore.opened()` and `closed()` in pairs, also on unmount, with `markAllAsSeen: false`. `trackSeen` marks what was visible for a second, in batches.
 - Arrivals while the list is scrolled are held behind the "N new" pill (`holdArrivals`).
 - `NotificationList` renders the page prop through Inertia's `<InfiniteScroll>` and merges it with the store (`listItems`).
@@ -92,6 +97,7 @@ Typical local validation for package changes (Node 24, as in CI):
 
 ## 6) Coding Standards
 
+- Developed only by agents: optimize for searchable names, strict types, one way to do each thing, few layers and speed, not for human readability.
 - Follow existing style per area (root package and demo app have different formatting conventions).
 - Keep TypeScript strict; avoid `any` unless unavoidable for third-party type limitations.
 - Do not weaken public types to bypass compile errors; fix root typing issues instead.

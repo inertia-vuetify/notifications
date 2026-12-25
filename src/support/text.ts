@@ -10,6 +10,16 @@ export function format(value: TranslationValue, params: Record<string, string | 
   return value.replace(/:([a-zA-Z_]+)/g, (match, key: string) => (key in params ? String(params[key]) : match))
 }
 
+export type Translate<Name extends string> = (name: Name, params?: Record<string, string | number>) => string
+
+/** The texts of a component: from its `labels` prop, or else the translation whose key is the name in snake case after the prefix */
+export const translator = <Name extends string>(prefix: 'inbox' | 'preferences', labels: () => Readonly<Partial<Record<Name, TranslationValue>>>): Translate<Name> =>
+  (name, params = {}) => {
+    const given = own(labels(), name)
+
+    return given === undefined ? trans(`${prefix}_${name.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)}`, params) : format(given, params)
+  }
+
 /** The word screen readers hear before a toast's title, such as "Error". Empty for types without one. */
 export function typeLabel(type: ToastType, labels: ToastTypeLabels = {}): string {
   const custom = own(labels, type)
@@ -78,6 +88,9 @@ export function hotkeyLabel(hotkey: readonly string[]): string {
     .map(key => (isModifier(key) ? trans(modifierKeys[key]) : key.replace(/^(Key|Digit)/, '')))
     .join(trans('toaster_hotkey_separator'))
 }
+
+/** Inline styles of a message in place of a list */
+export const centered = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '40px 16px', textAlign: 'center' } as const
 
 /** Inline styles that hide text from sight but not from screen readers */
 export const srOnly = {

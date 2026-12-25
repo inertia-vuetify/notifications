@@ -43,7 +43,7 @@ const emit = defineEmits<{
   action: [index: number, event: MouseEvent]
   enter: []
   leave: []
-  focusin: []
+  focusin: [event: FocusEvent]
   focusout: [event: FocusEvent]
 }>()
 
@@ -177,9 +177,10 @@ const contentProps = computed(() => ({
   style: props.hidden ? { opacity: 0, pointerEvents: 'none' } : undefined,
   onKeydown,
   onKeydownCapture,
-  onPointerenter: () => emit('enter'),
-  onPointerleave: () => emit('leave'),
-  onFocusin: () => emit('focusin'),
+  // A finger does not hover: Safari on iOS drops a tap that expands the stack, and with it the click on a button
+  onPointerenter: (event: PointerEvent) => event.pointerType !== 'touch' && emit('enter'),
+  onPointerleave: (event: PointerEvent) => event.pointerType !== 'touch' && emit('leave'),
+  onFocusin: (event: FocusEvent) => emit('focusin', event),
   onFocusout: (event: FocusEvent) => emit('focusout', event),
 }))
 

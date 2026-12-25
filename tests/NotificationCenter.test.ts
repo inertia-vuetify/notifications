@@ -4,10 +4,13 @@ import type { VueWrapper } from '@vue/test-utils'
 import NotificationCenter from '../src/components/NotificationCenter.vue'
 import NotificationItem from '../src/components/NotificationItem.vue'
 import { parseItem } from '../src/inbox/helpers'
+import { scrollIntoView } from './support/intersection'
 import { mountWithVuetify, settle } from './support/mount'
 
 const item = (id: string, extra: Record<string, unknown> = {}): InboxItem =>
   parseItem({ id, title: `Notification ${id}`, body: 'Body', createdAt: '2026-12-15T10:00:00Z', url: `/items/${id}`, ...extra })!
+
+const listeners = new Set<() => void>()
 
 // The store keeps its state private, so tests show the components a state of their own
 function showState(overrides: Partial<InboxState>): void {
@@ -21,6 +24,7 @@ function showState(overrides: Partial<InboxState>): void {
   }
 
   vi.spyOn(inboxStore, 'getSnapshot').mockReturnValue(state)
+  listeners.forEach(changed => changed())
 }
 
 const panel = () => document.querySelector<HTMLElement>('[data-inbox-panel]')
@@ -29,6 +33,8 @@ const bell = () => document.querySelector<HTMLElement>('[data-inbox-bell]')!
 let wrapper: VueWrapper | undefined
 
 beforeEach(() => {
+  vi.useFakeTimers()
+  vi.spyOn(inboxStore, 'subscribe').mockImplementation(listener => (listeners.add(listener), () => listeners.delete(listener)))
   vi.spyOn(inboxStore, 'opened').mockResolvedValue()
   vi.spyOn(inboxStore, 'closed').mockReturnValue()
   vi.spyOn(inboxStore, 'batch').mockResolvedValue()
@@ -38,6 +44,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   vi.restoreAllMocks()
+  vi.useRealTimers()
   document.body.innerHTML = ''
 })
 
@@ -168,6 +175,70 @@ describe('NotificationCenter', () => {
     expect(archive).toHaveBeenCalledWith(items[0])
   })
 
+  it('leaves the control of another notification in the thread alone when the focused one has none', async () => {
+    const open = vi.spyOn(inboxStore, 'open').mockReturnValue()
+    showState({ items: [item('1', { group: 'g', url: null }), item('2', { group: 'g' })] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    panel()!.querySelector<HTMLElement>('[data-inbox-group-toggle]')!.click()
+    await settle()
+
+    const [leader, other] = [...panel()!.querySelectorAll<HTMLElement>('[data-inbox-item]')]
+    const enter = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    leader!.focus()
+    enter()
+    expect(open).not.toHaveBeenCalled()
+    other!.focus()
+    enter()
+    expect(open).toHaveBeenCalledOnce()
+  })
+
+  it('stays open when a toast is clicked, and closes on a click elsewhere', async () => {
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    document.body.insertAdjacentHTML('beforeend', '<div data-toast-id="1"><button>Dismiss</button></div><button data-outside></button>')
+    const press = async (selector: string) => {
+      const target = document.querySelector(selector)!
+      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await settle(100)
+    }
+
+    await press('[data-toast-id] button')
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+    await settle(250)
+    await press('[data-outside]')
+    expect(inboxStore.closed).toHaveBeenCalledOnce()
+  })
+
+  it('keeps keyboard focus in the panel after marking all as read, pausing and resuming', async () => {
+    vi.spyOn(inboxStore, 'markAllAsRead').mockResolvedValue()
+    const pause = vi.spyOn(inboxStore, 'pause').mockResolvedValue()
+    const resume = vi.spyOn(inboxStore, 'resume').mockResolvedValue()
+    showState({ canPause: true, pausePresets: [30], pausedUntil: '2099-01-01T00:00:00Z', counts: { unread: 0, unseen: 0 } })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    // Nothing is left to mark, and the button still holds the focus of the user who pressed it
+    const readAll = panel()!.querySelector<HTMLButtonElement>('[data-inbox-read-all]')!
+    expect([readAll.disabled, readAll.getAttribute('aria-disabled')]).toEqual([false, 'true'])
+
+    const menuButton = panel()!.querySelector<HTMLElement>('[data-inbox-menu-button]')!
+    menuButton.click()
+    await settle(50)
+    document.querySelector<HTMLElement>('[data-inbox-pause-option]')!.click()
+    await settle(50)
+    expect(pause).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(menuButton)
+
+    const resumeButton = panel()!.querySelector<HTMLElement>('[data-inbox-resume]')!
+    resumeButton.focus()
+    resumeButton.click()
+    expect(resume).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(menuButton)
+  })
+
   it('lets a listener keep a notification from opening', async () => {
     // What the store receives: a click that a listener already cancelled is left alone by it
     const cancelled: boolean[] = []
@@ -212,14 +283,201 @@ describe('NotificationCenter', () => {
 
     const leader = panel()!.querySelector<HTMLElement>('[data-inbox-item]')!
     expect(leader.dataset.inboxId).toBe('1')
-    expect(leader.querySelector('[data-inbox-group-toggle]')).not.toBeNull()
+    leader.querySelector<HTMLElement>('[data-inbox-group-toggle]')!.click()
+    await settle()
+    expect(leader.querySelector('[data-inbox-item]')).not.toBeNull()
 
-    wrapper.unmount()
     showState({ items: [item('3', { group: 'issue:1' }), item('1', { group: 'issue:1' }), item('2', { group: 'issue:1' })] })
+    await settle()
+
+    expect(panel()!.querySelector<HTMLElement>('[data-inbox-item]')!.dataset.inboxId).toBe('3')
+    expect(leader.isConnected).toBe(false)
+  })
+})
+
+describe('a list of notifications', () => {
+  const pressKey = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  const option = (name: string) => document.querySelector<HTMLElement>(`[data-inbox-${name}-option]`)
+  const until = new Date('2026-12-16T09:00:00Z')
+  const snooze = () => [{ label: 'Tomorrow', until }]
+
+  it('snoozes the focused notification with a time from the menu, and keeps focus in the list', async () => {
+    const snoozed = vi.spyOn(inboxStore, 'snooze').mockResolvedValue()
+    const items = [item('1'), item('2')]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true, snooze } })
+    await settle(50)
+
+    const row = panel()!.querySelector<HTMLElement>('[data-inbox-id="1"]')!
+    row.focus()
+    pressKey('h')
+    await settle(50)
+    // The menu focuses it itself after its transition, which the test does not run
+    option('snooze')!.focus()
+    option('snooze')!.click()
+    await settle(50)
+
+    expect(snoozed).toHaveBeenCalledExactlyOnceWith(items[0], until)
+    expect(row.contains(document.activeElement)).toBe(true)
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+  })
+
+  it('marks what was visible for a second as seen, together', async () => {
+    const items = [item('1'), item('2'), item('3'), item('4', { seenAt: '2026-12-15T10:05:00Z' })]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    const row = (id: string) => panel()!.querySelector(`[data-inbox-id="${id}"]`)!
+
+    for (const id of ['1', '2', '3', '4']) scrollIntoView(row(id))
+    await settle(500)
+    scrollIntoView(row('3'), false)
+    await settle(1000)
+
+    expect(inboxStore.batch).toHaveBeenCalledExactlyOnceWith('seen', [items[0], items[1]])
+  })
+
+  it('loads more when the end of the list scrolls into view', async () => {
+    const loadMore = vi.spyOn(inboxStore, 'loadMore').mockResolvedValue()
+    showState({ items: [item('1')], hasMore: true })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    expect(loadMore).not.toHaveBeenCalled()
+
+    scrollIntoView(panel()!.querySelector('[role="list"]')!.nextElementSibling!)
+    expect(loadMore).toHaveBeenCalledOnce()
+  })
+
+  it('moves focus to the next notification when the focused one leaves', async () => {
+    showState({ items: [item('1'), item('2'), item('3')] })
     wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
     await settle(50)
 
-    expect(panel()!.querySelector<HTMLElement>('[data-inbox-item]')!.dataset.inboxId).toBe('3')
+    panel()!.querySelector<HTMLElement>('[data-inbox-id="2"]')!.focus()
+    showState({ items: [item('1'), item('3')] })
+    await settle()
+
+    expect((document.activeElement as HTMLElement).dataset.inboxId).toBe('3')
+  })
+
+  it('loads the chosen tab and category, clears the selection with them, and runs the bulk actions', async () => {
+    const load = vi.spyOn(inboxStore, 'load').mockResolvedValue()
+    const markAllAsRead = vi.spyOn(inboxStore, 'markAllAsRead').mockResolvedValue()
+    const archiveAll = vi.spyOn(inboxStore, 'archiveAll').mockResolvedValue()
+    const shared = { items: [item('1')], counts: { unread: 1, unseen: 1 }, categoryFilter: { billing: 'Billing' }, categoryCounts: { billing: 1 } }
+    showState(shared)
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    const click = async (selector: string) => {
+      document.querySelector<HTMLElement>(selector)!.click()
+      await settle(50)
+    }
+
+    await click('[data-inbox-read-all]')
+    expect(markAllAsRead).toHaveBeenCalledWith({ category: null })
+    await click('[data-inbox-menu-button]')
+    await click('[data-inbox-archive-all]')
+    expect(archiveAll).toHaveBeenCalledWith({ category: null })
+
+    await click('[data-inbox-select] input')
+    expect(panel()!.querySelector('[data-inbox-selection]')).not.toBeNull()
+    await click('[data-inbox-category="billing"]')
+    expect(load).toHaveBeenLastCalledWith('all', 'billing')
+    await click('[data-inbox-tab="unread"]')
+    expect(load).toHaveBeenLastCalledWith('unread', null)
+    showState({ ...shared, filter: 'unread' })
+    await settle()
+    expect(panel()!.querySelector('[data-inbox-selection]')).toBeNull()
+  })
+
+  it('gives the item slot the props of the built-in item, and tells of its actions', async () => {
+    vi.spyOn(inboxStore, 'runAction').mockReturnValue()
+    const onAction = vi.fn()
+    const items = [item('1', { actions: [{ label: 'Approve', href: '/approve', method: 'post' }] })]
+    showState({ items })
+    wrapper = mountWithVuetify({
+      components: { NotificationCenter, NotificationItem },
+      setup: () => ({ onAction }),
+      template: '<NotificationCenter open locale="de" @action="onAction"><template #item="props"><i data-own>{{ props.locale }}</i><NotificationItem v-bind="props" /></template></NotificationCenter>',
+    })
+    await settle(50)
+
+    expect(panel()!.querySelector('[data-own]')?.textContent).toBe('de')
+    panel()!.querySelector<HTMLElement>('[data-inbox-action]')!.click()
+    expect(onAction).toHaveBeenCalledExactlyOnceWith(items[0], items[0]!.actions[0], expect.any(MouseEvent))
+  })
+
+  it('renders only the notification that was selected again', async () => {
+    const updated = vi.fn()
+    showState({ items: [item('1'), item('2'), item('3')] })
+    const Item = { props: Object.keys((NotificationItem as unknown as { props: object }).props), updated() { updated((this as unknown as { item: InboxItem }).item.id) }, template: '<input type="checkbox" :data-check="item.id" :checked="selected" @click="onSelectedChange(!selected)">' }
+    wrapper = mountWithVuetify({ components: { NotificationCenter }, setup: () => ({ Item }), template: '<NotificationCenter open><template #item="props"><component :is="Item" v-bind="props" /></template></NotificationCenter>' })
+    await settle(50)
+    updated.mockClear()
+
+    panel()!.querySelector<HTMLElement>('[data-check="2"]')!.click()
+    await settle()
+
+    expect(updated.mock.calls).toEqual([['2']])
+  })
+
+  it('snoozes the selected notifications', async () => {
+    const items = [item('1'), item('2')]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true, snooze } })
+    await settle(50)
+
+    panel()!.querySelector<HTMLElement>('[data-inbox-select] input')!.click()
+    await settle()
+    panel()!.querySelector<HTMLElement>('[data-inbox-batch="snooze"]')!.click()
+    await settle(50)
+    option('batch-snooze')!.click()
+    await settle(50)
+
+    expect(inboxStore.batch).toHaveBeenCalledWith('snooze', [items[0]], until)
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+  })
+
+  it('holds what arrives while the reader scrolled down behind a button', async () => {
+    let arrive!: (item: InboxItem) => void
+    vi.spyOn(inboxStore, 'onArrival').mockImplementation(listener => (arrive = listener as typeof arrive, () => {}))
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    panel()!.querySelector('[data-inbox-scroller]')!.scrollTop = 100
+    // The store tells of an arrival before its state changes for others
+    vi.spyOn(inboxStore, 'getSnapshot').mockReturnValue({ ...inboxStore.getSnapshot(), items: [item('2'), item('1')] })
+    arrive(item('2'))
+    listeners.forEach(changed => changed())
+    await settle()
+    const ids = () => [...panel()!.querySelectorAll<HTMLElement>('[data-inbox-item]')].map(element => element.dataset.inboxId)
+    expect(ids()).toEqual(['1'])
+
+    const button = panel()!.querySelector<HTMLElement>('[data-inbox-show-new]')!
+    expect(button.textContent).toContain('1 new')
+    button.click()
+    await settle(50)
+
+    expect(ids()).toEqual(['2', '1'])
+    expect((document.activeElement as HTMLElement).dataset.inboxId).toBe('2')
+  })
+
+  it('shows what a control does when the pointer or the keyboard reaches it', async () => {
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    const shown = () => [...document.querySelectorAll('.v-tooltip.v-overlay--active')].map(element => element.textContent?.trim())
+    const archive = panel()!.querySelector<HTMLElement>('[data-inbox-toggle-archive]')!
+
+    archive.dispatchEvent(new PointerEvent('pointerenter'))
+    await settle()
+    archive.dispatchEvent(new MouseEvent('mouseenter'))
+    await settle(350)
+    expect(shown()).toEqual(['Archive (E)'])
+    archive.dispatchEvent(new MouseEvent('mouseleave'))
+    await settle(350)
+    expect(shown()).toEqual([])
   })
 })
 

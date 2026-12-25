@@ -33,7 +33,7 @@ export function useNow(active: () => boolean = () => true): ShallowRef<number> {
 }
 
 /** Runs `setup` whenever the element is rendered, and what it returns once the element left or the component unmounts */
-export function whileRendered<T extends HTMLElement>(element: Ref<T | null | undefined>, setup: (element: T) => () => void): void {
+export function whileRendered<T extends HTMLElement>(element: Readonly<Ref<T | null | undefined>>, setup: (element: T) => () => void): void {
   let cleanup: (() => void) | undefined
 
   watch(element, (current) => {
@@ -103,8 +103,9 @@ export function handleListKeydown(event: KeyboardEvent, root: HTMLElement): void
     return
   }
 
-  const control = current?.querySelector<HTMLElement>(CONTROLS[shortcut])
-  if (!current || !control) return
+  // The first notification of a thread contains the others, whose controls are not its own
+  const control = [...current?.querySelectorAll<HTMLElement>(CONTROLS[shortcut]) ?? []].find(element => element.closest('[data-inbox-item]') === current)
+  if (!control) return
 
   event.preventDefault()
   control.click()
