@@ -37,12 +37,29 @@ describe('Toaster', () => {
     wrapper = mountWithVuetify(Toaster)
     toast('Draft saved')
     toast.error('Payment failed', { description: 'Your card was declined.' })
-    await settle(10)
+    await settle(200)
 
     expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('Draft saved.')
     expect(region().querySelector('[aria-live="assertive"]')?.textContent).toBe('Error: Payment failed. Your card was declined.')
     // The snackbar itself announces nothing, or screen readers would hear each toast twice
     expect(document.querySelector('.v-snackbar__content[aria-live]')).toBeNull()
+  })
+
+  it('announces toasts that were shown before it mounted and that follow each other quickly, once its regions exist', async () => {
+    toast('Flashed')
+    wrapper = mountWithVuetify(Toaster)
+    await settle(20)
+    // Screen readers ignore text that comes together with its region
+    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('')
+
+    toast('Second')
+    await settle(20)
+    toast('Third')
+    await settle(180)
+    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('Flashed. Second. Third.')
+
+    await settle(1050)
+    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('')
   })
 
   it('replaces a toast that has the same id', async () => {
@@ -137,6 +154,59 @@ describe('Toaster', () => {
     button.remove()
   })
 
+  it('returns focus after a toast that was focused without the shortcut, unless focus moved on in between', async () => {
+    const [first, second] = [document.createElement('button'), document.createElement('button')]
+    document.body.append(first, second)
+    wrapper = mountWithVuetify(Toaster)
+    const dismissFocused = async (id: string) => {
+      document.querySelector<HTMLElement>(`[data-toast-id="${id}"]`)!.focus()
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await settle(20)
+    }
+
+    toast('A', { id: 'a' })
+    await settle()
+    first.focus()
+    await dismissFocused('a')
+    expect(document.activeElement).toBe(first)
+
+    toast('B', { id: 'b' })
+    await settle()
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F8' }))
+    second.focus()
+    await dismissFocused('b')
+    expect(document.activeElement).toBe(second)
+    first.remove()
+    second.remove()
+  })
+
+  it('leaves the timers of the other toasts running when a mouse dismisses one', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    const onClose = vi.fn()
+    toast('Older', { duration: 300, onClose })
+    toast('Newest', { id: 'newest', duration: null })
+    await settle()
+
+    const button = document.querySelector<HTMLElement>('[data-toast-id="newest"] [data-toast-dismiss]')!
+    button.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true }))
+    button.focus()
+    button.click()
+    await settle(1500)
+
+    expect(onClose).toHaveBeenCalledWith('timeout')
+  })
+
+  it('does not take a finger for a pointer that hovers', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    const onClose = vi.fn()
+    toast('Saved', { duration: 200, onClose })
+    await settle()
+    toasts()[0]!.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'touch' }))
+    await settle(400)
+
+    expect(onClose).toHaveBeenCalledWith('timeout')
+  })
+
   it('resumes its timers when focus leaves through the toast of another toaster', async () => {
     wrapper = mountWithVuetify({ components: { Toaster }, template: '<Toaster /><Toaster name="uploads" position="bottom-left" />' })
     const onClose = vi.fn()
@@ -216,6 +286,21 @@ describe('Toaster stacking', () => {
     expect(document.querySelector('[data-toast-id="b"]')).not.toBeNull()
     expect(zIndexOfToast('c')).toBeGreaterThan(zIndexOfToast('b'))
     expect(zIndexOfToast('b')).toBeGreaterThan(zIndexOfToast('a'))
+  })
+
+  it('keeps a toast that the collapsed stack hides hidden while it closes', async () => {
+    wrapper = mountWithVuetify(Toaster, { props: { visibleToasts: 1 } })
+    toast('Older', { id: 'older' })
+    toast('Newest')
+    await settle()
+    const older = document.querySelector<HTMLElement>('[data-toast-id="older"]')!
+    expect(older.style.opacity).toBe('0')
+
+    toast.dismiss('older')
+    await nextTick()
+    await nextTick()
+    expect(older.isConnected).toBe(true)
+    expect(older.style.opacity).toBe('0')
   })
 
   it('keeps the newest toast on top of the older ones and every toast above a dialog', async () => {
