@@ -438,7 +438,6 @@ const center = { display: 'flex', flexDirection: 'column', alignItems: 'center',
         :items="items"
         :filter="state.filter"
         :allowed-actions="state.allowedActions"
-        :now="now"
         :labels="props.labels"
         :icons="props.icons"
         :icon-resolver="props.iconResolver"

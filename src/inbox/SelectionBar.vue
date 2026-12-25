@@ -5,7 +5,6 @@
  */
 import {
   inboxStore,
-  snoozeOptions,
   type IconResolverFn,
   type InboxAction,
   type InboxBatchAction,
@@ -14,10 +13,12 @@ import {
   type InboxLabels,
   type SnoozeOption,
 } from '@inertiaui/notifications-vue'
-import { computed, shallowRef, watch } from 'vue'
-import { VBtn, VCheckboxBtn, VDivider, VIcon, VList, VListItem, VMenu, VTooltip } from 'vuetify/components'
+import { computed } from 'vue'
+import { VCheckboxBtn, VDivider } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
-import { selectionActions, snoozeTime, type LabelName } from './helpers'
+import { selectionActions, type LabelName } from './helpers'
+import SnoozeMenu from './SnoozeMenu.vue'
+import IconButton from '../support/IconButton.vue'
 import { translator } from '../support/text'
 
 const props = defineProps<{
@@ -27,7 +28,6 @@ const props = defineProps<{
   items: readonly InboxItem[]
   filter: InboxFilter
   allowedActions: readonly InboxAction[]
-  now: number
   labels: Partial<InboxLabels>
   icons: NotificationIcons
   iconResolver?: IconResolverFn | null
@@ -44,29 +44,6 @@ const allSelected = computed(() => selectedItems.value.length === props.items.le
 const actions = computed(() => selectionActions(props.filter, props.allowedActions))
 const icon = (name: string, action?: string) =>
   iconFor(name, { component: props.component, part: action ? 'selection' : 'clear-selection', action }, props.icons, props.iconResolver)
-
-// The snooze times count from when their menu opened
-const choosing = shallowRef(false)
-const choices = shallowRef<SnoozeOption[]>([])
-
-function onChoosing(open: boolean): void {
-  if (open) {
-    const now = new Date()
-    choices.value = props.snooze ? props.snooze(now) : snoozeOptions(props.labels, now)
-  }
-  choosing.value = open
-}
-
-// The bar leaves when the selection empties, and its menu must not come back open with the next selection
-watch(() => selectedItems.value.length === 0, (none) => {
-  if (none) choosing.value = false
-})
-
-// Closed here and not by the menu, which would close the menu around the list as well, such as the panel
-function snoozeUntil(until: Date): void {
-  choosing.value = false
-  run('snooze', until)
-}
 
 function run(action: InboxBatchAction, until?: Date): void {
   const items = selectedItems.value
@@ -91,45 +68,23 @@ function run(action: InboxBatchAction, until?: Date): void {
       <span aria-live="polite" style="flex: 1; font-size: 0.875rem">{{ t('selected', { count: selectedItems.length }) }}</span>
 
       <template v-for="entry in actions" :key="entry.action">
-        <VMenu
+        <SnoozeMenu
           v-if="entry.action === 'snooze'"
-          :model-value="choosing"
-          :close-on-content-click="false"
+          :labels="labels"
+          :locale="locale"
+          :snooze="snooze"
           location="top end"
-          @update:model-value="onChoosing"
+          :data-attributes="{ list: 'data-inbox-batch-snooze-options', option: 'data-inbox-batch-snooze-option' }"
+          @choose="run('snooze', $event)"
         >
           <template #activator="{ props: activator }">
-            <VBtn v-bind="activator" :aria-label="t(entry.label)" icon variant="text" size="small" :data-inbox-batch="entry.action">
-              <VIcon :icon="icon(entry.icon, entry.action)" size="20" />
-              <VTooltip activator="parent" location="top" :text="t(entry.label)" />
-            </VBtn>
+            <IconButton v-bind="activator" :icon="icon(entry.icon, entry.action)" :label="t(entry.label)" size="small" :icon-size="20" :data-inbox-batch="entry.action" />
           </template>
-          <VList density="compact" :aria-label="t('snoozeUntil')" data-inbox-batch-snooze-options>
-            <VListItem
-              v-for="option in choices"
-              :key="option.label"
-              :title="option.label"
-              data-inbox-batch-snooze-option
-              @click="snoozeUntil(option.until)"
-            >
-              <template #append>
-                <span style="font-size: 0.8125rem; margin-inline-start: 16px; opacity: var(--v-medium-emphasis-opacity)">
-                  {{ snoozeTime(option.until, now, locale) }}
-                </span>
-              </template>
-            </VListItem>
-          </VList>
-        </VMenu>
-        <VBtn v-else :aria-label="t(entry.label)" icon variant="text" size="small" :data-inbox-batch="entry.action" @click="run(entry.action)">
-          <VIcon :icon="icon(entry.icon, entry.action)" size="20" />
-          <VTooltip activator="parent" location="top" :text="t(entry.label)" />
-        </VBtn>
+        </SnoozeMenu>
+        <IconButton v-else :icon="icon(entry.icon, entry.action)" :label="t(entry.label)" size="small" :icon-size="20" :data-inbox-batch="entry.action" @click="run(entry.action)" />
       </template>
 
-      <VBtn :aria-label="t('clearSelection')" icon variant="text" size="small" data-inbox-clear-selection @click="selected = []">
-        <VIcon :icon="icon('dismiss')" size="20" />
-        <VTooltip activator="parent" location="top" :text="t('clearSelection')" />
-      </VBtn>
+      <IconButton :icon="icon('dismiss')" :label="t('clearSelection')" size="small" :icon-size="20" data-inbox-clear-selection @click="selected = []" />
     </div>
   </template>
 </template>

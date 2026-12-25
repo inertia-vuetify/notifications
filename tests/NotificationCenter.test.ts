@@ -287,6 +287,94 @@ describe('NotificationCenter', () => {
   })
 })
 
+describe('a list of notifications', () => {
+  const pressKey = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  const option = (name: string) => document.querySelector<HTMLElement>(`[data-inbox-${name}-option]`)
+  const until = new Date('2026-12-16T09:00:00Z')
+  const snooze = () => [{ label: 'Tomorrow', until }]
+
+  it('snoozes the focused notification with a time from the menu, and keeps focus in the list', async () => {
+    const snoozed = vi.spyOn(inboxStore, 'snooze').mockResolvedValue()
+    const items = [item('1'), item('2')]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true, snooze } })
+    await settle(50)
+
+    const row = panel()!.querySelector<HTMLElement>('[data-inbox-id="1"]')!
+    row.focus()
+    pressKey('h')
+    await settle(50)
+    // The menu focuses it itself after its transition, which the test does not run
+    option('snooze')!.focus()
+    option('snooze')!.click()
+    await settle(50)
+
+    expect(snoozed).toHaveBeenCalledExactlyOnceWith(items[0], until)
+    expect(row.contains(document.activeElement)).toBe(true)
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+  })
+
+  it('snoozes the selected notifications', async () => {
+    const items = [item('1'), item('2')]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true, snooze } })
+    await settle(50)
+
+    panel()!.querySelector<HTMLElement>('[data-inbox-select] input')!.click()
+    await settle()
+    panel()!.querySelector<HTMLElement>('[data-inbox-batch="snooze"]')!.click()
+    await settle(50)
+    option('batch-snooze')!.click()
+    await settle(50)
+
+    expect(inboxStore.batch).toHaveBeenCalledWith('snooze', [items[0]], until)
+    expect(inboxStore.closed).not.toHaveBeenCalled()
+  })
+
+  it('holds what arrives while the reader scrolled down behind a button', async () => {
+    let arrive!: (item: InboxItem) => void
+    const listeners: Array<() => void> = []
+    vi.spyOn(inboxStore, 'onArrival').mockImplementation(listener => (arrive = listener as typeof arrive, () => {}))
+    vi.spyOn(inboxStore, 'subscribe').mockImplementation(listener => (listeners.push(listener), () => {}))
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    panel()!.querySelector('[data-inbox-scroller]')!.scrollTop = 100
+    showState({ items: [item('2'), item('1')] })
+    arrive(item('2'))
+    listeners.forEach(changed => changed())
+    await settle()
+    const ids = () => [...panel()!.querySelectorAll<HTMLElement>('[data-inbox-item]')].map(element => element.dataset.inboxId)
+    expect(ids()).toEqual(['1'])
+
+    const button = panel()!.querySelector<HTMLElement>('[data-inbox-show-new]')!
+    expect(button.textContent).toContain('1 new')
+    button.click()
+    await settle(50)
+
+    expect(ids()).toEqual(['2', '1'])
+    expect((document.activeElement as HTMLElement).dataset.inboxId).toBe('2')
+  })
+
+  it('shows what a control does when the pointer or the keyboard reaches it', async () => {
+    showState({ items: [item('1')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    const shown = () => [...document.querySelectorAll('.v-tooltip.v-overlay--active')].map(element => element.textContent?.trim())
+    const archive = panel()!.querySelector<HTMLElement>('[data-inbox-toggle-archive]')!
+
+    archive.dispatchEvent(new PointerEvent('pointerenter'))
+    await settle()
+    archive.dispatchEvent(new MouseEvent('mouseenter'))
+    await settle(350)
+    expect(shown()).toEqual(['Archive (E)'])
+    archive.dispatchEvent(new MouseEvent('mouseleave'))
+    await settle(350)
+    expect(shown()).toEqual([])
+  })
+})
+
 describe('NotificationItem', () => {
   const mountItem = (extra: Record<string, unknown>, props: Record<string, unknown> = {}) =>
     mountWithVuetify(NotificationItem, { props: { item: item('1', extra), now: Date.parse('2026-12-15T10:05:00Z'), locale: 'en', ...props } })

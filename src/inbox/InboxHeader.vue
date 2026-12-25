@@ -51,9 +51,10 @@ export interface NotificationCenterTabProps {
 import { router } from '@inertiajs/vue3'
 import { inboxStore, pauseEnd, pauseTime, type IconResolverFn, type InboxItem, type InboxLabels, type InboxState } from '@inertiaui/notifications-vue'
 import { computed, nextTick, ref, shallowRef } from 'vue'
-import { VAlert, VBadge, VBtn, VChip, VDivider, VIcon, VList, VListItem, VListSubheader, VMenu, VTab, VTabs, VTooltip } from 'vuetify/components'
+import { VAlert, VBadge, VBtn, VChip, VDivider, VIcon, VList, VListItem, VListSubheader, VMenu, VTab, VTabs } from 'vuetify/components'
 import { iconFor, type NotificationIcons } from '../icons'
 import { badgeText, isModifiedClick, pauseOptions, shownTabs, tabLabel, unreadIn, type LabelName } from './helpers'
+import IconButton from '../support/IconButton.vue'
 import { translator } from '../support/text'
 
 const props = withDefaults(defineProps<{
@@ -181,10 +182,7 @@ const headerProps = computed<NotificationCenterHeaderProps | NotificationListHea
 
       <VMenu v-if="hasMenu" ref="menu" v-model="menuOpen" :close-on-content-click="false" location="bottom end">
         <template #activator="{ props: activator }">
-          <VBtn v-bind="activator" :aria-label="t('moreActions')" icon variant="text" size="small" data-inbox-menu-button>
-            <VIcon :icon="icon('more', 'more-actions')" />
-            <VTooltip activator="parent" location="top" :text="t('moreActions')" />
-          </VBtn>
+          <IconButton v-bind="activator" :icon="icon('more', 'more-actions')" :label="t('moreActions')" size="small" data-inbox-menu-button />
         </template>
         <VList density="compact" :aria-label="t('moreActions')" data-inbox-menu>
           <VListItem

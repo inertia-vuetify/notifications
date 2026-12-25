@@ -28,11 +28,13 @@ export interface NotificationItemProps {
 </script>
 
 <script setup lang="ts">
-import { inboxStore, isSnoozed, relativeTime, snoozeOptions } from '@inertiaui/notifications-vue'
-import { computed, ref, shallowRef, watch } from 'vue'
-import { VAvatar, VBadge, VBtn, VCheckboxBtn, VIcon, VImg, VList, VListItem, VMenu, VTooltip } from 'vuetify/components'
+import { inboxStore, isSnoozed, relativeTime } from '@inertiaui/notifications-vue'
+import { computed } from 'vue'
+import { VAvatar, VBadge, VBtn, VCheckboxBtn, VIcon, VImg } from 'vuetify/components'
 import { iconFor, type IconValue } from '../icons'
 import { actorsText, initials, snoozeTime, type LabelName } from '../inbox/helpers'
+import SnoozeMenu from '../inbox/SnoozeMenu.vue'
+import IconButton from '../support/IconButton.vue'
 import { actionHref, safeHref, srOnly, translator } from '../support/text'
 
 const props = withDefaults(defineProps<NotificationItemProps>(), {
@@ -73,35 +75,6 @@ const toggleMuted = (): Promise<void> => (props.item.muted ? inboxStore.unmute(p
 
 // A control's tooltip shows its action, and its accessible name adds the notification's title
 const controlName = (name: LabelName): string => t('itemControl', { action: t(name), title: props.item.title })
-
-// The snooze times count from when their menu opened
-const choosing = shallowRef(false)
-const options = shallowRef<SnoozeOption[]>([])
-const optionList = ref<InstanceType<typeof VList>>()
-
-function onChoosing(open: boolean): void {
-  if (open) {
-    const now = new Date()
-    options.value = props.snooze ? props.snooze(now) : snoozeOptions(props.labels, now)
-  }
-  choosing.value = open
-}
-
-// Into the menu once it shows, so the arrow keys choose a time, also when the H key opened it from the notification
-function focusFirstOption(): void {
-  (optionList.value?.$el as HTMLElement | undefined)?.querySelector<HTMLElement>('[data-inbox-snooze-option]')?.focus()
-}
-
-// The menu leaves with its button, such as when the notification is archived, and must not come back open
-watch(() => allows('snooze') && !archived.value && !snoozed.value, (shows) => {
-  if (!shows) choosing.value = false
-})
-
-// Closed here and not by the menu, which would close the menu around the notification as well, such as the panel
-function snoozeUntil(until: Date): void {
-  choosing.value = false
-  void inboxStore.snooze(props.item, until)
-}
 
 const muted = { opacity: 'var(--v-medium-emphasis-opacity)' }
 const line = { display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8125rem', marginTop: '4px', ...muted }
@@ -207,110 +180,86 @@ const line = { display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8
           {{ relativeTime(item.createdAt, now, locale) }}
         </time>
 
-        <VBtn
-          icon
-          :aria-label="controlName(unread ? 'markAsRead' : 'markAsUnread')"
-          aria-keyshortcuts="U"
-          variant="text"
+        <IconButton
+          :icon="icon(unread ? 'read' : 'unread', 'toggle-read')"
+          :label="controlName(unread ? 'markAsRead' : 'markAsUnread')"
+          :tooltip="t(unread ? 'markAsRead' : 'markAsUnread')"
+          shortcut="U"
           size="x-small"
+          :icon-size="18"
           data-inbox-toggle-read
           @click="toggleRead"
-        >
-          <VIcon :icon="icon(unread ? 'read' : 'unread', 'toggle-read')" size="18" />
-          <VTooltip activator="parent" location="top" :text="`${t(unread ? 'markAsRead' : 'markAsUnread')} (U)`" />
-        </VBtn>
+        />
 
         <template v-if="allows('snooze') && !archived">
-          <VBtn
+          <IconButton
             v-if="snoozed"
-            :aria-label="controlName('unsnooze')"
-            aria-keyshortcuts="H"
-            icon
-            variant="text"
+            :icon="icon('unsnooze', 'snooze')"
+            :label="controlName('unsnooze')"
+            :tooltip="t('unsnooze')"
+            shortcut="H"
             size="x-small"
+            :icon-size="18"
             data-inbox-snooze
             @click="inboxStore.unsnooze(item)"
-          >
-            <VIcon :icon="icon('unsnooze', 'snooze')" size="18" />
-            <VTooltip activator="parent" location="top" :text="`${t('unsnooze')} (H)`" />
-          </VBtn>
-          <VMenu
+          />
+          <SnoozeMenu
             v-else
-            :model-value="choosing"
-            :close-on-content-click="false"
+            :labels="labels"
+            :locale="locale"
+            :snooze="snooze"
             location="bottom end"
-            @update:model-value="onChoosing"
-            @after-enter="focusFirstOption"
+            :data-attributes="{ list: 'data-inbox-snooze-options', option: 'data-inbox-snooze-option' }"
+            @choose="inboxStore.snooze(item, $event)"
           >
             <template #activator="{ props: activator }">
-              <VBtn
+              <IconButton
                 v-bind="activator"
-                :aria-label="controlName('snooze')"
-                aria-keyshortcuts="H"
-                icon
-                variant="text"
+                :icon="icon('snooze', 'snooze')"
+                :label="controlName('snooze')"
+                :tooltip="t('snooze')"
+                shortcut="H"
                 size="x-small"
+                :icon-size="18"
                 data-inbox-snooze
-              >
-                <VIcon :icon="icon('snooze', 'snooze')" size="18" />
-                <VTooltip activator="parent" location="top" :text="`${t('snooze')} (H)`" />
-              </VBtn>
+              />
             </template>
-            <VList ref="optionList" density="compact" :aria-label="t('snoozeUntil')" data-inbox-snooze-options>
-              <VListItem
-                v-for="option in options"
-                :key="option.label"
-                :title="option.label"
-                data-inbox-snooze-option
-                @click="snoozeUntil(option.until)"
-              >
-                <template #append>
-                  <span :style="{ fontSize: '0.8125rem', marginInlineStart: '16px', ...muted }">{{ snoozeTime(option.until, now, locale) }}</span>
-                </template>
-              </VListItem>
-            </VList>
-          </VMenu>
+          </SnoozeMenu>
         </template>
 
-        <VBtn
+        <IconButton
           v-if="item.group !== null && allows('mute')"
-          :aria-label="controlName(item.muted ? 'unmute' : 'mute')"
-          icon
-          variant="text"
+          :icon="icon(item.muted ? 'unmute' : 'mute', 'mute')"
+          :label="controlName(item.muted ? 'unmute' : 'mute')"
+          :tooltip="t(item.muted ? 'unmute' : 'mute')"
           size="x-small"
+          :icon-size="18"
           data-inbox-mute
           @click="toggleMuted"
-        >
-          <VIcon :icon="icon(item.muted ? 'unmute' : 'mute', 'mute')" size="18" />
-          <VTooltip activator="parent" location="top" :text="t(item.muted ? 'unmute' : 'mute')" />
-        </VBtn>
+        />
 
-        <VBtn
+        <IconButton
           v-if="allows('archive')"
-          :aria-label="controlName(archived ? 'unarchive' : 'archive')"
-          aria-keyshortcuts="E"
-          icon
-          variant="text"
+          :icon="icon(archived ? 'unarchive' : 'archive', 'archive')"
+          :label="controlName(archived ? 'unarchive' : 'archive')"
+          :tooltip="t(archived ? 'unarchive' : 'archive')"
+          shortcut="E"
           size="x-small"
+          :icon-size="18"
           data-inbox-toggle-archive
           @click="toggleArchived"
-        >
-          <VIcon :icon="icon(archived ? 'unarchive' : 'archive', 'archive')" size="18" />
-          <VTooltip activator="parent" location="top" :text="`${t(archived ? 'unarchive' : 'archive')} (E)`" />
-        </VBtn>
+        />
 
-        <VBtn
+        <IconButton
           v-if="allows('delete')"
-          :aria-label="controlName('delete')"
-          icon
-          variant="text"
+          :icon="icon('delete', 'delete')"
+          :label="controlName('delete')"
+          :tooltip="t('delete')"
           size="x-small"
+          :icon-size="18"
           data-inbox-delete
           @click="inboxStore.delete(item)"
-        >
-          <VIcon :icon="icon('delete', 'delete')" size="18" />
-          <VTooltip activator="parent" location="top" :text="t('delete')" />
-        </VBtn>
+        />
       </div>
     </div>
   </div>
