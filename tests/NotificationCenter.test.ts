@@ -4,10 +4,13 @@ import type { VueWrapper } from '@vue/test-utils'
 import NotificationCenter from '../src/components/NotificationCenter.vue'
 import NotificationItem from '../src/components/NotificationItem.vue'
 import { parseItem } from '../src/inbox/helpers'
+import { scrollIntoView } from './support/intersection'
 import { mountWithVuetify, settle } from './support/mount'
 
 const item = (id: string, extra: Record<string, unknown> = {}): InboxItem =>
   parseItem({ id, title: `Notification ${id}`, body: 'Body', createdAt: '2026-12-15T10:00:00Z', url: `/items/${id}`, ...extra })!
+
+const listeners = new Set<() => void>()
 
 // The store keeps its state private, so tests show the components a state of their own
 function showState(overrides: Partial<InboxState>): void {
@@ -21,6 +24,7 @@ function showState(overrides: Partial<InboxState>): void {
   }
 
   vi.spyOn(inboxStore, 'getSnapshot').mockReturnValue(state)
+  listeners.forEach(changed => changed())
 }
 
 const panel = () => document.querySelector<HTMLElement>('[data-inbox-panel]')
@@ -29,6 +33,8 @@ const bell = () => document.querySelector<HTMLElement>('[data-inbox-bell]')!
 let wrapper: VueWrapper | undefined
 
 beforeEach(() => {
+  vi.useFakeTimers()
+  vi.spyOn(inboxStore, 'subscribe').mockImplementation(listener => (listeners.add(listener), () => listeners.delete(listener)))
   vi.spyOn(inboxStore, 'opened').mockResolvedValue()
   vi.spyOn(inboxStore, 'closed').mockReturnValue()
   vi.spyOn(inboxStore, 'batch').mockResolvedValue()
@@ -38,6 +44,7 @@ afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
   vi.restoreAllMocks()
+  vi.useRealTimers()
   document.body.innerHTML = ''
 })
 
@@ -276,14 +283,15 @@ describe('NotificationCenter', () => {
 
     const leader = panel()!.querySelector<HTMLElement>('[data-inbox-item]')!
     expect(leader.dataset.inboxId).toBe('1')
-    expect(leader.querySelector('[data-inbox-group-toggle]')).not.toBeNull()
+    leader.querySelector<HTMLElement>('[data-inbox-group-toggle]')!.click()
+    await settle()
+    expect(leader.querySelector('[data-inbox-item]')).not.toBeNull()
 
-    wrapper.unmount()
     showState({ items: [item('3', { group: 'issue:1' }), item('1', { group: 'issue:1' }), item('2', { group: 'issue:1' })] })
-    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
-    await settle(50)
+    await settle()
 
     expect(panel()!.querySelector<HTMLElement>('[data-inbox-item]')!.dataset.inboxId).toBe('3')
+    expect(leader.isConnected).toBe(false)
   })
 })
 
@@ -314,6 +322,105 @@ describe('a list of notifications', () => {
     expect(inboxStore.closed).not.toHaveBeenCalled()
   })
 
+  it('marks what was visible for a second as seen, together', async () => {
+    const items = [item('1'), item('2'), item('3'), item('4', { seenAt: '2026-12-15T10:05:00Z' })]
+    showState({ items })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    const row = (id: string) => panel()!.querySelector(`[data-inbox-id="${id}"]`)!
+
+    for (const id of ['1', '2', '3', '4']) scrollIntoView(row(id))
+    await settle(500)
+    scrollIntoView(row('3'), false)
+    await settle(1000)
+
+    expect(inboxStore.batch).toHaveBeenCalledExactlyOnceWith('seen', [items[0], items[1]])
+  })
+
+  it('loads more when the end of the list scrolls into view', async () => {
+    const loadMore = vi.spyOn(inboxStore, 'loadMore').mockResolvedValue()
+    showState({ items: [item('1')], hasMore: true })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    expect(loadMore).not.toHaveBeenCalled()
+
+    scrollIntoView(panel()!.querySelector('[role="list"]')!.nextElementSibling!)
+    expect(loadMore).toHaveBeenCalledOnce()
+  })
+
+  it('moves focus to the next notification when the focused one leaves', async () => {
+    showState({ items: [item('1'), item('2'), item('3')] })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+
+    panel()!.querySelector<HTMLElement>('[data-inbox-id="2"]')!.focus()
+    showState({ items: [item('1'), item('3')] })
+    await settle()
+
+    expect((document.activeElement as HTMLElement).dataset.inboxId).toBe('3')
+  })
+
+  it('loads the chosen tab and category, clears the selection with them, and runs the bulk actions', async () => {
+    const load = vi.spyOn(inboxStore, 'load').mockResolvedValue()
+    const markAllAsRead = vi.spyOn(inboxStore, 'markAllAsRead').mockResolvedValue()
+    const archiveAll = vi.spyOn(inboxStore, 'archiveAll').mockResolvedValue()
+    const shared = { items: [item('1')], counts: { unread: 1, unseen: 1 }, categoryFilter: { billing: 'Billing' }, categoryCounts: { billing: 1 } }
+    showState(shared)
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+    await settle(50)
+    const click = async (selector: string) => {
+      document.querySelector<HTMLElement>(selector)!.click()
+      await settle(50)
+    }
+
+    await click('[data-inbox-read-all]')
+    expect(markAllAsRead).toHaveBeenCalledWith({ category: null })
+    await click('[data-inbox-menu-button]')
+    await click('[data-inbox-archive-all]')
+    expect(archiveAll).toHaveBeenCalledWith({ category: null })
+
+    await click('[data-inbox-select] input')
+    expect(panel()!.querySelector('[data-inbox-selection]')).not.toBeNull()
+    await click('[data-inbox-category="billing"]')
+    expect(load).toHaveBeenLastCalledWith('all', 'billing')
+    await click('[data-inbox-tab="unread"]')
+    expect(load).toHaveBeenLastCalledWith('unread', null)
+    showState({ ...shared, filter: 'unread' })
+    await settle()
+    expect(panel()!.querySelector('[data-inbox-selection]')).toBeNull()
+  })
+
+  it('gives the item slot the props of the built-in item, and tells of its actions', async () => {
+    vi.spyOn(inboxStore, 'runAction').mockReturnValue()
+    const onAction = vi.fn()
+    const items = [item('1', { actions: [{ label: 'Approve', href: '/approve', method: 'post' }] })]
+    showState({ items })
+    wrapper = mountWithVuetify({
+      components: { NotificationCenter, NotificationItem },
+      setup: () => ({ onAction }),
+      template: '<NotificationCenter open locale="de" @action="onAction"><template #item="props"><i data-own>{{ props.locale }}</i><NotificationItem v-bind="props" /></template></NotificationCenter>',
+    })
+    await settle(50)
+
+    expect(panel()!.querySelector('[data-own]')?.textContent).toBe('de')
+    panel()!.querySelector<HTMLElement>('[data-inbox-action]')!.click()
+    expect(onAction).toHaveBeenCalledExactlyOnceWith(items[0], items[0]!.actions[0], expect.any(MouseEvent))
+  })
+
+  it('renders only the notification that was selected again', async () => {
+    const updated = vi.fn()
+    showState({ items: [item('1'), item('2'), item('3')] })
+    const Item = { props: Object.keys((NotificationItem as unknown as { props: object }).props), updated() { updated((this as unknown as { item: InboxItem }).item.id) }, template: '<input type="checkbox" :data-check="item.id" :checked="selected" @click="onSelectedChange(!selected)">' }
+    wrapper = mountWithVuetify({ components: { NotificationCenter }, setup: () => ({ Item }), template: '<NotificationCenter open><template #item="props"><component :is="Item" v-bind="props" /></template></NotificationCenter>' })
+    await settle(50)
+    updated.mockClear()
+
+    panel()!.querySelector<HTMLElement>('[data-check="2"]')!.click()
+    await settle()
+
+    expect(updated.mock.calls).toEqual([['2']])
+  })
+
   it('snoozes the selected notifications', async () => {
     const items = [item('1'), item('2')]
     showState({ items })
@@ -333,15 +440,14 @@ describe('a list of notifications', () => {
 
   it('holds what arrives while the reader scrolled down behind a button', async () => {
     let arrive!: (item: InboxItem) => void
-    const listeners: Array<() => void> = []
     vi.spyOn(inboxStore, 'onArrival').mockImplementation(listener => (arrive = listener as typeof arrive, () => {}))
-    vi.spyOn(inboxStore, 'subscribe').mockImplementation(listener => (listeners.push(listener), () => {}))
     showState({ items: [item('1')] })
     wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
     await settle(50)
 
     panel()!.querySelector('[data-inbox-scroller]')!.scrollTop = 100
-    showState({ items: [item('2'), item('1')] })
+    // The store tells of an arrival before its state changes for others
+    vi.spyOn(inboxStore, 'getSnapshot').mockReturnValue({ ...inboxStore.getSnapshot(), items: [item('2'), item('1')] })
     arrive(item('2'))
     listeners.forEach(changed => changed())
     await settle()

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { VDialog } from 'vuetify/components'
 import { toast } from '@inertiaui/notifications-vue'
@@ -12,11 +12,14 @@ const region = (toaster = '') => document.querySelector(`[data-toaster="${toaste
 
 let wrapper: VueWrapper | undefined
 
+beforeEach(() => void vi.useFakeTimers())
+
 afterEach(async () => {
   toast.dismiss()
   wrapper?.unmount()
   wrapper = undefined
   await settle(250)
+  vi.useRealTimers()
 })
 
 describe('Toaster', () => {
@@ -48,15 +51,18 @@ describe('Toaster', () => {
   it('announces toasts that were shown before it mounted and that follow each other quickly, once its regions exist', async () => {
     toast('Flashed')
     wrapper = mountWithVuetify(Toaster)
-    await settle(20)
     // Screen readers ignore text that comes together with its region
+    await settle(140)
     expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('')
+
+    await settle(20)
+    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('Flashed.')
 
     toast('Second')
     await settle(20)
     toast('Third')
-    await settle(180)
-    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('Flashed. Second. Third.')
+    await settle(120)
+    expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('Second. Third.')
 
     await settle(1050)
     expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('')
@@ -242,6 +248,47 @@ describe('Toaster', () => {
     await settle()
     expect(toasts()[0]!.querySelector('.mdi-database-import')).not.toBeNull()
     expect(toasts()[0]!.querySelector('.v-progress-circular')).toBeNull()
+  })
+
+  it('pauses the timers and expands the stack while the pointer is over it', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(50)
+    wrapper = mountWithVuetify(Toaster, { props: { gap: 10 } })
+    const onClose = vi.fn()
+    toast('Older', { id: 'older', duration: 500, onClose })
+    toast('Newest', { duration: 500 })
+    await settle(20)
+    const older = document.querySelector<HTMLElement>('[data-toast-id="older"]')!
+    const snackbar = older.closest<HTMLElement>('.v-snackbar')!
+    expect(snackbar.classList).toContain('v-snackbar--collapsed')
+
+    older.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+    await settle(2000)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(snackbar.classList).not.toContain('v-snackbar--collapsed')
+    // The newest toast's height and the gap
+    expect(snackbar.style.getPropertyValue('--v-snackbar-offset')).toBe('60px')
+
+    older.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))
+    await settle(2000)
+    expect(onClose).toHaveBeenCalledWith('timeout')
+    vi.restoreAllMocks()
+  })
+
+  it('renders toasts with a component by type, and the others with the toast slot', async () => {
+    const onClick = vi.fn()
+    const Deployment = { props: ['toast', 'dismiss', 'runAction'], template: '<b data-deployment @click="runAction(0, $event)">{{ toast.title }}</b>' }
+    wrapper = mountWithVuetify({ components: { Toaster }, setup: () => ({ Deployment }), template: '<Toaster :components="{ deployment: Deployment }"><template #toast="{ toast, dismiss }"><i data-slot @click="dismiss">{{ toast.title }}</i></template></Toaster>' })
+    toast('Deployed', { type: 'deployment', actions: [{ label: 'Open', onClick }] })
+    toast('Plain')
+    await settle(20)
+
+    expect(document.querySelector('[data-deployment]')?.textContent).toBe('Deployed')
+    expect(document.querySelector('[data-slot]')?.textContent).toBe('Plain')
+    document.querySelector<HTMLElement>('[data-deployment]')!.click()
+    expect(onClick).toHaveBeenCalledOnce()
+    document.querySelector<HTMLElement>('[data-slot]')!.click()
+    await settle(250)
+    expect(toasts()).toEqual([])
   })
 
   it('runs an action and closes the toast', async () => {
