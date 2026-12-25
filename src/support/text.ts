@@ -89,6 +89,9 @@ export function hotkeyLabel(hotkey: readonly string[]): string {
     .join(trans('toaster_hotkey_separator'))
 }
 
+/** Inline styles of a message in place of a list */
+export const centered = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '40px 16px', textAlign: 'center' } as const
+
 /** Inline styles that hide text from sight but not from screen readers */
 export const srOnly = {
   position: 'absolute',

@@ -21,7 +21,7 @@ import {
   type HoursEditing,
   type PreferenceLabelName,
 } from '../preferences/helpers'
-import { srOnly, translator } from '../support/text'
+import { centered, srOnly, translator } from '../support/text'
 
 const props = withDefaults(defineProps<{
   /** Text of the component, in place of the `preferences_` translations */
@@ -134,22 +134,21 @@ function changeTime(day: PreferenceWeekday, index: number, field: 'start' | 'end
 }
 
 const hint = { display: 'block', fontSize: '0.8125rem', fontWeight: 400, opacity: 'var(--v-medium-emphasis-opacity)' }
-const center = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '40px 16px', textAlign: 'center' } as const
 </script>
 
 <template>
   <div data-inbox-preferences>
-    <div v-if="status === 'error'" data-inbox-preferences-error :style="center">
+    <div v-if="status === 'error'" data-inbox-preferences-error :style="centered">
       <p role="alert" style="margin: 0">{{ t('error') }}</p>
       <VBtn variant="tonal" @click="load">{{ t('retry') }}</VBtn>
     </div>
 
-    <div v-else-if="status !== 'ready' && categories.length === 0" role="status" :style="center">
+    <div v-else-if="status !== 'ready' && categories.length === 0" role="status" :style="centered">
       <VProgressCircular indeterminate size="28" width="3" aria-hidden="true" />
       <span :style="srOnly">{{ t('loading') }}</span>
     </div>
 
-    <div v-else-if="categories.length === 0" data-inbox-preferences-empty :style="center">
+    <div v-else-if="categories.length === 0" data-inbox-preferences-empty :style="centered">
       <slot name="empty">
         <p style="margin: 0; opacity: var(--v-medium-emphasis-opacity)">{{ t('empty') }}</p>
       </slot>
