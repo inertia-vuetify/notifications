@@ -18,18 +18,11 @@ defineProps<{
 
 /*
  * The tooltip mounts when the pointer or the focus first reaches the button: an overlay per button made up 40% of the
- * time a panel with 50 notifications took to open. A `pointerenter` comes before the `mouseenter` and `touchstart` that
- * the tooltip listens to, so it opens by itself, but the first focus is over by then and has to open it.
+ * time a panel with 50 notifications took to open. Vue renders between two listeners of a browser event, so the tooltip
+ * listens in time to open by itself: `pointerenter` comes before `mouseenter` and `touchstart`, and the capture phase of
+ * `focus` before the listener that Vuetify adds.
  */
 const tooltipMounted = shallowRef(false)
-const tooltipOpen = shallowRef(false)
-
-function onFocus(event: FocusEvent): void {
-  if (tooltipMounted.value) return
-
-  tooltipMounted.value = true
-  tooltipOpen.value = (event.target as HTMLElement).matches(':focus-visible')
-}
 </script>
 
 <template>
@@ -40,9 +33,9 @@ function onFocus(event: FocusEvent): void {
     :aria-label="label"
     :aria-keyshortcuts="shortcut"
     @pointerenter="tooltipMounted = true"
-    @focus="onFocus"
+    @focus.capture="tooltipMounted = true"
   >
     <VIcon :icon="icon" :size="iconSize" />
-    <VTooltip v-if="tooltipMounted" v-model="tooltipOpen" activator="parent" location="top" :text="(tooltip ?? label) + (shortcut ? ` (${shortcut})` : '')" />
+    <VTooltip v-if="tooltipMounted" activator="parent" location="top" :text="(tooltip ?? label) + (shortcut ? ` (${shortcut})` : '')" />
   </VBtn>
 </template>

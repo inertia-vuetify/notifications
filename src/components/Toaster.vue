@@ -162,8 +162,9 @@ function onFocusin(toast: Toast, event: FocusEvent): void {
 function onFocusout(event: FocusEvent): void {
   if (event.relatedTarget instanceof Element && ownToast(event.relatedTarget) !== undefined) return
 
-  // The user moved focus elsewhere, so a toast that closes later does not send it back
-  returnFocus = null
+  // The user moved focus elsewhere, so a toast that closes later does not send it back. When the window loses focus, the
+  // toast stays the active element and gets its focus back.
+  if (document.activeElement !== event.target) returnFocus = null
   leaveFocus()
 }
 
@@ -278,18 +279,18 @@ function clearRegions(): void {
 }
 
 function announceMessages(): void {
+  announceTimer = undefined
   clearTimeout(clearTimer)
-  // Emptied first, so the same text is announced again
-  if (polite.value !== '' || assertive.value !== '') {
-    clearRegions()
-    announceTimer = setTimeout(announceMessages, BATCH_DELAY)
-    return
+  clearTimer = setTimeout(clearRegions, CLEAR_DELAY)
+
+  for (const [region, texts] of [[polite, messages.polite], [assertive, messages.assertive]] as const) {
+    if (texts.length === 0) continue
+    // Emptied first, so the same text is announced again. The other region keeps its text.
+    if (region.value === '') region.value = texts.splice(0).join(' ')
+    else region.value = ''
   }
 
-  announceTimer = undefined
-  polite.value = messages.polite.splice(0).join(' ')
-  assertive.value = messages.assertive.splice(0).join(' ')
-  clearTimer = setTimeout(clearRegions, CLEAR_DELAY)
+  scheduleAnnouncement()
 }
 
 function scheduleAnnouncement(): void {

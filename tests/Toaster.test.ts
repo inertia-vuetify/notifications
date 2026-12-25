@@ -68,6 +68,44 @@ describe('Toaster', () => {
     expect(region().querySelector('[aria-live="polite"]')?.textContent).toBe('')
   })
 
+  it('leaves a polite announcement alone when an error follows it, and repeats the same text', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    await settle(200)
+    const text = (politeness: string) => region().querySelector(`[aria-live="${politeness}"]`)?.textContent
+
+    toast.success('Saved')
+    await settle(100)
+    toast.error('Failed')
+    await settle(60)
+    expect([text('polite'), text('assertive')]).toEqual(['Success: Saved.', 'Error: Failed.'])
+
+    toast.error('Failed', { id: 'again' })
+    await settle(60)
+    expect([text('polite'), text('assertive')]).toEqual(['Success: Saved.', ''])
+    await settle(60)
+    expect(text('assertive')).toBe('Error: Failed.')
+  })
+
+  it('returns focus also after the window lost and got back its focus', async () => {
+    const input = document.createElement('input')
+    document.body.append(input)
+    wrapper = mountWithVuetify(Toaster)
+    toast('Saved')
+    await settle()
+    input.focus()
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F8' }))
+
+    // The toast stays the active element meanwhile
+    const element = toasts()[0]!
+    element.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    element.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle(50)
+
+    expect(document.activeElement).toBe(input)
+    input.remove()
+  })
+
   it('replaces a toast that has the same id', async () => {
     wrapper = mountWithVuetify(Toaster)
     toast.loading('Importing…', { id: 'import' })
