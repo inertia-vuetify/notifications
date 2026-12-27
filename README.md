@@ -1,5 +1,9 @@
 # Inertia Vuetify Notifications
 
+[![Latest Version on npm](https://img.shields.io/npm/v/@inertia-vuetify/notifications.svg?style=for-the-badge)](https://www.npmjs.com/package/@inertia-vuetify/notifications)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/inertia-vuetify/notifications/ci.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/inertia-vuetify/notifications/actions?query=workflow%3ACI+branch%3Amain)
+[![Total Downloads](https://img.shields.io/npm/dt/@inertia-vuetify/notifications.svg?style=for-the-badge)](https://www.npmjs.com/package/@inertia-vuetify/notifications)
+
 Vuetify components for [Inertia Notifications](https://inertiaui.com/inertia-notifications/docs) by Pascal Baljet: toasts, a notification center, a notifications page, notification preferences and Web Push for Laravel and Inertia, rendered with Vuetify in your app's theme. No Tailwind CSS needed.
 
 ![Toasts](./docs/screenshots/toasts.png)
