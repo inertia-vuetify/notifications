@@ -167,6 +167,70 @@ describe('Toaster', () => {
     expect(reachedDocument).not.toHaveBeenCalled()
   })
 
+  describe('Tab at the edges of a toast', () => {
+    const press = (target: HTMLElement, options: KeyboardEventInit = {}) => {
+      target.focus()
+      const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true, ...options })
+      target.dispatchEvent(event)
+      return event
+    }
+
+    async function show(options: Parameters<typeof toast>[1] = {}, dialog = true) {
+      const dialogOpen = ref(dialog)
+      wrapper = mountWithVuetify({
+        components: { Toaster, VDialog },
+        setup: () => ({ dialogOpen }),
+        template: '<Toaster /><VDialog v-model="dialogOpen"><button>In the dialog</button></VDialog>',
+      })
+      toast('Message archived', { duration: null, actions: [{ label: 'Undo', onClick: () => new Promise(() => {}) }], ...options })
+      await settle()
+      const root = toasts()[0]!
+      return { dialogOpen, root, action: root.querySelector<HTMLElement>('[data-toast-action]')!, close: root.querySelector<HTMLElement>('[data-toast-dismiss]')! }
+    }
+
+    it('wraps inside the toast while a dialog is open', async () => {
+      const { root, action, close } = await show()
+
+      expect(press(close).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(root)
+      expect(press(root, { shiftKey: true }).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(close)
+
+      // The browser moves focus between the controls
+      expect(press(root).defaultPrevented).toBe(false)
+      expect(press(action).defaultPrevented).toBe(false)
+      expect(press(action, { shiftKey: true }).defaultPrevented).toBe(false)
+    })
+
+    it('wraps from a button that cannot be tabbed to while its action runs', async () => {
+      const { root, action, close } = await show()
+      close.remove()
+      action.focus()
+      action.click()
+      await settle()
+      expect(action.tabIndex).toBe(-1)
+
+      expect(press(action).defaultPrevented).toBe(true)
+      expect(document.activeElement).toBe(root)
+    })
+
+    it('leaves the toast when no dialog is open', async () => {
+      const { dialogOpen, root, close } = await show()
+      dialogOpen.value = false
+      await settle()
+
+      expect(press(close).defaultPrevented).toBe(false)
+      expect(press(root, { shiftKey: true }).defaultPrevented).toBe(false)
+    })
+
+    it('leaves a toast that cannot be dismissed, which has no other way out', async () => {
+      const { root, action } = await show({ dismissible: false })
+
+      expect(press(action).defaultPrevented).toBe(false)
+      expect(press(root, { shiftKey: true }).defaultPrevented).toBe(false)
+    })
+  })
+
   it('focuses the newest toast with the shortcut, wherever it shows', async () => {
     wrapper = mountWithVuetify(Toaster)
     toast('Older', { position: 'top-left' })

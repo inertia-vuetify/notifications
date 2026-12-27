@@ -125,9 +125,40 @@ function onKeydownCapture(event: KeyboardEvent): void {
   emit('dismiss', 'escape')
 }
 
+const TABBABLE = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]'
+
 function onKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Tab') return
+
   // An open dialog traps focus with a listener on the document, which would pull it out of the toast
-  if (event.key === 'Tab') event.stopPropagation()
+  event.stopPropagation()
+  if (!event.defaultPrevented && !event.ctrlKey && !event.altKey && !event.metaKey) keepTabInside(event)
+}
+
+/*
+ * While a dialog is open, Tab goes around inside the toast, as it does inside the dialog: past the last control comes the
+ * toast itself. Escape is the way out, so a toast that cannot be dismissed lets Tab leave.
+ */
+function keepTabInside(event: KeyboardEvent): void {
+  const root = contentEl.value
+  const active = document.activeElement
+  if (!root || !active || !props.toast.dismissible || !document.querySelector('.v-overlay--active[aria-modal="true"]')) return
+
+  const controls = [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(element => element.tabIndex >= 0
+    && !element.matches(':disabled')
+    && !element.closest('[inert]')
+    // jsdom has no checkVisibility
+    && (element.checkVisibility?.({ visibilityProperty: true }) ?? true))
+
+  // By position, as the focused button of a running action is not among the controls
+  const atEdge = event.shiftKey
+    ? active === root
+    : !controls.some(element => active.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)
+  if (!atEdge) return
+
+  event.preventDefault()
+  const target = event.shiftKey ? controls.at(-1) ?? root : root
+  target.focus()
 }
 
 // The snackbar closes itself after a swipe

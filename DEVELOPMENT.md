@@ -5,7 +5,7 @@
 The demo-app is configured to use the local package with HMR support for efficient development.
 
 Use Node 24 LTS for package and demo validation, matching CI and release tooling.
-The demo runs Laravel 13 with the Inertia 3 Laravel adapter and Laravel Boost 2.
+The demo runs Laravel 13 with the Inertia 3 Laravel adapter.
 Its Composer platform targets PHP 8.3, Laravel 13's minimum, so updates on newer
 PHP installations preserve the declared minimum version.
 
