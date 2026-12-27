@@ -86,7 +86,7 @@ From `demo-app/`:
 
 Typical local validation for package changes (Node 24, as in CI):
 1. `npm run typecheck` (covers `src/`, `tests/`, and the Vite configs)
-2. `npm test`
+2. `npm test` (one file: `npx vitest run tests/helpers.test.ts`)
 3. `npm run build` then `npm run lint:package` (publint + are-the-types-wrong on the packed output)
 4. Manual demo check in `demo-app` for behavior-sensitive changes
 
@@ -96,7 +96,7 @@ Typical local validation for package changes (Node 24, as in CI):
 - Keep TypeScript strict; avoid `any` unless unavoidable for third-party type limitations.
 - Do not weaken public types to bypass compile errors; fix root typing issues instead.
 - Prefer explicit, readable transformations over clever abstractions.
-- Keep plugin logic side-effect free outside expected router event subscriptions.
+- Keep package code side-effect free outside expected router event subscriptions.
 - Do not hand-edit `dist/*`; regenerate via build.
 
 ## 7) Change Rules by File Type
