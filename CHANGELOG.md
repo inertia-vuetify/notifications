@@ -1,5 +1,37 @@
 # Changelog
 
+## [4.1.0](https://github.com/inertia-vuetify/notifications/compare/v4.0.0...v4.1.0) (2026-12-27)
+
+
+### Features
+
+* ship translations for the toast strings ([f2c7c82](https://github.com/inertia-vuetify/notifications/commit/f2c7c82a611974bca54c97c63efd4e335db95d77))
+
+
+### Bug Fixes
+
+* **inbox:** keep keyboard focus after resuming below a custom header ([bad790d](https://github.com/inertia-vuetify/notifications/commit/bad790df99cc58eb7955be312b7728781210d4fd))
+* **inbox:** keep keyboard focus in the list when the selection bar leaves ([aff3796](https://github.com/inertia-vuetify/notifications/commit/aff379614760500cb8ecd140114a1b3596b11e91))
+* **inbox:** keep keyboard focus in the list when the selection bar leaves ([3d7c293](https://github.com/inertia-vuetify/notifications/commit/3d7c293565f259bc79f7b8c09475987374afd3c2)), refs [#19](https://github.com/inertia-vuetify/notifications/issues/19)
+* **inbox:** keep the panel open and keyboard focus inside it ([932c67a](https://github.com/inertia-vuetify/notifications/commit/932c67a8eeffa51b3430842444c2fe9502b303fe))
+* **inbox:** keep the panel open when a toast is clicked from any state ([6124454](https://github.com/inertia-vuetify/notifications/commit/6124454de12524eef354f388358d57591c57e5c0))
+* keep focus return, announcements and tooltip defaults as they were ([c453c4e](https://github.com/inertia-vuetify/notifications/commit/c453c4eeece21c0efc2c76911ea34632a3ee4513))
+* **preferences:** show the saved time again when a time field is cleared ([c67f138](https://github.com/inertia-vuetify/notifications/commit/c67f1381bc6791c63e6949bf607bd026b8c11edf))
+* **toaster:** keep a closing toast's stacking position while it fades ([1b34c6c](https://github.com/inertia-vuetify/notifications/commit/1b34c6ce706d69feef9f7c58df8b6c8a7d89ccec))
+* **toaster:** keep Tab inside a toast while a dialog is open ([f8d5898](https://github.com/inertia-vuetify/notifications/commit/f8d589874adbf42021fdbebf2727fe9129996ba4))
+* **toaster:** keep Tab inside a toast while a dialog is open ([2bc0742](https://github.com/inertia-vuetify/notifications/commit/2bc07426a976ba9f1cf93c407df7db28ba412f85))
+* **toaster:** keep the newest toast on top while a dialog is open ([0f5ebc1](https://github.com/inertia-vuetify/notifications/commit/0f5ebc182c9dccf0fe67f2fdacf889eb2c6c4f7c)), refs [#15](https://github.com/inertia-vuetify/notifications/issues/15)
+* **toaster:** keep the snackbar's own z-index low ([22b0a82](https://github.com/inertia-vuetify/notifications/commit/22b0a82a812aecdf6ad159813627c7910975edc7))
+* **toaster:** keep timers, focus, stacking and announcements right while toasts close and arrive ([4ae6c48](https://github.com/inertia-vuetify/notifications/commit/4ae6c48949bcfe261dd0443ab275611867d1d386))
+* **toaster:** place overlays opened in a toast above it and honor z-index ([d1876d3](https://github.com/inertia-vuetify/notifications/commit/d1876d39228d7d220cc5ff911452da580987b776))
+* **toaster:** resume the timers when the hovered toast closes ([27905db](https://github.com/inertia-vuetify/notifications/commit/27905db00f7474b336d50219cbfe5f0ffa0c8474))
+
+
+### Performance Improvements
+
+* **inbox:** mount tooltips on demand, with one icon button and one snooze menu ([b706cfb](https://github.com/inertia-vuetify/notifications/commit/b706cfbddb254ac65a424f5923c681a55b13d5e1))
+* **inbox:** render only the notifications that a selection or change concerns ([9b06d9e](https://github.com/inertia-vuetify/notifications/commit/9b06d9e8161d158addaacb7cc60d83602fad99be))
+
 ## [4.0.0](https://github.com/inertia-vuetify/notifications/compare/v3.0.0...v4.0.0) (2026-12-15)
 
 

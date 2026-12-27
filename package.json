@@ -1,6 +1,6 @@
 {
     "name": "@inertia-vuetify/notifications",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "description": "Vuetify components for Inertia Notifications: toasts, a notification center, preferences and Web Push",
     "type": "module",
     "types": "./dist/index.d.ts",
