@@ -400,6 +400,43 @@ describe('a list of notifications', () => {
     expect((document.activeElement as HTMLElement).dataset.inboxId).toBe('3')
   })
 
+  it('keeps keyboard focus in the list when the selection bar leaves', async () => {
+    const all = ['1', '2', '3', '4'].map(id => item(id))
+    // The store applies a change at once, before the server answers
+    vi.spyOn(inboxStore, 'batch').mockImplementation(async (action, items) => {
+      if (action !== 'read') showState({ items: all.filter(candidate => !items.includes(candidate)) })
+    })
+    showState({ items: all })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true, snooze } })
+    await settle(50)
+    const focusAfter = async (ids: string[], control: string) => {
+      showState({ items: all })
+      await settle()
+      for (const id of ids) panel()!.querySelector<HTMLElement>(`[data-inbox-id="${id}"] [data-inbox-select] input`)!.click()
+      await settle()
+      const button = panel()!.querySelector<HTMLElement>(`[data-inbox-selection] ${control}`)!
+      button.focus()
+      button.click()
+      await settle(50)
+      if (control.includes('snooze')) {
+        option('batch-snooze')!.focus()
+        option('batch-snooze')!.click()
+        await settle(50)
+      }
+      expect(panel()!.querySelector('[data-inbox-selection]')).toBeNull()
+
+      return document.activeElement === panel()!.querySelector('.v-card') ? 'panel' : (document.activeElement as HTMLElement).dataset.inboxId
+    }
+
+    expect(await focusAfter(['2', '3'], '[data-inbox-batch="archive"]')).toBe('4')
+    expect(await focusAfter(['4'], '[data-inbox-batch="archive"]')).toBe('3')
+    expect(await focusAfter(['2'], '[data-inbox-batch="snooze"]')).toBe('3')
+    expect(await focusAfter(['2'], '[data-inbox-batch="read"]')).toBe('2')
+    expect(await focusAfter(['3'], '[data-inbox-clear-selection]')).toBe('3')
+    expect(await focusAfter(['1', '2', '3', '4'], '[data-inbox-select-all] input')).toBe('1')
+    expect(await focusAfter(['1', '2', '3', '4'], '[data-inbox-batch="archive"]')).toBe('panel')
+  })
+
   it('loads the chosen tab and category, clears the selection with them, and runs the bulk actions', async () => {
     const load = vi.spyOn(inboxStore, 'load').mockResolvedValue()
     const markAllAsRead = vi.spyOn(inboxStore, 'markAllAsRead').mockResolvedValue()

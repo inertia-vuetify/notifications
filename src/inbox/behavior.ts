@@ -166,6 +166,21 @@ export function keepFocus(root: HTMLElement): () => void {
   }
 }
 
+/**
+ * Moves keyboard focus from the selection bar, which is about to leave the page, to the first notification that was
+ * selected. When that one leaves as well, such as when it was archived, `keepFocus` moves focus on. Focus from a mouse
+ * stays where it is, because moving it could scroll the list.
+ */
+export function leaveSelectionBar(root: HTMLElement, selected: readonly string[]): void {
+  if (!root.querySelector('[data-inbox-selection] :focus-visible')) return
+
+  const items = [...root.querySelectorAll<HTMLElement>('[data-inbox-item]')]
+  // Those in a collapsed thread are not on the page
+  const first = items.find(item => selected.includes(item.dataset.inboxId ?? ''))
+
+  ;(first ?? root).focus({ preventScroll: first === undefined })
+}
+
 /** The notification, and its action, that a click opens or runs: a click on its link or on one of its actions */
 export function clickTarget(event: Pick<Event, 'target'>, items: readonly InboxItem[]): { item: InboxItem, action?: ToastAction<InboxItem> } | undefined {
   const target = event.target instanceof Element ? event.target : null
