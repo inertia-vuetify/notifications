@@ -144,4 +144,4 @@ Do not leave docs for later when user-visible behavior changes.
 
 ## 12) External Documentation Lookup
 
-When you need framework/library API references (Vuetify, Inertia, Vue, Vite, Laravel integration details), use Context7 MCP to verify current behavior before implementing uncertain changes.
+When you need framework/library API references (Vuetify, Inertia, Vue, Vite, Laravel integration details), use Context7 MCP if available, otherwise the official docs, to verify current behavior before implementing uncertain changes.
