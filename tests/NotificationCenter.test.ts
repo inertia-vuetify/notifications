@@ -193,23 +193,63 @@ describe('NotificationCenter', () => {
     expect(open).toHaveBeenCalledOnce()
   })
 
-  it('stays open when a toast is clicked, and closes on a click elsewhere', async () => {
-    showState({ items: [item('1')] })
-    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
-    await settle(50)
-    document.body.insertAdjacentHTML('beforeend', '<div data-toast-id="1"><button>Dismiss</button></div><button data-outside></button>')
-    const press = async (selector: string) => {
+  describe('with a toast', () => {
+    const press = (selector: string) => {
       const target = document.querySelector(selector)!
       target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
       target.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-      await settle(100)
     }
 
-    await press('[data-toast-id] button')
-    expect(inboxStore.closed).not.toHaveBeenCalled()
-    await settle(250)
-    await press('[data-outside]')
-    expect(inboxStore.closed).toHaveBeenCalledOnce()
+    beforeEach(async () => {
+      showState({ items: [item('1')], canPause: true, pausePresets: [30] })
+      wrapper = mountWithVuetify(NotificationCenter, { props: { open: true } })
+      await settle(50)
+      document.body.insertAdjacentHTML('beforeend', '<div data-toast-id="1"><button>Dismiss</button></div><button data-outside></button>')
+    })
+
+    it('stays open when the toast is clicked, and closes on a click elsewhere right after it', async () => {
+      press('[data-toast-id] button')
+      await settle(100)
+      expect(inboxStore.closed).not.toHaveBeenCalled()
+
+      press('[data-outside]')
+      await settle(100)
+      expect(inboxStore.closed).toHaveBeenCalledOnce()
+    })
+
+    it.each(['[data-inbox-menu-button]', '[data-inbox-snooze]'])('stays open when the toast is clicked while the menu of %s is open', async (button) => {
+      panel()!.querySelector<HTMLElement>(button)!.click()
+      await settle(50)
+      press('[data-toast-id] button')
+      await settle(300)
+
+      expect(inboxStore.closed).not.toHaveBeenCalled()
+    })
+
+    it('stays open when the clicked button replaces its toast', async () => {
+      const button = document.querySelector('[data-toast-id] button')!
+      button.addEventListener('click', () => button.remove())
+      press('[data-toast-id] button')
+      await settle(300)
+
+      expect(inboxStore.closed).not.toHaveBeenCalled()
+    })
+  })
+
+  it('keeps keyboard focus in the panel after resuming below a custom header', async () => {
+    const resume = vi.spyOn(inboxStore, 'resume').mockImplementation(async () => showState({ canPause: true, pausedUntil: null }))
+    showState({ canPause: true, pausedUntil: '2099-01-01T00:00:00Z' })
+    wrapper = mountWithVuetify(NotificationCenter, { props: { open: true }, slots: { header: '<h2>Custom</h2>' } })
+    await settle(50)
+
+    const button = panel()!.querySelector<HTMLElement>('[data-inbox-resume]')!
+    button.focus()
+    button.click()
+    await settle(50)
+
+    expect(resume).toHaveBeenCalledOnce()
+    expect(panel()!.querySelector('[data-inbox-resume]')).toBeNull()
+    expect(panel()!.contains(document.activeElement)).toBe(true)
   })
 
   it('keeps keyboard focus in the panel after marking all as read, pausing and resuming', async () => {

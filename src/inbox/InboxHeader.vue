@@ -109,7 +109,12 @@ async function choose(run: () => void): Promise<void> {
   run()
 }
 
-const focusMenuButton = (): void => menu.value?.activatorEl?.focus()
+// A custom header has no menu
+function focusMenuButton(): void {
+  const button = menu.value?.activatorEl
+  if (button) button.focus()
+  else props.list.focusRoot()
+}
 
 const resume = (): void => void inboxStore.resume()
 

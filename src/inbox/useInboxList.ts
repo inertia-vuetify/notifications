@@ -124,6 +124,7 @@ export function useInboxList({ component, props, emit, state, filter, category, 
     selectedItems,
     select,
     showHeld: (): void => arrivals?.reveal(),
+    focusRoot: (): void => root.value?.focus({ preventScroll: true }),
     // For the capture phase: it runs before the click reaches the notification, so a listener may prevent it
     onClick(event: MouseEvent): void {
       const target = clickTarget(event, items.value)
