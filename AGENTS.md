@@ -52,7 +52,7 @@ Upstream keeps its interaction code internal, so we rebuild it: toast stacking a
 
 - Each toast is a real `VSnackbar` with `timeout="-1"`: upstream's store closes toasts. `Toaster.vue` computes the stack offsets itself, since `VSnackbarQueue` cannot be driven by an external store.
 - Each toast sets its own `z-index` from its queue position, far above Vuetify's overlay stack: the stack sets an overlay's z-index once, when it opens, so the toasts' order would depend on when they opened. A `z-index` attribute on the `Toaster` replaces the base. The snackbar's own `z-index` prop stays low: up to Vuetify 4.2 snackbars are entries of the overlay stack, and a dialog opened later would be placed above a high prop.
-- A toast stops Tab and Escape `keydown` from propagating: Vuetify's dialog focus trap listens on `document`, and overlays close on Escape from `window`.
+- A toast stops Tab and Escape `keydown` from propagating: Vuetify's dialog focus trap listens on `document`, and overlays close on Escape from `window`. While a dialog is open, a toast wraps Tab inside itself, except one with `dismissible: false`: Escape does not close it, so wrapping would trap the keyboard.
 - Announcements go through two visually hidden live regions teleported to the body, not through the snackbars. Screen readers miss text that comes with its region or is replaced right away, so messages wait and are joined, as upstream's announcer does.
 - Focus in a toast pauses every timer. So a mouse that dismisses a toast must not move focus to the next one, while a key or a finger does.
 
@@ -61,7 +61,7 @@ Upstream keeps its interaction code internal, so we rebuild it: toast stacking a
 - An option of both lists goes into `InboxListProps`, and reaches the notifications through `itemProps` in `ItemGroup.vue`, whose result a custom `item` slot receives too.
 - `IconButton` mounts its tooltip on the first hover or focus: a mounted overlay per button is what made opening the panel slow.
 - The panel is a `VMenu` with `role="dialog"` and `close-on-content-click` off. Menus inside it also turn that off and close themselves, because a content click in a child menu closes its parent menus. They also focus their button before they run a choice: Vuetify returns no focus to a button inside another overlay, and `keepFocus` only follows focus in the list.
-- Vuetify's menu treats a click on a toast as a click outside. The panel ignores such a close; an application's own menus still close.
+- Vuetify's menu treats a click on a toast as a click outside. The panel ignores a close while the latest input was on a toast, since Vuetify asks later and without the event; an application's own menus still close.
 - `NotificationCenter` calls `inboxStore.opened()` and `closed()` in pairs, also on unmount, with `markAllAsSeen: false`. `trackSeen` marks what was visible for a second, in batches.
 - Arrivals while the list is scrolled are held behind the "N new" pill (`holdArrivals`).
 - `NotificationList` renders the page prop through Inertia's `<InfiniteScroll>` and merges it with the store (`listItems`).
@@ -116,7 +116,7 @@ Typical local validation for package changes (Node 24, as in CI):
 
 For non-trivial changes, verify in the demo:
 - Toasts flashed from Laravel, sent in a JSON response and shown from the browser appear once, and not again on back navigation
-- A toast above an open `VDialog` stays clickable, keeps Tab inside, and Escape closes only the toast
+- A toast above an open `VDialog` stays clickable, keeps Tab inside, and Escape closes only the toast. One with `dismissible: false` lets Tab leave
 - The bell's count and label follow the inbox; the panel opens as a dialog, and keyboard navigation and each action work
 - A choice in a menu inside the panel leaves the panel open
 - Actions the server's config does not offer show no control

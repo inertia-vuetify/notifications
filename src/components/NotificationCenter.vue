@@ -156,6 +156,7 @@ let stopNavigate: (() => void) | undefined
 
 onMounted(() => {
   if (open.value) onOpenChange(true)
+  INPUTS.forEach(type => window.addEventListener(type, onInput, true))
 
   // A visit to another page, such as by opening a notification, closes the panel
   stopNavigate = router.on('navigate', () => {
@@ -165,6 +166,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopNavigate?.()
+  INPUTS.forEach(type => window.removeEventListener(type, onInput, true))
   if (open.value) inboxStore.closed(options)
 })
 
@@ -182,15 +184,17 @@ function onAfterEnter(): void {
   if (panel.value && !panel.value.contains(document.activeElement)) panel.value.focus({ preventScroll: true })
 }
 
-// Vuetify's menu takes a click on a toast for a click outside it, and asks to close twice: at once and 40 ms later
-let toastClickedAt = 0
+// Vuetify's menu takes a click on a toast for a click outside it. It asks to close up to 80 ms later, without the event,
+// and by then the click may have replaced the toast. So the target is looked at before anything handles the event.
+const INPUTS = ['pointerdown', 'click', 'keydown'] as const
+let lastInputOnToast = false
 
-function onClickOutside(event: Event): void {
-  if (event.target instanceof Element && event.target.closest('[data-toast-id]')) toastClickedAt = Date.now()
+function onInput(event: Event): void {
+  lastInputOnToast = event.target instanceof Element && event.target.closest('[data-toast-id]') !== null
 }
 
 function onMenuModel(isOpen: boolean): void {
-  if (isOpen || Date.now() - toastClickedAt > 300) open.value = isOpen
+  if (isOpen || !lastInputOnToast) open.value = isOpen
 }
 
 const close = (): void => void (open.value = false)
@@ -211,7 +215,6 @@ function viewAll(event: MouseEvent): void {
     :offset="8"
     :content-props="{ 'id': ids.panel, 'role': 'dialog', 'aria-labelledby': ids.title, 'data-inbox-panel': '' }"
     @update:model-value="onMenuModel"
-    @click:outside="onClickOutside"
     @after-enter="onAfterEnter"
   >
     <template #activator="{ props: activator }">
