@@ -11,7 +11,7 @@ import {
 import { computed, proxyRefs, shallowRef, watch, type Ref } from 'vue'
 import { iconFor, type NotificationIcons } from '../icons'
 import { translator } from '../support/text'
-import { clickTarget, handleListKeydown, holdArrivals, keepFocus, trackSeen, useNow, whileRendered, type ArrivalHold } from './behavior'
+import { clickTarget, handleListKeydown, holdArrivals, keepFocus, leaveSelectionBar, trackSeen, useNow, whileRendered, type ArrivalHold } from './behavior'
 import type { LabelName } from './helpers'
 
 /** The props that the `NotificationCenter` and the `NotificationList` share */
@@ -82,6 +82,11 @@ export function useInboxList({ component, props, emit, state, filter, category, 
   const selectedIds = shallowRef<readonly string[]>([])
   const selectedItems = computed(() => items.value.filter(item => selectedIds.value.includes(item.id)))
   const select = (ids: readonly string[]): void => void (selectedIds.value = ids)
+
+  // Before the render that removes the selection bar, whatever emptied the selection
+  watch(selectedItems, (selected, before) => {
+    if (selected.length === 0 && root.value) leaveSelectionBar(root.value, before.map(item => item.id))
+  })
 
   let arrivals: ArrivalHold | undefined
 

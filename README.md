@@ -181,7 +181,7 @@ A bell button (`VBtn` with a `VBadge`) that opens a panel with the user's notifi
 
 `v-model:open` opens and closes the panel. Events: `item-click` and `action`, both with a click event whose `preventDefault()` keeps the panel from acting. Slots: `trigger`, `badge`, `header`, `tab`, `item`, `empty`, `loading`, `error`, `footer`. Other attributes go to the bell `VBtn`.
 
-Keyboard: J and K or the arrow keys move between notifications. U marks the focused one read or unread, E archives it, H snoozes it, X selects it, Enter opens it.
+Keyboard: J and K or the arrow keys move between notifications. U marks the focused one read or unread, E archives it, H snoozes it, X selects it, Enter opens it. When the focused notification or the selection bar leaves, focus stays in the list.
 
 ## NotificationList
 
