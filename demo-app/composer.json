@@ -43,6 +43,8 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
+            "npm ci --prefix ..",
+            "npm run build --prefix ..",
             "npm install",
             "npm run build"
         ],
