@@ -136,4 +136,19 @@ describe('in an Inertia application', () => {
     expect(item().dataset.read).toBe('false')
     expect(document.querySelector('.v-overlay--active [data-toast-id]')?.textContent).toContain('could not be updated')
   })
+
+  it('moves focus from the selection bar of the page to the next notification when the selected ones are archived', async () => {
+    await boot('/notifications', page([notification('1'), notification('2'), notification('3')]))
+    server.hold = request => request.includes('/_inertia-notifications')
+
+    document.querySelector<HTMLElement>('[data-inbox-id="2"] [data-inbox-select] input')!.click()
+    await settle(20)
+    const archive = document.querySelector<HTMLElement>('[data-inbox-batch="archive"]')!
+    archive.focus()
+    archive.click()
+    await settle(20)
+
+    expect([...document.querySelectorAll<HTMLElement>('[data-inbox-item]')].map(item => item.dataset.inboxId)).toEqual(['1', '3'])
+    expect((document.activeElement as HTMLElement).dataset.inboxId).toBe('3')
+  })
 })

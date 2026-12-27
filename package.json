@@ -1,7 +1,7 @@
 {
     "name": "@inertia-vuetify/notifications",
     "version": "4.0.0",
-    "description": "Display Inertia flash messages using Vuetify snackbars",
+    "description": "Vuetify components for Inertia Notifications: toasts, a notification center, preferences and Web Push",
     "type": "module",
     "types": "./dist/index.d.ts",
     "exports": {
@@ -12,30 +12,6 @@
         "./lang": {
             "types": "./dist/lang.d.ts",
             "default": "./dist/lang.js"
-        },
-        "./lang/cs": {
-            "types": "./dist/lang/cs.d.ts",
-            "default": "./dist/lang/cs.js"
-        },
-        "./lang/de": {
-            "types": "./dist/lang/de.d.ts",
-            "default": "./dist/lang/de.js"
-        },
-        "./lang/en": {
-            "types": "./dist/lang/en.d.ts",
-            "default": "./dist/lang/en.js"
-        },
-        "./lang/fr": {
-            "types": "./dist/lang/fr.d.ts",
-            "default": "./dist/lang/fr.js"
-        },
-        "./lang/it": {
-            "types": "./dist/lang/it.d.ts",
-            "default": "./dist/lang/it.js"
-        },
-        "./lang/lt": {
-            "types": "./dist/lang/lt.d.ts",
-            "default": "./dist/lang/lt.js"
         }
     },
     "files": [

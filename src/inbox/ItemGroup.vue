@@ -1,45 +1,53 @@
 <script setup lang="ts">
 // A notification, and the other notifications of its group behind a toggle
-import type { IconResolverFn, InboxAction, InboxGroup, InboxItem, InboxLabels, SnoozeOption } from '@inertiaui/notifications-vue'
+import type { InboxGroup, InboxItem } from '@inertiaui/notifications-vue'
 import { shallowRef, useId, watch } from 'vue'
 import { VBtn } from 'vuetify/components'
 import NotificationItem, { type NotificationItemProps } from '../components/NotificationItem.vue'
-import type { NotificationIcons } from '../icons'
-import { labelText } from './helpers'
+import type { InboxList } from './useInboxList'
 
-const props = defineProps<{
-  group: InboxGroup
-  now: number
-  labels: Partial<InboxLabels>
-  icons: NotificationIcons
-  iconResolver?: IconResolverFn | null
-  locale?: string
-  pendingActions: Readonly<Record<string, number>>
-  snooze?: (now: Date) => SnoozeOption[]
-  allowedActions: readonly InboxAction[]
-  /** The IDs of the selected notifications, with `select`; without them, the items have no checkbox */
-  selected?: readonly string[]
-  select?: (id: string, selected: boolean) => void
-}>()
+const props = defineProps<{ list: InboxList, group: InboxGroup }>()
 
 defineSlots<{
   item?(props: NotificationItemProps): unknown
 }>()
 
+const isSelected = (item: InboxItem): boolean => props.list.state.selectable && props.list.selectedIds.includes(item.id)
+
+// One function per notification: a new one with each render would render every notification of the list again
+const selectionHandlers = new Map<string, (selected: boolean) => void>()
+
+function selectionHandler(id: string): (selected: boolean) => void {
+  let handler = selectionHandlers.get(id)
+  if (!handler) {
+    handler = (selected) => {
+      const others = props.list.selectedIds.filter(other => other !== id)
+      props.list.select(selected ? [...others, id] : others)
+    }
+    selectionHandlers.set(id, handler)
+  }
+
+  return handler
+}
+
 // The props of the built-in item, which a custom item receives too, so it may fall back to the built-in one
-const itemProps = (item: InboxItem): NotificationItemProps => ({
-  item,
-  now: props.now,
-  labels: props.labels,
-  icons: props.icons,
-  iconResolver: props.iconResolver,
-  locale: props.locale,
-  pendingAction: Object.hasOwn(props.pendingActions, item.id) ? props.pendingActions[item.id] : undefined,
-  snooze: props.snooze,
-  allowedActions: props.allowedActions,
-  selected: props.selected?.includes(item.id) ?? false,
-  onSelectedChange: props.select ? (selected: boolean) => props.select!(item.id, selected) : undefined,
-})
+const itemProps = (item: InboxItem): NotificationItemProps => {
+  const { props: options, state, now } = props.list
+
+  return {
+    item,
+    now,
+    labels: options.labels,
+    icons: options.icons,
+    iconResolver: options.iconResolver,
+    locale: options.locale,
+    pendingAction: Object.hasOwn(state.pendingActions, item.id) ? state.pendingActions[item.id] : undefined,
+    snooze: options.snooze,
+    allowedActions: state.allowedActions,
+    selected: isSelected(item),
+    onSelectedChange: state.selectable ? selectionHandler(item.id) : undefined,
+  }
+}
 
 const attrs = (item: InboxItem, nested = false) => ({
   'role': 'listitem',
@@ -55,7 +63,7 @@ const attrs = (item: InboxItem, nested = false) => ({
     marginTop: nested ? '8px' : undefined,
     [nested ? 'borderTop' : 'borderBottom']: 'thin solid rgba(var(--v-border-color), var(--v-border-opacity))',
     outlineOffset: '-2px',
-    background: props.selected?.includes(item.id) ? 'rgba(var(--v-theme-primary), var(--v-selected-opacity))' : undefined,
+    background: isSelected(item) ? 'rgba(var(--v-theme-primary), var(--v-selected-opacity))' : undefined,
   },
 })
 
@@ -84,7 +92,7 @@ watch(() => props.group.others.length === 0, (alone) => {
           data-inbox-group-toggle
           @click="expanded = !expanded"
         >
-          {{ expanded ? labelText(labels, 'showLess') : labelText(labels, 'showMore', { count: group.others.length }) }}
+          {{ expanded ? list.t('showLess') : list.t('showMore', { count: group.others.length }) }}
         </VBtn>
       </div>
       <div v-if="expanded" :id="id" role="list" style="padding-inline-start: 24px">

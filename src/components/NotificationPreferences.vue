@@ -16,14 +16,12 @@ import {
   editHours,
   hoursDays,
   otherDevices as otherDevicesOf,
-  preferenceText,
   pushDeviceView,
   type HoursEdit,
   type HoursEditing,
   type PreferenceLabelName,
-  type TranslatePreference,
 } from '../preferences/helpers'
-import { srOnly } from '../support/text'
+import { centered, srOnly, translator } from '../support/text'
 
 const props = withDefaults(defineProps<{
   /** Text of the component, in place of the `preferences_` translations */
@@ -63,7 +61,7 @@ const {
 } = usePreferences()
 const push = usePush()
 
-const t: TranslatePreference = (name, params) => preferenceText(props.labels, name, params)
+const t = translator<PreferenceLabelName>('preferences', () => props.labels)
 
 const FREQUENCY_LABELS: Record<PreferenceFrequency, PreferenceLabelName> = {
   instant: 'frequencyInstant',
@@ -125,30 +123,32 @@ function edit(change: HoursEdit): void {
   void setNotificationHours({ days: { [change.day]: sent } }).then(settled, settled)
 }
 
+// A listener makes the field show `model-value` and nothing else. Without one it keeps a cleared value to itself.
+const keepModel = (): void => {}
+
 function changeTime(day: PreferenceWeekday, index: number, field: 'start' | 'end', event: Event, current: string): void {
   const input = event.target as HTMLInputElement
-  if (input.value) edit({ kind: 'time', day, index, field, time: input.value })
+  if (input.value && input.value !== current) edit({ kind: 'time', day, index, field, time: input.value })
   // A range needs both times, so a cleared field shows its time again
   else input.value = current
 }
 
 const hint = { display: 'block', fontSize: '0.8125rem', fontWeight: 400, opacity: 'var(--v-medium-emphasis-opacity)' }
-const center = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '40px 16px', textAlign: 'center' } as const
 </script>
 
 <template>
   <div data-inbox-preferences>
-    <div v-if="status === 'error'" data-inbox-preferences-error :style="center">
+    <div v-if="status === 'error'" data-inbox-preferences-error :style="centered">
       <p role="alert" style="margin: 0">{{ t('error') }}</p>
       <VBtn variant="tonal" @click="load">{{ t('retry') }}</VBtn>
     </div>
 
-    <div v-else-if="status !== 'ready' && categories.length === 0" role="status" :style="center">
+    <div v-else-if="status !== 'ready' && categories.length === 0" role="status" :style="centered">
       <VProgressCircular indeterminate size="28" width="3" aria-hidden="true" />
       <span :style="srOnly">{{ t('loading') }}</span>
     </div>
 
-    <div v-else-if="categories.length === 0" data-inbox-preferences-empty :style="center">
+    <div v-else-if="categories.length === 0" data-inbox-preferences-empty :style="centered">
       <slot name="empty">
         <p style="margin: 0; opacity: var(--v-medium-emphasis-opacity)">{{ t('empty') }}</p>
       </slot>
@@ -349,6 +349,7 @@ const center = { display: 'flex', flexDirection: 'column', alignItems: 'center',
                 hide-details
                 data-inbox-notification-hours-start
                 style="width: 130px"
+                @update:model-value="keepModel"
                 @change="changeTime(day.day, index, 'start', $event, start)"
               />
               <span aria-hidden="true">–</span>
@@ -363,6 +364,7 @@ const center = { display: 'flex', flexDirection: 'column', alignItems: 'center',
                 hide-details
                 data-inbox-notification-hours-end
                 style="width: 130px"
+                @update:model-value="keepModel"
                 @change="changeTime(day.day, index, 'end', $event, end)"
               />
               <VBtn

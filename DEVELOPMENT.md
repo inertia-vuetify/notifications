@@ -139,11 +139,13 @@ The package's tests run against the real `@inertiaui/notifications-vue`.
 state. The component tests mount real Vuetify components in jsdom
 (`tests/support/mount.ts`), and show the inbox and preferences components a state
 through a spy on the store's `getSnapshot`, since the stores keep their state
-private. `tests/app.test.ts` boots a real Inertia app per test on the fake
+private. The Toaster and notification center suites run on fake timers, which
+`settle()` moves forward. jsdom has no layout, so `scrollIntoView()` of
+`tests/support/intersection.ts` tells the observers what shows: seen-tracking and
+infinite scroll. `tests/ssr.test.ts` renders every component in Node. `tests/app.test.ts` boots a real Inertia app per test on the fake
 backend of `tests/support/inertia.ts`, for what crosses the packages: flashed
-toasts, the shared inbox prop, real-time arrivals and saving. Layout,
-intersection (seen-tracking, the "new" button, infinite scroll) and focus order
-need the demo in a browser.
+toasts, the shared inbox prop, real-time arrivals and saving. Layout, hydration,
+native focus order, `:focus-visible` tooltips and touch need the demo in a browser.
 
 CI's `minimum` job runs the suite against the lowest peer versions, and a weekly `upstream` job installs the newest releases of
 `@inertiaui/notifications-vue`, Inertia and Vuetify in our peer ranges, because

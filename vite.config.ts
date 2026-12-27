@@ -2,8 +2,6 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
 
-const locales = ['cs', 'de', 'en', 'fr', 'it', 'lt']
-
 export default defineConfig({
   plugins: [
     vue(),
@@ -20,8 +18,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: 'src/index.ts',
-        lang: 'src/lang/index.ts',
-        ...Object.fromEntries(locales.map(locale => [`lang/${locale}`, `src/lang/${locale}.ts`])),
+        lang: 'src/lang.ts',
       },
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`,

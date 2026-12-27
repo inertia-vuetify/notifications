@@ -2,7 +2,6 @@ import {
   inboxStore,
   pauseEnd,
   pauseTime,
-  trans,
   type InboxAction,
   type InboxBatchAction,
   type InboxFilter,
@@ -13,9 +12,8 @@ import {
   type PausePreset,
   type ToastAction,
   type ToastActionMethod,
-  type TranslationValue,
 } from '@inertiaui/notifications-vue'
-import { format, own, safeHref } from '../support/text'
+import { own, safeHref, type Translate } from '../support/text'
 
 /*
  * The parts of the notification center that @inertiaui/notifications-vue keeps internal, written again here after its
@@ -23,17 +21,7 @@ import { format, own, safeHref } from '../support/text'
  */
 
 export type LabelName = keyof InboxLabels
-export type Labels = Readonly<Partial<Record<LabelName, TranslationValue>>>
-export type Translate = (name: LabelName, params?: Record<string, string | number>) => string
-
-const labelKey = (name: string): string => `inbox_${name.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)}`
-
-/** The text of a label: the override it was given, or else the `inbox_` translation */
-export function labelText(labels: Labels, name: LabelName, params: Record<string, string | number> = {}): string {
-  const given = own(labels, name)
-
-  return given === undefined ? trans(labelKey(name), params) : format(given, params)
-}
+export type InboxTranslate = Translate<LabelName>
 
 /** The badge text for a count: the count, or the maximum with a plus, such as "99+" */
 export function badgeText(count: number, max: number, locale?: string): string {
@@ -43,7 +31,7 @@ export function badgeText(count: number, max: number, locale?: string): string {
 }
 
 /** The accessible name of the bell, with the count when there are new notifications */
-export function bellLabel(t: Translate, count: number, max: number, locale?: string, paused = false): string {
+export function bellLabel(t: InboxTranslate, count: number, max: number, locale?: string, paused = false): string {
   const name = count > 0 ? t('bellNew', { count: badgeText(count, max, locale), number: count }) : t('bell')
 
   return paused ? t('bellPaused', { label: name }) : name
@@ -60,7 +48,7 @@ export function initials(name: string): string {
 }
 
 /** "Sophie and Liam" or "Sophie and 3 others", for a notification that several actors collapsed into */
-export function actorsText(t: Translate, item: InboxItem): string | undefined {
+export function actorsText(t: InboxTranslate, item: InboxItem): string | undefined {
   const [newest, other] = item.actors
   if (item.actorCount < 2 || !newest?.name) return undefined
   if (item.actorCount > 2) return t('actorsAndOthers', { name: newest.name, count: item.actorCount - 1 })
@@ -86,13 +74,13 @@ export function shownTabs(state: Pick<InboxState, 'tabs' | 'allowedActions'>): I
     (filter !== 'snoozed' || state.allowedActions.includes('snooze')) && (filter !== 'archived' || state.allowedActions.includes('archive')))
 }
 
-export function tabLabel(filter: InboxFilter, t: Translate, tabs: Readonly<Record<string, InboxTab>>): string {
+export function tabLabel(filter: InboxFilter, t: InboxTranslate, tabs: Readonly<Record<string, InboxTab>>): string {
   if (isBuiltIn(filter)) return t(filter)
 
   return own(tabs, filter)?.label ?? filter
 }
 
-export const emptyText = (filter: InboxFilter, t: Translate): string => t(isBuiltIn(filter) ? BUILT_IN[filter] : 'empty')
+export const emptyText = (filter: InboxFilter, t: InboxTranslate): string => t(isBuiltIn(filter) ? BUILT_IN[filter] : 'empty')
 
 /** What a list shows: while another list loads, the notifications it is known to have show right away */
 export function listState(status: InboxState['status'], shown: number): 'loading' | 'error' | 'empty' | 'items' {
@@ -113,7 +101,7 @@ export interface PauseOption {
   time: string
 }
 
-export function pauseOptions(presets: readonly PausePreset[], t: Translate, now: number, locale?: string): PauseOption[] {
+export function pauseOptions(presets: readonly PausePreset[], t: InboxTranslate, now: number, locale?: string): PauseOption[] {
   const duration = (minutes: number): string => {
     const unit = minutes % 60 === 0 ? 'hour' : 'minute'
 
@@ -189,8 +177,6 @@ export function listScope(
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const textOrNull = (value: unknown): string | null => (typeof value === 'string' ? value : null)
-
-export { safeHref }
 
 const METHODS: readonly ToastActionMethod[] = ['get', 'post', 'put', 'patch', 'delete']
 

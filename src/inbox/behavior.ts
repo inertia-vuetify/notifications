@@ -33,7 +33,7 @@ export function useNow(active: () => boolean = () => true): ShallowRef<number> {
 }
 
 /** Runs `setup` whenever the element is rendered, and what it returns once the element left or the component unmounts */
-export function whileRendered<T extends HTMLElement>(element: Ref<T | null | undefined>, setup: (element: T) => () => void): void {
+export function whileRendered<T extends HTMLElement>(element: Readonly<Ref<T | null | undefined>>, setup: (element: T) => () => void): void {
   let cleanup: (() => void) | undefined
 
   watch(element, (current) => {
@@ -103,8 +103,9 @@ export function handleListKeydown(event: KeyboardEvent, root: HTMLElement): void
     return
   }
 
-  const control = current?.querySelector<HTMLElement>(CONTROLS[shortcut])
-  if (!current || !control) return
+  // The first notification of a thread contains the others, whose controls are not its own
+  const control = [...current?.querySelectorAll<HTMLElement>(CONTROLS[shortcut]) ?? []].find(element => element.closest('[data-inbox-item]') === current)
+  if (!control) return
 
   event.preventDefault()
   control.click()
@@ -163,6 +164,21 @@ export function keepFocus(root: HTMLElement): () => void {
     root.removeEventListener('focusout', onFocusOut)
     observer?.disconnect()
   }
+}
+
+/**
+ * Moves keyboard focus from the selection bar, which is about to leave the page, to the first notification that was
+ * selected. When that one leaves as well, such as when it was archived, `keepFocus` moves focus on. Focus from a mouse
+ * stays where it is, because moving it could scroll the list.
+ */
+export function leaveSelectionBar(root: HTMLElement, selected: readonly string[]): void {
+  if (!root.querySelector('[data-inbox-selection] :focus-visible')) return
+
+  const items = [...root.querySelectorAll<HTMLElement>('[data-inbox-item]')]
+  // Those in a collapsed thread are not on the page
+  const first = items.find(item => selected.includes(item.dataset.inboxId ?? ''))
+
+  ;(first ?? root).focus({ preventScroll: first === undefined })
 }
 
 /** The notification, and its action, that a click opens or runs: a click on its link or on one of its actions */

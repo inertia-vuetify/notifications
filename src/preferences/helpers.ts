@@ -1,14 +1,12 @@
 import {
   relativeTime,
-  trans,
   type PreferenceNotificationHours,
   type PreferencesLabels,
   type PreferenceWeekday,
   type PushDeviceState,
-  type TranslationValue,
   type UsePush,
 } from '@inertiaui/notifications-vue'
-import { format, own } from '../support/text'
+import type { Translate } from '../support/text'
 
 /*
  * The parts of the preferences form that @inertiaui/notifications-vue keeps internal, written again here after its
@@ -16,22 +14,11 @@ import { format, own } from '../support/text'
  */
 
 export type PreferenceLabelName = keyof PreferencesLabels
-export type PreferenceLabels = Readonly<Partial<Record<PreferenceLabelName, TranslationValue>>>
-export type TranslatePreference = (name: PreferenceLabelName, params?: Record<string, string | number>) => string
 
-const labelKey = (name: string): string => `preferences_${name.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)}`
-
-/** The text of a label: the override it was given, or else the `preferences_` translation */
-export function preferenceText(labels: PreferenceLabels, name: PreferenceLabelName, params: Record<string, string | number> = {}): string {
-  const given = own(labels, name)
-
-  return given === undefined ? trans(labelKey(name), params) : format(given, params)
-}
-
-export const WEEKDAYS: readonly PreferenceWeekday[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+const WEEKDAYS: readonly PreferenceWeekday[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
 
 /** The name of a weekday in the locale, such as "Monday" */
-export const weekdayName = (day: PreferenceWeekday, locale?: string): string =>
+const weekdayName = (day: PreferenceWeekday, locale?: string): string =>
   // 1 January 2024 was a Monday
   new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + WEEKDAYS.indexOf(day)))
 
@@ -80,7 +67,7 @@ export interface HoursEditing {
   ranges: string[]
 }
 
-export interface HoursDay {
+interface HoursDay {
   day: PreferenceWeekday
   name: string
   ranges: [start: string, end: string][]
@@ -148,7 +135,7 @@ export function editHours(
 type PushLabel = Extract<PreferenceLabelName, `push${string}`>
 
 /** The device control in one state: its text, whether the text tells what to do, and its button */
-export interface PushDeviceView {
+interface PushDeviceView {
   state: PushDeviceState
   text: PushLabel
   hint: boolean
@@ -184,7 +171,7 @@ export function pushDeviceView(state: PushDeviceState | null, request: PushReque
   }
 }
 
-export interface OtherDevice {
+interface OtherDevice {
   id: number
   name: string
   active: string
@@ -192,7 +179,7 @@ export interface OtherDevice {
 }
 
 /** The devices other than this one, the most recently active first */
-export function otherDevices(devices: UsePush['devices']['value'], t: TranslatePreference, now: number, locale?: string): OtherDevice[] {
+export function otherDevices(devices: UsePush['devices']['value'], t: Translate<PreferenceLabelName>, now: number, locale?: string): OtherDevice[] {
   return (devices ?? [])
     .filter(device => !device.current)
     .map((device) => {
