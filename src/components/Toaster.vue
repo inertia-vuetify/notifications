@@ -118,8 +118,10 @@ watch(toasts, (current) => {
 const hovered = reactive(new Set<ToastPosition>())
 const focused = shallowRef(false)
 const leaveTimers = new Map<ToastPosition, ReturnType<typeof setTimeout>>()
+let hoveredToast: { id: string, position: ToastPosition } | undefined
 
-function onEnter(position: ToastPosition): void {
+function onEnter(position: ToastPosition, id: string): void {
+  hoveredToast = { id, position }
   clearTimeout(leaveTimers.get(position))
   hovered.add(position)
   pause('hover')
@@ -133,6 +135,18 @@ function onLeave(position: ToastPosition): void {
     if (hovered.size === 0) resume('hover')
   }, 300))
 }
+
+// A browser fires no pointerleave on a toast that leaves the page. When another toast moves under the pointer, its
+// pointerenter keeps the hover.
+watch(groups, (current) => {
+  if (!hoveredToast) return
+
+  const { id, position } = hoveredToast
+  if (current.some(group => group.position === position && group.toasts.some(toast => toast.id === id && toast.state === 'visible'))) return
+
+  hoveredToast = undefined
+  onLeave(position)
+})
 
 // The toast that has focus, to move focus on when it closes, and where focus was before it came to the toasts
 let focusedId: string | undefined
@@ -363,7 +377,7 @@ onBeforeUnmount(() => {
       @resize="sizes.set(item.toast.id, $event)"
       @dismiss="dismiss(item.toast.id, $event)"
       @action="(index, event) => runAction(item.toast.id, index, event)"
-      @enter="onEnter(group.position)"
+      @enter="onEnter(group.position, item.toast.id)"
       @leave="onLeave(group.position)"
       @focusin="onFocusin(item.toast, $event)"
       @focusout="onFocusout"

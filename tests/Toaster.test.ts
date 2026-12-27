@@ -304,6 +304,29 @@ describe('Toaster', () => {
     expect(onClose).toHaveBeenCalledWith('timeout')
   })
 
+  it('ends the hover when the hovered toast closes, unless the pointer is then over another toast', async () => {
+    wrapper = mountWithVuetify(Toaster)
+    const onClose = vi.fn()
+    toast('Older', { id: 'older', duration: 300, onClose })
+    toast('Middle', { id: 'middle', duration: null })
+    toast('Newest', { id: 'newest', duration: null })
+    await settle()
+    const byId = (id: string) => document.querySelector<HTMLElement>(`[data-toast-id="${id}"]`)!
+    const hover = (id: string) => byId(id).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+
+    // The browser fires no pointerleave on an element that leaves the page
+    hover('newest')
+    toast.dismiss('newest')
+    await settle(50)
+    hover('middle')
+    await settle(1500)
+    expect(onClose).not.toHaveBeenCalled()
+
+    toast.dismiss('middle')
+    await settle(1800)
+    expect(onClose).toHaveBeenCalledWith('timeout')
+  })
+
   it('does not take a finger for a pointer that hovers', async () => {
     wrapper = mountWithVuetify(Toaster)
     const onClose = vi.fn()
