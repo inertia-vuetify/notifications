@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.2.0](https://github.com/inertia-vuetify/notifications/compare/v4.1.0...v4.2.0) (2026-12-30)
+
+
+### Features
+
+* **inbox:** choose the panel's category from a filter menu, and scroll tabs by finger on phones ([ecedef0](https://github.com/inertia-vuetify/notifications/commit/ecedef07b56b46cfbb65f7d9735976722aaffee4))
+* **inbox:** fit more notifications on wide pages and give their text more room on phones ([4ff7bcb](https://github.com/inertia-vuetify/notifications/commit/4ff7bcb54eaa68e533c33941cd500e37e0e9ea76))
+* **inbox:** show placeholders while the panel loads, and an icon with empty and failed lists ([a45d1e3](https://github.com/inertia-vuetify/notifications/commit/a45d1e3237f80600f2df17a4ec74daec714422a1))
+* **inbox:** show the selection bar in place of the panel's footer link, in the primary color ([8df7490](https://github.com/inertia-vuetify/notifications/commit/8df749072019662cf5c36656230df6671335a00f))
+* **preferences:** show the settings below each other on phones and in narrow containers ([b2e737d](https://github.com/inertia-vuetify/notifications/commit/b2e737d60dc80246449fa29a53fd44d7acd57287))
+* **toaster:** give toasts one width, the full width on phones, and move buttons below a long text ([27f87cc](https://github.com/inertia-vuetify/notifications/commit/27f87cc1671e6b0e38d367a57b7b050fc84e65d1))
+* visual refresh of toasts, notification center and preferences ([e86acf5](https://github.com/inertia-vuetify/notifications/commit/e86acf5da51141a931aa7931a3877dc70d0546d8))
+
 ## [4.1.0](https://github.com/inertia-vuetify/notifications/compare/v4.0.0...v4.1.0) (2026-12-27)
 
 
