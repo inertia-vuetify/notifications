@@ -33,7 +33,7 @@ export interface NotificationCenterFooterProps {
 import { router } from '@inertiajs/vue3'
 import { inboxStore, type InboxFilter } from '@inertiaui/notifications-vue'
 import { computed, mergeProps, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { VBadge, VBtn, VCard, VDivider, VIcon, VMenu, VProgressCircular } from 'vuetify/components'
+import { VBadge, VBtn, VCard, VDivider, VIcon, VMenu, VProgressCircular, VSkeletonLoader } from 'vuetify/components'
 import { watchEnd, whileRendered } from '../inbox/behavior'
 import { badgeText, bellLabel, emptyText, isModifiedClick, listState, shownTabs } from '../inbox/helpers'
 import InboxHeader, { type NotificationCenterHeaderProps, type NotificationCenterTabProps } from '../inbox/InboxHeader.vue'
@@ -41,7 +41,8 @@ import ItemGroup from '../inbox/ItemGroup.vue'
 import SelectionBar from '../inbox/SelectionBar.vue'
 import { useInboxList, type InboxListEmits, type InboxListProps } from '../inbox/useInboxList'
 import { useInboxState } from '../inbox/useInboxState'
-import { centered, srOnly } from '../support/text'
+import StateMessage from '../support/StateMessage.vue'
+import { centered, message, srOnly } from '../support/text'
 import type { NotificationItemProps } from './NotificationItem.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -88,7 +89,7 @@ defineSlots<{
   header?(props: NotificationCenterHeaderProps): unknown
   /** Replaces the content of each tab */
   tab?(props: NotificationCenterTabProps): unknown
-  /** Replaces the spinner while the list loads */
+  /** Replaces the placeholder while the list loads */
   loading?(props: Record<string, never>): unknown
   /** Replaces the message and the button shown when loading the list, or its next page, failed */
   error?(props: NotificationCenterErrorProps): unknown
@@ -288,24 +289,22 @@ function viewAll(event: MouseEvent): void {
           </VBtn>
         </div>
 
-        <div v-if="shows === 'loading'" role="status" :style="centered">
+        <div v-if="shows === 'loading'" role="status" :style="$slots.loading ? centered : undefined">
           <slot name="loading">
-            <VProgressCircular indeterminate size="28" width="3" aria-hidden="true" />
+            <VSkeletonLoader type="list-item-avatar-three-line@4" aria-hidden="true" />
             <span :style="srOnly">{{ t('loading') }}</span>
           </slot>
         </div>
 
-        <div v-else-if="shows === 'error'" data-inbox-error :style="centered">
+        <div v-else-if="shows === 'error'" data-inbox-error :style="$slots.error ? centered : message">
           <slot name="error" :more="false" :retry="() => void inboxStore.load()">
-            <p role="alert" style="margin: 0">{{ t('error') }}</p>
-            <VBtn variant="tonal" size="small" data-inbox-retry @click="inboxStore.load()">{{ t('retry') }}</VBtn>
+            <StateMessage :icon="icon('error', 'error')" :text="t('error')" :retry="t('retry')" @retry="inboxStore.load()" />
           </slot>
         </div>
 
-        <div v-else-if="shows === 'empty'" data-inbox-empty :style="centered">
+        <div v-else-if="shows === 'empty'" data-inbox-empty :style="$slots.empty ? centered : message">
           <slot name="empty" :filter="state.filter">
-            <VIcon :icon="icon('empty', 'empty', { filter: state.filter })" size="40" style="opacity: var(--v-disabled-opacity)" />
-            <p style="margin: 0; opacity: var(--v-medium-emphasis-opacity)">{{ emptyText(state.filter, t) }}</p>
+            <StateMessage :icon="icon('empty', 'empty', { filter: state.filter })" :text="emptyText(state.filter, t)" />
           </slot>
         </div>
 
@@ -320,7 +319,7 @@ function viewAll(event: MouseEvent): void {
 
           <div v-if="state.hasMore && state.moreFailed" data-inbox-more-failed :style="{ ...centered, padding: '16px' }">
             <slot name="error" :more="true" :retry="() => void inboxStore.loadMore({ retry: true })">
-              <p role="alert" style="margin: 0">{{ t('error') }}</p>
+              <p role="alert" style="margin: 0; font-size: 0.875rem">{{ t('error') }}</p>
               <VBtn variant="tonal" size="small" data-inbox-retry @click="inboxStore.loadMore({ retry: true })">{{ t('retry') }}</VBtn>
             </slot>
           </div>

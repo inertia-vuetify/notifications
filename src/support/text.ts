@@ -92,6 +92,9 @@ export function hotkeyLabel(hotkey: readonly string[]): string {
 /** Inline styles of a message in place of a list */
 export const centered = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '40px 16px', textAlign: 'center' } as const
 
+/** Inline styles of the area that a `StateMessage` fills */
+export const message = { padding: '16px 0' } as const
+
 /** Inline styles that hide text from sight but not from screen readers */
 export const srOnly = {
   position: 'absolute',
