@@ -337,7 +337,7 @@ function viewAll(event: MouseEvent): void {
 
       <SelectionBar :list="list" />
 
-      <template v-if="$slots.footer || props.href">
+      <template v-if="$slots.footer || (props.href && list.selectedItems.length === 0)">
         <VDivider />
         <slot name="footer" :href="props.href" :close="close">
           <VBtn :href="props.href" variant="text" block rounded="0" data-inbox-view-all @click="viewAll">{{ t('viewAll') }}</VBtn>

@@ -101,6 +101,7 @@ const line = { display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.8
         density="compact"
         aria-keyshortcuts="X"
         data-inbox-select
+        color="primary"
         :style="{ flex: 'none', marginInlineStart: xs ? undefined : '-4px' }"
         @update:model-value="onSelectedChange(Boolean($event))"
       />

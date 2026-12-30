@@ -187,6 +187,8 @@ A bell button (`VBtn` with a `VBadge`) that opens a panel with the user's notifi
 
 Keyboard: J and K or the arrow keys move between notifications. U marks the focused one read or unread, E archives it, H snoozes it, X selects it, Enter opens it. When the focused notification or the selection bar leaves, focus stays in the list.
 
+While notifications are selected, the selection bar takes the place of the panel's link to all notifications.
+
 ## NotificationList
 
 The same list on a page of its own, loaded page by page with Inertia's `<InfiniteScroll>`. Its tabs and categories link to the page with `filter` and `category` query parameters.

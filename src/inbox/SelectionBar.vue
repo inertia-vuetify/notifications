@@ -27,17 +27,18 @@ function run(action: InboxBatchAction, until?: Date): void {
 <template>
   <template v-if="list.selectedItems.length > 0">
     <VDivider />
-    <div role="group" :aria-label="t('selection')" data-inbox-selection style="display: flex; align-items: center; gap: 4px; padding: 4px 12px">
+    <div role="group" :aria-label="t('selection')" data-inbox-selection style="display: flex; align-items: center; padding: 4px 12px; background: rgba(var(--v-theme-primary), var(--v-selected-opacity))">
       <VCheckboxBtn
         :model-value="allSelected"
         :indeterminate="!allSelected"
         :aria-label="t('selectAll')"
         density="compact"
+        color="primary"
         data-inbox-select-all
         style="flex: none"
         @update:model-value="list.select(allSelected ? [] : list.items.map(item => item.id))"
       />
-      <span aria-live="polite" style="flex: 1; font-size: 0.875rem">{{ t('selected', { count: list.selectedItems.length }) }}</span>
+      <span aria-live="polite" style="flex: 1; margin-inline-start: 4px; font-size: 0.875rem; font-weight: 500; white-space: nowrap">{{ t('selected', { count: list.selectedItems.length }) }}</span>
 
       <template v-for="entry in actions" :key="entry.action">
         <SnoozeMenu
