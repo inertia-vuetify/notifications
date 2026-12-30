@@ -12,8 +12,10 @@ defineProps<{
   tooltip?: string
   /** The key that presses the button in a list of notifications */
   shortcut?: string
-  size: 'x-small' | 'small'
+  size: 'x-small' | 'small' | number
   iconSize?: number
+  /** With a paler icon, for buttons that repeat in every notification */
+  quiet?: boolean
 }>()
 
 /*
@@ -35,7 +37,8 @@ const tooltipMounted = shallowRef(false)
     @pointerenter="tooltipMounted = true"
     @focus.capture="tooltipMounted = true"
   >
-    <VIcon :icon="icon" :size="iconSize" />
-    <VTooltip v-if="tooltipMounted" activator="parent" location="top" :text="(tooltip ?? label) + (shortcut ? ` (${shortcut})` : '')" />
+    <VIcon :icon="icon" :size="iconSize" :style="quiet ? { opacity: 'var(--v-medium-emphasis-opacity)' } : undefined" />
+    <!-- Not over what the button opened -->
+    <VTooltip v-if="tooltipMounted" :disabled="$attrs['aria-expanded'] === 'true'" activator="parent" location="top" :text="(tooltip ?? label) + (shortcut ? ` (${shortcut})` : '')" />
   </VBtn>
 </template>
