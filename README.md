@@ -221,7 +221,7 @@ The keyboard shortcuts and the seen-tracking belong to the two lists, so a list 
 
 ## NotificationPreferences
 
-A table of categories and channels with `VSwitch`es, the digest frequency of each category, the notification hours, and push for this device with the user's other devices. It loads and saves through upstream's preferences endpoints, and shows what the server's `preferences`, `notification_hours` and `push` config offers.
+A table of categories and channels with `VSwitch`es, the digest frequency of each category, the notification hours, and push for this device with the user's other devices. It loads and saves through upstream's preferences endpoints, and shows what the server's `preferences`, `notification_hours` and `push` config offers. Where the table has no room, such as on a phone, each category shows its settings below each other. The days of the notification hours show while the hours are on. The component measures its own width for that, so it also works in a dialog or beside a sidebar.
 
 ```vue
 <v-card>
