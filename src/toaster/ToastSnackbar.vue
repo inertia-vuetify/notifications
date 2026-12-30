@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { trans, type IconResolverFn, type Toast, type ToastTimer, type ToastTypeLabels, type TranslationValue } from '@inertiaui/notifications-vue'
 import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, useSlots, watch, type Component } from 'vue'
+import { useDefaults, useDisplay } from 'vuetify'
 import { VAvatar, VBtn, VIcon, VProgressCircular, VProgressLinear, VSnackbar } from 'vuetify/components'
 import { iconFor, type IconValue, type NotificationIcons } from '../icons'
 import { actionHref, format, srOnly, typeLabel } from '../support/text'
@@ -199,13 +200,31 @@ onBeforeUnmount(() => {
 const dismiss = () => emit('dismiss', 'user')
 const runAction = (index: number, event: MouseEvent) => emit('action', index, event)
 
+const attrs = useAttrs()
+const { xs } = useDisplay()
+
+// Buttons beside a long text leave it a narrow column, so they get a line of their own
+const INLINE_CHARACTERS = 34
+const vertical = computed(() => {
+  const { actions, description, title } = props.toast
+  if (actions.length === 0) return false
+
+  return actions.length > 2 || Boolean(description) || actions.reduce((length, action) => length + action.label.length + 4, title.length) > INLINE_CHARACTERS
+})
+
+// Toasts share one width, on a phone that of the screen, so those of an expanded stack line up. A collapsed one has the
+// size of the first. The application's own widths win.
+const defaults = useDefaults(undefined, 'VSnackbar')
+const ownWidth = computed(() => ['width', 'minWidth', 'maxWidth', 'min-width', 'max-width'].some(name => (attrs[name] ?? defaults[name]) !== undefined))
+const width = computed(() => (props.collapsed || ownWidth.value ? undefined : xs.value ? '100%' : '400px'))
+
 const contentProps = computed(() => ({
   tabindex: 0,
   role: 'group',
   'aria-busy': props.toast.type === 'loading' || undefined,
   'data-toast-id': props.toast.id,
   'data-toast-type': props.toast.type,
-  style: props.hidden ? { opacity: 0, pointerEvents: 'none' } : undefined,
+  style: { ...(props.hidden && { opacity: 0, pointerEvents: 'none' as const }), ...(width.value && { width: width.value }) },
   onKeydown,
   onKeydownCapture,
   // A finger does not hover: Safari on iOS drops a tap that expands the stack, and with it the click on a button
@@ -216,8 +235,6 @@ const contentProps = computed(() => ({
 }))
 
 const custom = computed(() => props.component ?? null)
-
-const attrs = useAttrs()
 
 /*
  * Only the style carries the high value. The snackbar's own z-index prop stays low: up to Vuetify 4.2 a snackbar is an
@@ -235,7 +252,7 @@ const zIndex = computed(() => Number(attrs['z-index'] ?? attrs.zIndex) || Z_INDE
     :timeout="-1"
     :location="location"
     :color="color"
-    :vertical="toast.actions.length > 1"
+    :vertical="vertical"
     :collapsed="collapsed"
     :queue-index="index"
     :queue-gap="gap"

@@ -141,7 +141,7 @@ toast.success('Copied')
 toast.promise(save(), { loading: 'Saving…', success: 'Saved', error: 'Could not save' })
 ```
 
-Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expands on hover or focus. Timers pause meanwhile, and F8 moves focus to the newest toast. Toasts stay above Vuetify's dialogs and menus and remain usable while one is open. While a dialog is open, Tab stays inside the focused toast and Escape closes it. A toast with `dismissible: false` lets Tab leave. A native `<dialog>` opened with `showModal()` covers them.
+Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expands on hover or focus. Toasts are 400 pixels wide, or as wide as the screen on phones, unless you set `width`, `min-width` or `max-width` on the `Toaster` or for `VSnackbar` in Vuetify's defaults. Buttons move below a long text. Timers pause meanwhile, and F8 moves focus to the newest toast. Toasts stay above Vuetify's dialogs and menus and remain usable while one is open. While a dialog is open, Tab stays inside the focused toast and Escape closes it. A toast with `dismissible: false` lets Tab leave. A native `<dialog>` opened with `showModal()` covers them.
 
 | Prop | Default | |
 | --- | --- | --- |

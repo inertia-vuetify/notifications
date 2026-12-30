@@ -10,6 +10,17 @@ const toasts = () => [...document.querySelectorAll<HTMLElement>('.v-overlay--act
 const titles = () => toasts().map(element => element.querySelector('.v-snackbar__title')?.textContent?.trim())
 const region = (toaster = '') => document.querySelector(`[data-toaster="${toaster}"]`)!
 
+// Vuetify reads the width of the window, or asks media queries, depending on its version
+function showScreen(width: number): void {
+  vi.stubGlobal('innerWidth', width)
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    media,
+    matches: Number(/min-width: ([\d.]+)/.exec(media)?.[1] ?? 0) <= width && Number(/max-width: ([\d.]+)/.exec(media)?.[1] ?? Infinity) >= width,
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+}
+
 let wrapper: VueWrapper | undefined
 
 beforeEach(() => void vi.useFakeTimers())
@@ -19,6 +30,7 @@ afterEach(async () => {
   wrapper?.unmount()
   wrapper = undefined
   await settle(250)
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -34,6 +46,32 @@ describe('Toaster', () => {
     expect(element?.querySelector('[data-toast-description]')?.textContent).toBe('Your changes are live.')
     expect(element?.querySelector('[data-toast-action]')?.textContent?.trim()).toBe('Undo')
     expect(element?.closest('.v-snackbar')).not.toBeNull()
+  })
+
+  it('puts the buttons below a long text', async () => {
+    const action = (label: string) => ({ label, onClick: () => {} })
+    wrapper = mountWithVuetify(Toaster)
+    toast('Archived', { actions: [action('Undo')] })
+    toast('Export failed', { description: 'The connection was lost.', actions: [action('Undo')] })
+    toast('Three', { actions: [action('Undo'), action('Keep'), action('Share')] })
+    toast('Without buttons', { description: 'The connection was lost.' })
+    await settle()
+
+    expect(toasts().map(element => element.closest('.v-snackbar')?.classList.contains('v-snackbar--vertical'))).toEqual([false, true, true, false])
+  })
+
+  it.each([
+    [390, {}, '100%'],
+    [1280, {}, '400px'],
+    [1280, { width: 500 }, '500px'],
+    [1280, { 'max-width': 300 }, ''],
+  ])('gives toasts one width on a screen of %i pixels with %o', async (screen, attrs, width) => {
+    showScreen(screen)
+    wrapper = mountWithVuetify(Toaster, { attrs })
+    toast('Archived')
+    await settle()
+
+    expect(toasts()[0]?.style.width).toBe(width)
   })
 
   it('announces toasts in live regions, errors assertively', async () => {
