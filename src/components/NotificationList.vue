@@ -2,14 +2,15 @@
 import { InfiniteScroll, usePage } from '@inertiajs/vue3'
 import { inboxStore, type InboxFilter } from '@inertiaui/notifications-vue'
 import { computed, onMounted, ref, watch } from 'vue'
-import { VBtn, VIcon, VProgressCircular } from 'vuetify/components'
+import { VBtn, VProgressCircular } from 'vuetify/components'
 import { emptyText, listHref, listItems, listScope, parseItem } from '../inbox/helpers'
 import InboxHeader, { type NotificationCenterTabProps, type NotificationListHeaderProps } from '../inbox/InboxHeader.vue'
 import ItemGroup from '../inbox/ItemGroup.vue'
 import SelectionBar from '../inbox/SelectionBar.vue'
 import { useInboxList, type InboxListEmits, type InboxListProps } from '../inbox/useInboxList'
 import { useInboxState } from '../inbox/useInboxState'
-import { centered, srOnly } from '../support/text'
+import StateMessage from '../support/StateMessage.vue'
+import { centered, message, srOnly } from '../support/text'
 import type { NotificationItemProps } from './NotificationItem.vue'
 
 const props = withDefaults(defineProps<InboxListProps & {
@@ -148,14 +149,9 @@ onMounted(() => {
       </template>
     </InfiniteScroll>
 
-    <div v-if="list.items.length === 0 && !hasMore" data-inbox-empty :style="centered">
+    <div v-if="list.items.length === 0 && !hasMore" data-inbox-empty :style="$slots.empty ? centered : message">
       <slot name="empty" :filter="scope.filter">
-        <VIcon
-          :icon="icon('empty', 'empty', { filter: scope.filter })"
-          size="40"
-          style="opacity: var(--v-disabled-opacity)"
-        />
-        <p style="margin: 0; opacity: var(--v-medium-emphasis-opacity)">{{ emptyText(scope.filter, t) }}</p>
+        <StateMessage :icon="icon('empty', 'empty', { filter: scope.filter })" :text="emptyText(scope.filter, t)" />
       </slot>
     </div>
 

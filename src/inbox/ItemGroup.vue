@@ -2,6 +2,7 @@
 // A notification, and the other notifications of its group behind a toggle
 import type { InboxGroup, InboxItem } from '@inertiaui/notifications-vue'
 import { shallowRef, useId, watch } from 'vue'
+import { useDisplay } from 'vuetify'
 import { VBtn } from 'vuetify/components'
 import NotificationItem, { type NotificationItemProps } from '../components/NotificationItem.vue'
 import type { InboxList } from './useInboxList'
@@ -67,6 +68,7 @@ const attrs = (item: InboxItem, nested = false) => ({
   },
 })
 
+const { xs } = useDisplay()
 const expanded = shallowRef(false)
 const id = useId()
 
@@ -83,19 +85,21 @@ watch(() => props.group.others.length === 0, (alone) => {
       <NotificationItem v-bind="itemProps(group.item)" />
     </slot>
     <template v-if="group.others.length > 0">
-      <div style="padding-inline-start: 48px">
+      <!-- In line with the text of the notification: past its checkbox and avatar, less the button's own padding -->
+      <div :style="{ paddingInlineStart: list.state.selectable && !xs ? '72px' : '36px' }">
         <VBtn
           variant="text"
           size="small"
           :aria-expanded="expanded ? 'true' : 'false'"
           :aria-controls="expanded ? id : undefined"
+          :append-icon="expanded ? '$collapse' : '$expand'"
           data-inbox-group-toggle
           @click="expanded = !expanded"
         >
           {{ expanded ? list.t('showLess') : list.t('showMore', { count: group.others.length }) }}
         </VBtn>
       </div>
-      <div v-if="expanded" :id="id" role="list" style="padding-inline-start: 24px">
+      <div v-if="expanded" :id="id" role="list" :style="{ paddingInlineStart: list.state.selectable && !xs ? '36px' : '48px' }">
         <div v-for="item in group.others" :key="item.id" v-bind="attrs(item, true)">
           <slot name="item" v-bind="itemProps(item)">
             <NotificationItem v-bind="itemProps(item)" />

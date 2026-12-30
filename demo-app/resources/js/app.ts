@@ -1,3 +1,5 @@
+// First, because it declares the order of Vuetify's CSS layers, which a component's styles would otherwise decide
+import 'vuetify/styles';
 import '../css/app.css';
 
 import { initNotifications } from '@inertia-vuetify/notifications';

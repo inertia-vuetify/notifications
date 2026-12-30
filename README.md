@@ -141,7 +141,7 @@ toast.success('Copied')
 toast.promise(save(), { loading: 'Saving…', success: 'Saved', error: 'Could not save' })
 ```
 
-Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expands on hover or focus. Timers pause meanwhile, and F8 moves focus to the newest toast. Toasts stay above Vuetify's dialogs and menus and remain usable while one is open. While a dialog is open, Tab stays inside the focused toast and Escape closes it. A toast with `dismissible: false` lets Tab leave. A native `<dialog>` opened with `showModal()` covers them.
+Each toast is a Vuetify `VSnackbar`. The newest sits in front and the stack expands on hover or focus. Toasts are 400 pixels wide, or as wide as the screen on phones, unless you set `width`, `min-width` or `max-width` on the `Toaster` or for `VSnackbar` in Vuetify's defaults. Buttons move below a long text. Timers pause meanwhile, and F8 moves focus to the newest toast. Toasts stay above Vuetify's dialogs and menus and remain usable while one is open. While a dialog is open, Tab stays inside the focused toast and Escape closes it. A toast with `dismissible: false` lets Tab leave. A native `<dialog>` opened with `showModal()` covers them.
 
 | Prop | Default | |
 | --- | --- | --- |
@@ -187,6 +187,8 @@ A bell button (`VBtn` with a `VBadge`) that opens a panel with the user's notifi
 
 Keyboard: J and K or the arrow keys move between notifications. U marks the focused one read or unread, E archives it, H snoozes it, X selects it, Enter opens it. When the focused notification or the selection bar leaves, focus stays in the list.
 
+While notifications are selected, the selection bar takes the place of the panel's link to all notifications.
+
 ## NotificationList
 
 The same list on a page of its own, loaded page by page with Inertia's `<InfiniteScroll>`. Its tabs and categories link to the page with `filter` and `category` query parameters.
@@ -221,7 +223,7 @@ The keyboard shortcuts and the seen-tracking belong to the two lists, so a list 
 
 ## NotificationPreferences
 
-A table of categories and channels with `VSwitch`es, the digest frequency of each category, the notification hours, and push for this device with the user's other devices. It loads and saves through upstream's preferences endpoints, and shows what the server's `preferences`, `notification_hours` and `push` config offers.
+A table of categories and channels with `VSwitch`es, the digest frequency of each category, the notification hours, and push for this device with the user's other devices. It loads and saves through upstream's preferences endpoints, and shows what the server's `preferences`, `notification_hours` and `push` config offers. Where the table has no room, such as on a phone, each category shows its settings below each other. The days of the notification hours show while the hours are on. The component measures its own width for that, so it also works in a dialog or beside a sidebar.
 
 ```vue
 <v-card>
@@ -239,7 +241,7 @@ The components use Vuetify components and your theme, and ship no CSS.
 
 - **Colors** come from the theme: `primary` for selections and unread markers, `error` for the badge, and the `success`, `info`, `warning` and `error` colors for toasts. The `colors`, `color` and `badgeColor` props change them.
 - **Vuetify defaults** apply to the components inside: `VSnackbar` for toasts, and `VBtn`, `VCard`, `VTabs`, `VChip`, `VSwitch`, `VSelect`, `VTextField` and so on elsewhere. Scope them with `VDefaultsProvider` to style one of our components only.
-- **Icons** are Vuetify icon values: a name from your icon set (`'mdi-rocket'`), an alias (`'$success'`), SVG paths, or a component. Toast types and the dismiss button use Vuetify's aliases, so they follow your icon set. The rest are Material Design Icons as SVG paths, which render with any icon set and without an icon font. `defaultIcons` exports the built-in map. Its names are [upstream's icon names](https://inertiaui.com/inertia-notifications/docs), except `spinner`: loading indicators are Vuetify's `VProgressCircular`. A loading toast shows an icon in its place when it has one, or when `icons.loading` is set.
+- **Icons** are Vuetify icon values: a name from your icon set (`'mdi-rocket'`), an alias (`'$success'`), SVG paths, or a component. Toast types and the dismiss button use Vuetify's aliases, so they follow your icon set. The rest are Material Design Icons as SVG paths, which render with any icon set and without an icon font. `defaultIcons` exports the built-in map. Its names are [upstream's icon names](https://inertiaui.com/inertia-notifications/docs), with `filter` added for the panel's categories, and without `spinner`: loading indicators are Vuetify's `VSkeletonLoader` and `VProgressCircular`. A loading toast shows an icon in its place when it has one, or when `icons.loading` is set.
 - **Text** uses upstream's translations (the toast texts come in [six languages](#translations)): `setTranslations()` changes them for the whole app, and the `labels` props for one component.
 
 ## Differences from the upstream components
@@ -248,6 +250,8 @@ The components use Vuetify components and your theme, and ship no CSS.
 - `icons` and `iconResolver` take and return Vuetify icon values where upstream takes Vue components (a component is a valid icon value). A name that nothing resolves is passed to your Vuetify icon set.
 - The `Toaster` adds the `colors` and `gap` props, and passes other attributes to `VSnackbar`. It has no `aboveModals` prop: toasts always stay above Vuetify's dialogs, and not above native modal dialogs. Toasts dismiss on a vertical touch swipe, the way `VSnackbar` does.
 - The `NotificationCenter` has `location` (a Vuetify location) in place of `placement`, and adds `width` and `badgeColor`. The panel is a `VMenu`. On narrow screens it stays a menu and does not become a bottom sheet.
+- The panel has its categories in a menu beside Mark all as read, and shows a chosen one as a chip. With a `header` slot, which replaces that line, and on a page, they are a row of chips.
+- On phones, the tabs and the chips of the categories each stay on one line that a finger scrolls sideways, without arrows. The checkbox of a notification is below its avatar there, so the text gets the width.
 - The controls of a notification always show, next to its time, where upstream shows them on hover. Snooze times and the selection's snooze times open in a menu.
 - The `NotificationPreferences` component adds the `color` prop.
 - The `PauseOption` of the `header` slot adds `time`, the formatted end of the pause, to upstream's `label` and `preset`.

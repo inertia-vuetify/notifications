@@ -131,6 +131,36 @@ describe('NotificationPreferences', () => {
     expect(save).not.toHaveBeenCalled()
   })
 
+  it('shows the days only while the notification hours are on', async () => {
+    const days = { monday: ['09:00-17:00'], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: [] }
+    showState({ categories: [category('comments')], notificationHours: { enabled: false, days } })
+    wrapper = mountWithVuetify(NotificationPreferences)
+    await settle()
+
+    expect(wrapper.find('[data-inbox-notification-hours]').exists()).toBe(true)
+    expect(wrapper.find('[data-inbox-notification-hours-day]').exists()).toBe(false)
+  })
+
+  it('shows the settings below each other where the table has no room', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(360)
+    const set = vi.spyOn(preferencesStore, 'set').mockResolvedValue()
+    const days = { monday: ['09:00-12:00', '13:00-17:00'], tuesday: [], wednesday: [], thursday: [], friday: [], saturday: [], sunday: [] }
+    showState({ categories: [category('comments', { frequency: 'daily' }), category('reports', { channels: { mail: true } })], notificationHours: { enabled: true, days } })
+    wrapper = mountWithVuetify(NotificationPreferences)
+    await settle()
+
+    expect(wrapper.find('table').exists()).toBe(false)
+    expect(wrapper.find('[data-inbox-preference-category="comments"]').text()).toContain('Email')
+    expect(wrapper.find('[data-inbox-preference-frequency="comments"]').exists()).toBe(true)
+    expect(wrapper.find('[data-inbox-preference="reports.database"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-inbox-notification-hours-remove]')).toHaveLength(2)
+    expect(wrapper.findAll('[data-inbox-notification-hours-add]')).toHaveLength(1)
+
+    await input(wrapper, '[data-inbox-preference="comments.mail"]').trigger('click')
+
+    expect(set).toHaveBeenCalledWith('comments', 'mail', false)
+  })
+
   it('shows that the preferences could not be loaded', async () => {
     showState({ status: 'error' })
     wrapper = mountWithVuetify(NotificationPreferences)
